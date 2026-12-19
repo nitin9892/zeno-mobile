@@ -337,3 +337,98 @@ export const upsertCustomerSchema = z.object({
     .or(z.literal("")),
   notes: z.string().trim().max(400).optional(),
 });
+
+export const repairBookingSchema = z.object({
+  branchId: z.string().uuid(),
+  customerName: z.string().trim().min(2, "Full name is required").max(120),
+  customerPhone: indianPhoneSchema,
+  customerEmail: z.string().trim().email().optional().or(z.literal("")),
+  deviceBrand: z.string().trim().min(2, "Device brand is required").max(60),
+  deviceModel: z.string().trim().min(2, "Device model is required").max(100),
+  deviceColor: z.string().trim().max(40).optional(),
+  issueCategory: z.string().trim().min(2, "Issue category is required").max(80),
+  reportedIssue: z.string().trim().min(5, "Describe the issue briefly").max(500),
+  imeiLast4: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/, "Optional IMEI last 4 must be 4 digits")
+    .optional()
+    .or(z.literal("")),
+  customerNotes: z.string().trim().max(400).optional(),
+});
+
+export const trackRepairSchema = z.object({
+  repairCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9-]{6,32}$/, "Enter a valid Repair ID"),
+  phone: indianPhoneSchema,
+});
+
+export const repairIntakeSchema = z.object({
+  branchId: z.string().uuid(),
+  ticketId: z.string().uuid().optional().or(z.literal("")),
+  customerName: z.string().trim().min(2).max(120).optional(),
+  customerPhone: indianPhoneSchema.optional(),
+  deviceBrand: z.string().trim().min(2).max(60).optional(),
+  deviceModel: z.string().trim().min(2).max(100).optional(),
+  issueCategory: z.string().trim().max(80).optional(),
+  reportedIssue: z.string().trim().max(500).optional(),
+  imeiLast4: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/)
+    .optional()
+    .or(z.literal("")),
+  intakeConditionNotes: z.string().trim().min(3, "Intake physical condition notes are required").max(500),
+  accessoriesLeft: z.string().trim().max(200).optional(),
+  assignedTechnicianId: z.string().uuid().optional().or(z.literal("")),
+});
+
+export const repairDiagnosisSchema = z.object({
+  ticketId: z.string().uuid(),
+  findings: z.string().trim().min(5, "Diagnostic findings are required").max(1000),
+  recommendedAction: z.string().trim().max(500).optional(),
+  estimatedHours: z.coerce.number().min(0.5).max(168).default(2),
+  isLiquidDamaged: z.boolean().default(false),
+  isPowerOn: z.boolean().default(true),
+});
+
+export const repairQuotationItemSchema = z.object({
+  itemType: z.enum(["labor", "part"]),
+  sparePartId: z.string().uuid().optional().or(z.literal("")),
+  description: z.string().trim().min(2).max(160),
+  quantity: z.number().int().min(1).max(20),
+  unitPriceRupees: z.string().trim().min(1),
+});
+
+export const createRepairQuotationSchema = z.object({
+  ticketId: z.string().uuid(),
+  gstRateBps: z.number().int().min(0).max(2800).default(1800),
+  notes: z.string().trim().max(300).optional(),
+  items: z.array(repairQuotationItemSchema).min(1, "Add at least one labor or part line item"),
+});
+
+export const sparePartSchema = z.object({
+  branchId: z.string().uuid(),
+  partSku: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9-]{3,40}$/, "Part SKU must be 3–40 uppercase chars"),
+  name: z.string().trim().min(2).max(140),
+  compatibleModels: z.string().trim().max(240).optional(),
+  initialQty: z.number().int().min(0).max(5000).default(0),
+  lowStockThreshold: z.number().int().min(0).max(500).default(3),
+  unitSellingRupees: z.string().trim().min(1),
+  unitCostRupees: z.string().trim().optional().or(z.literal("")),
+});
+
+export const repairHandoverSchema = z.object({
+  ticketId: z.string().uuid(),
+  paymentMethod: z.enum(["cash", "upi", "card", "bank_transfer"]),
+  amountRupees: z.string().trim().min(1),
+  providerRef: z.string().trim().max(100).optional(),
+  notes: z.string().trim().max(300).optional(),
+});

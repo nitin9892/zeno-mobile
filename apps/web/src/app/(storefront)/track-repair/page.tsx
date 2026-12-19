@@ -1,14 +1,25 @@
-import { StageModuleNotice } from "@/components/stage-module-notice";
+import { TrackRepairClient } from "./track-client";
 
-export default function TrackRepairPage() {
+export const dynamic = "force-dynamic";
+
+export default async function TrackRepairPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ code?: string }>;
+}) {
+  const sp = await searchParams;
+  const initialCode = sp.code?.trim().toUpperCase() ?? "";
+
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-      <StageModuleNotice
-        stageLabel="Stage 6 Module"
-        title="Track Repair Status"
-        description="Verify with your Repair ID and mobile number to inspect live repair timeline, approve or reject itemized quotations, and view service warranty details."
-        primaryCta={{ label: "Book New Repair", href: "/repair" }}
-      />
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight">Track Your Repair</h1>
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          Verify using your Repair ID and registered mobile number to check live repair milestones, review technician findings, and approve or decline repair quotations.
+        </p>
+      </div>
+
+      <TrackRepairClient initialCode={initialCode} />
     </div>
   );
 }

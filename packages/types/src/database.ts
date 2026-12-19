@@ -865,6 +865,88 @@ export type Database = {
           },
         ]
       }
+      diagnostics: {
+        Row: {
+          branch_id: string
+          created_at: string
+          estimated_hours: number
+          findings: string
+          id: string
+          is_liquid_damaged: boolean
+          is_power_on: boolean
+          organization_id: string
+          recommended_action: string | null
+          technician_id: string
+          ticket_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          created_at?: string
+          estimated_hours?: number
+          findings: string
+          id?: string
+          is_liquid_damaged?: boolean
+          is_power_on?: boolean
+          organization_id: string
+          recommended_action?: string | null
+          technician_id: string
+          ticket_id: string
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          estimated_hours?: number
+          findings?: string
+          id?: string
+          is_liquid_damaged?: boolean
+          is_power_on?: boolean
+          organization_id?: string
+          recommended_action?: string | null
+          technician_id?: string
+          ticket_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diagnostics_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diagnostics_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diagnostics_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diagnostics_technician_id_fkey"
+            columns: ["technician_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diagnostics_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "repair_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       expenses: {
         Row: {
           amount_paise: number
@@ -1435,6 +1517,177 @@ export type Database = {
         }
         Relationships: []
       }
+      part_movements: {
+        Row: {
+          actor_user_id: string | null
+          after_qty: number
+          before_qty: number
+          branch_id: string
+          created_at: string
+          id: number
+          movement_type: Database["public"]["Enums"]["part_movement_type"]
+          note: string | null
+          organization_id: string
+          quantity_delta: number
+          reference_id: string
+          spare_part_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id?: string | null
+          after_qty: number
+          before_qty: number
+          branch_id: string
+          created_at?: string
+          id?: never
+          movement_type: Database["public"]["Enums"]["part_movement_type"]
+          note?: string | null
+          organization_id: string
+          quantity_delta: number
+          reference_id: string
+          spare_part_id: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          after_qty?: number
+          before_qty?: number
+          branch_id?: string
+          created_at?: string
+          id?: never
+          movement_type?: Database["public"]["Enums"]["part_movement_type"]
+          note?: string | null
+          organization_id?: string
+          quantity_delta?: number
+          reference_id?: string
+          spare_part_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "part_movements_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_movements_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_movements_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_movements_spare_part_id_fkey"
+            columns: ["spare_part_id"]
+            isOneToOne: false
+            referencedRelation: "spare_parts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      part_usage: {
+        Row: {
+          branch_id: string
+          created_at: string
+          id: string
+          issued_by: string | null
+          organization_id: string
+          quantity: number
+          requested_by: string
+          spare_part_id: string
+          status: Database["public"]["Enums"]["part_usage_status"]
+          ticket_id: string
+          unit_selling_paise: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          created_at?: string
+          id?: string
+          issued_by?: string | null
+          organization_id: string
+          quantity: number
+          requested_by: string
+          spare_part_id: string
+          status?: Database["public"]["Enums"]["part_usage_status"]
+          ticket_id: string
+          unit_selling_paise: number
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          id?: string
+          issued_by?: string | null
+          organization_id?: string
+          quantity?: number
+          requested_by?: string
+          spare_part_id?: string
+          status?: Database["public"]["Enums"]["part_usage_status"]
+          ticket_id?: string
+          unit_selling_paise?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "part_usage_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_usage_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_usage_issued_by_fkey"
+            columns: ["issued_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_usage_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_usage_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_usage_spare_part_id_fkey"
+            columns: ["spare_part_id"]
+            isOneToOne: false
+            referencedRelation: "spare_parts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_usage_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "repair_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount_paise: number
@@ -1450,6 +1703,7 @@ export type Database = {
           provider: string
           provider_ref: string | null
           recorded_by: string | null
+          repair_ticket_id: string | null
           sale_id: string | null
           status: Database["public"]["Enums"]["payment_status"]
         }
@@ -1468,6 +1722,7 @@ export type Database = {
           provider?: string
           provider_ref?: string | null
           recorded_by?: string | null
+          repair_ticket_id?: string | null
           sale_id?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
         }
@@ -1485,6 +1740,7 @@ export type Database = {
           provider?: string
           provider_ref?: string | null
           recorded_by?: string | null
+          repair_ticket_id?: string | null
           sale_id?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
         }
@@ -1529,6 +1785,13 @@ export type Database = {
             columns: ["recorded_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_repair_ticket_id_fkey"
+            columns: ["repair_ticket_id"]
+            isOneToOne: false
+            referencedRelation: "repair_tickets"
             referencedColumns: ["id"]
           },
           {
@@ -2074,6 +2337,610 @@ export type Database = {
           },
         ]
       }
+      repair_issue_catalog: {
+        Row: {
+          created_at: string
+          description: string | null
+          estimated_turnaround_hours: number
+          id: string
+          is_active: boolean
+          organization_id: string
+          slug: string
+          sort_order: number
+          starting_price_paise: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string | null
+          estimated_turnaround_hours?: number
+          id?: string
+          is_active?: boolean
+          organization_id: string
+          slug: string
+          sort_order?: number
+          starting_price_paise?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          estimated_turnaround_hours?: number
+          id?: string
+          is_active?: boolean
+          organization_id?: string
+          slug?: string
+          sort_order?: number
+          starting_price_paise?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "repair_issue_catalog_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      repair_jobs: {
+        Row: {
+          bench_notes: string | null
+          branch_id: string
+          created_at: string
+          id: string
+          organization_id: string
+          qc_notes: string | null
+          qc_reviewed_at: string | null
+          qc_reviewed_by: string | null
+          started_at: string | null
+          status: Database["public"]["Enums"]["repair_job_status"]
+          submitted_qc_at: string | null
+          technician_id: string
+          ticket_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bench_notes?: string | null
+          branch_id: string
+          created_at?: string
+          id?: string
+          organization_id: string
+          qc_notes?: string | null
+          qc_reviewed_at?: string | null
+          qc_reviewed_by?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["repair_job_status"]
+          submitted_qc_at?: string | null
+          technician_id: string
+          ticket_id: string
+          updated_at?: string
+        }
+        Update: {
+          bench_notes?: string | null
+          branch_id?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+          qc_notes?: string | null
+          qc_reviewed_at?: string | null
+          qc_reviewed_by?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["repair_job_status"]
+          submitted_qc_at?: string | null
+          technician_id?: string
+          ticket_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "repair_jobs_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_jobs_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_jobs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_jobs_qc_reviewed_by_fkey"
+            columns: ["qc_reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_jobs_technician_id_fkey"
+            columns: ["technician_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_jobs_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: true
+            referencedRelation: "repair_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      repair_photos: {
+        Row: {
+          branch_id: string
+          caption: string | null
+          created_at: string
+          id: string
+          organization_id: string
+          photo_stage: Database["public"]["Enums"]["repair_photo_stage"]
+          storage_path: string
+          ticket_id: string
+          uploaded_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          caption?: string | null
+          created_at?: string
+          id?: string
+          organization_id: string
+          photo_stage?: Database["public"]["Enums"]["repair_photo_stage"]
+          storage_path: string
+          ticket_id: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          caption?: string | null
+          created_at?: string
+          id?: string
+          organization_id?: string
+          photo_stage?: Database["public"]["Enums"]["repair_photo_stage"]
+          storage_path?: string
+          ticket_id?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "repair_photos_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_photos_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_photos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_photos_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "repair_tickets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_photos_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      repair_quotation_items: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          item_type: string
+          line_total_paise: number
+          organization_id: string
+          quantity: number
+          quotation_id: string
+          spare_part_id: string | null
+          unit_price_paise: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          item_type: string
+          line_total_paise: number
+          organization_id: string
+          quantity: number
+          quotation_id: string
+          spare_part_id?: string | null
+          unit_price_paise: number
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          item_type?: string
+          line_total_paise?: number
+          organization_id?: string
+          quantity?: number
+          quotation_id?: string
+          spare_part_id?: string | null
+          unit_price_paise?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "repair_quotation_items_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_quotation_items_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "repair_quotations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_quotation_items_spare_part_id_fkey"
+            columns: ["spare_part_id"]
+            isOneToOne: false
+            referencedRelation: "spare_parts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      repair_quotations: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string
+          customer_decision_note: string | null
+          decided_at: string | null
+          gst_rate_bps: number
+          id: string
+          notes: string | null
+          organization_id: string
+          quote_number: string
+          status: Database["public"]["Enums"]["repair_quotation_status"]
+          subtotal_paise: number
+          tax_paise: number
+          ticket_id: string
+          total_paise: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          created_at?: string
+          created_by: string
+          customer_decision_note?: string | null
+          decided_at?: string | null
+          gst_rate_bps?: number
+          id?: string
+          notes?: string | null
+          organization_id: string
+          quote_number: string
+          status?: Database["public"]["Enums"]["repair_quotation_status"]
+          subtotal_paise: number
+          tax_paise: number
+          ticket_id: string
+          total_paise: number
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string
+          customer_decision_note?: string | null
+          decided_at?: string | null
+          gst_rate_bps?: number
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          quote_number?: string
+          status?: Database["public"]["Enums"]["repair_quotation_status"]
+          subtotal_paise?: number
+          tax_paise?: number
+          ticket_id?: string
+          total_paise?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "repair_quotations_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_quotations_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_quotations_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_quotations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_quotations_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "repair_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      repair_status_history: {
+        Row: {
+          actor_role: string | null
+          actor_user_id: string | null
+          branch_id: string
+          created_at: string
+          from_status: Database["public"]["Enums"]["repair_status"] | null
+          id: number
+          note: string | null
+          organization_id: string
+          ticket_id: string
+          to_status: Database["public"]["Enums"]["repair_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          actor_role?: string | null
+          actor_user_id?: string | null
+          branch_id: string
+          created_at?: string
+          from_status?: Database["public"]["Enums"]["repair_status"] | null
+          id?: never
+          note?: string | null
+          organization_id: string
+          ticket_id: string
+          to_status: Database["public"]["Enums"]["repair_status"]
+        }
+        Update: {
+          actor_role?: string | null
+          actor_user_id?: string | null
+          branch_id?: string
+          created_at?: string
+          from_status?: Database["public"]["Enums"]["repair_status"] | null
+          id?: never
+          note?: string | null
+          organization_id?: string
+          ticket_id?: string
+          to_status?: Database["public"]["Enums"]["repair_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "repair_status_history_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_status_history_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_status_history_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_status_history_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "repair_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      repair_tickets: {
+        Row: {
+          accessories_left: NonNullable<Json>
+          approved_at: string | null
+          approved_quotation_id: string | null
+          assigned_technician_id: string | null
+          booked_at: string
+          booking_source: string
+          branch_id: string
+          cancelled_at: string | null
+          created_at: string
+          customer_id: string
+          customer_notes: string | null
+          delivered_at: string | null
+          device_brand: string
+          device_color: string | null
+          device_model: string
+          device_unit_id: string | null
+          diagnosed_at: string | null
+          id: string
+          imei_last4: string | null
+          intake_condition_notes: string | null
+          issue_category: string
+          organization_id: string
+          payment_status: Database["public"]["Enums"]["payment_status"]
+          qc_passed_at: string | null
+          ready_at: string | null
+          received_at: string | null
+          repair_code: string
+          reported_issue: string
+          status: Database["public"]["Enums"]["repair_status"]
+          tracking_phone_hash: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accessories_left?: NonNullable<Json>
+          approved_at?: string | null
+          approved_quotation_id?: string | null
+          assigned_technician_id?: string | null
+          booked_at?: string
+          booking_source?: string
+          branch_id: string
+          cancelled_at?: string | null
+          created_at?: string
+          customer_id: string
+          customer_notes?: string | null
+          delivered_at?: string | null
+          device_brand: string
+          device_color?: string | null
+          device_model: string
+          device_unit_id?: string | null
+          diagnosed_at?: string | null
+          id?: string
+          imei_last4?: string | null
+          intake_condition_notes?: string | null
+          issue_category: string
+          organization_id: string
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          qc_passed_at?: string | null
+          ready_at?: string | null
+          received_at?: string | null
+          repair_code: string
+          reported_issue: string
+          status?: Database["public"]["Enums"]["repair_status"]
+          tracking_phone_hash: string
+          updated_at?: string
+        }
+        Update: {
+          accessories_left?: NonNullable<Json>
+          approved_at?: string | null
+          approved_quotation_id?: string | null
+          assigned_technician_id?: string | null
+          booked_at?: string
+          booking_source?: string
+          branch_id?: string
+          cancelled_at?: string | null
+          created_at?: string
+          customer_id?: string
+          customer_notes?: string | null
+          delivered_at?: string | null
+          device_brand?: string
+          device_color?: string | null
+          device_model?: string
+          device_unit_id?: string | null
+          diagnosed_at?: string | null
+          id?: string
+          imei_last4?: string | null
+          intake_condition_notes?: string | null
+          issue_category?: string
+          organization_id?: string
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          qc_passed_at?: string | null
+          ready_at?: string | null
+          received_at?: string | null
+          repair_code?: string
+          reported_issue?: string
+          status?: Database["public"]["Enums"]["repair_status"]
+          tracking_phone_hash?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "repair_tickets_approved_quote_fkey"
+            columns: ["approved_quotation_id"]
+            isOneToOne: false
+            referencedRelation: "repair_quotations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_tickets_assigned_technician_id_fkey"
+            columns: ["assigned_technician_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_tickets_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_tickets_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_tickets_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_tickets_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "device_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_tickets_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_used_units_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repair_tickets_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       role_permissions: {
         Row: {
           description: string
@@ -2284,6 +3151,134 @@ export type Database = {
           },
           {
             foreignKeyName: "sales_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spare_part_costs: {
+        Row: {
+          branch_id: string
+          created_at: string
+          organization_id: string
+          spare_part_id: string
+          unit_cost_paise: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          created_at?: string
+          organization_id: string
+          spare_part_id: string
+          unit_cost_paise: number
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          organization_id?: string
+          spare_part_id?: string
+          unit_cost_paise?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spare_part_costs_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spare_part_costs_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spare_part_costs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spare_part_costs_spare_part_id_fkey"
+            columns: ["spare_part_id"]
+            isOneToOne: true
+            referencedRelation: "spare_parts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spare_parts: {
+        Row: {
+          branch_id: string
+          compatible_models: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          low_stock_threshold: number
+          name: string
+          on_hand_qty: number
+          organization_id: string
+          part_sku: string
+          reserved_qty: number
+          unit_selling_paise: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          compatible_models?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          low_stock_threshold?: number
+          name: string
+          on_hand_qty?: number
+          organization_id: string
+          part_sku: string
+          reserved_qty?: number
+          unit_selling_paise?: number
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          compatible_models?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          low_stock_threshold?: number
+          name?: string
+          on_hand_qty?: number
+          organization_id?: string
+          part_sku?: string
+          reserved_qty?: number
+          unit_selling_paise?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spare_parts_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spare_parts_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spare_parts_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
@@ -2518,6 +3513,86 @@ export type Database = {
           },
         ]
       }
+      technician_assignments: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          branch_id: string
+          id: string
+          is_active: boolean
+          organization_id: string
+          technician_id: string
+          ticket_id: string
+          unassigned_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          branch_id: string
+          id?: string
+          is_active?: boolean
+          organization_id: string
+          technician_id: string
+          ticket_id: string
+          unassigned_at?: string | null
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          branch_id?: string
+          id?: string
+          is_active?: boolean
+          organization_id?: string
+          technician_id?: string
+          ticket_id?: string
+          unassigned_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technician_assignments_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "technician_assignments_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "technician_assignments_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "technician_assignments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "technician_assignments_technician_id_fkey"
+            columns: ["technician_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "technician_assignments_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "repair_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       warranties: {
         Row: {
           branch_id: string
@@ -2533,6 +3608,7 @@ export type Database = {
           imei_last4: string | null
           order_item_id: string | null
           organization_id: string
+          repair_ticket_id: string | null
           sale_item_id: string | null
           source_type: Database["public"]["Enums"]["warranty_source_type"]
           starts_at: string
@@ -2556,6 +3632,7 @@ export type Database = {
           imei_last4?: string | null
           order_item_id?: string | null
           organization_id: string
+          repair_ticket_id?: string | null
           sale_item_id?: string | null
           source_type: Database["public"]["Enums"]["warranty_source_type"]
           starts_at?: string
@@ -2578,6 +3655,7 @@ export type Database = {
           imei_last4?: string | null
           order_item_id?: string | null
           organization_id?: string
+          repair_ticket_id?: string | null
           sale_item_id?: string | null
           source_type?: Database["public"]["Enums"]["warranty_source_type"]
           starts_at?: string
@@ -2634,6 +3712,13 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranties_repair_ticket_id_fkey"
+            columns: ["repair_ticket_id"]
+            isOneToOne: false
+            referencedRelation: "repair_tickets"
             referencedColumns: ["id"]
           },
           {
@@ -2816,6 +3901,32 @@ export type Database = {
         }
         Returns: Json
       }
+      assign_repair_technician: {
+        Args: { p_technician_id: string; p_ticket_id: string }
+        Returns: Json
+      }
+      book_repair_service: {
+        Args: {
+          p_branch_id: string
+          p_customer_email: string
+          p_customer_name: string
+          p_customer_notes?: string
+          p_customer_phone: string
+          p_device_brand: string
+          p_device_color: string
+          p_device_model: string
+          p_imei_last4: string
+          p_issue_category: string
+          p_profile_id: string
+          p_repair_prefix?: string
+          p_reported_issue: string
+        }
+        Returns: Json
+      }
+      cancel_repair_ticket: {
+        Args: { p_reason: string; p_ticket_id: string }
+        Returns: Json
+      }
       complete_pos_sale: {
         Args: {
           p_branch_id: string
@@ -2828,6 +3939,26 @@ export type Database = {
           p_notes?: string
           p_payments: Json
           p_warranty_prefix?: string
+        }
+        Returns: Json
+      }
+      complete_repair_handover: {
+        Args: {
+          p_amount_paise: number
+          p_payment_method: Database["public"]["Enums"]["payment_method"]
+          p_provider_ref?: string
+          p_ticket_id: string
+          p_warranty_days?: number
+          p_warranty_prefix?: string
+        }
+        Returns: Json
+      }
+      create_repair_quotation: {
+        Args: {
+          p_gst_rate_bps?: number
+          p_items: Json
+          p_notes?: string
+          p_ticket_id: string
         }
         Returns: Json
       }
@@ -2852,6 +3983,38 @@ export type Database = {
           p_variant_id: string
         }
         Returns: string
+      }
+      decide_repair_quotation_service: {
+        Args: {
+          p_decision: string
+          p_note?: string
+          p_phone: string
+          p_quotation_id: string
+          p_repair_code: string
+        }
+        Returns: Json
+      }
+      intake_repair_device: {
+        Args: {
+          p_accessories_left?: Json
+          p_assigned_technician_id?: string
+          p_branch_id: string
+          p_customer_name?: string
+          p_customer_phone?: string
+          p_device_brand?: string
+          p_device_model?: string
+          p_imei_last4?: string
+          p_intake_condition_notes?: string
+          p_issue_category?: string
+          p_repair_prefix?: string
+          p_reported_issue?: string
+          p_ticket_id?: string
+        }
+        Returns: Json
+      }
+      issue_repair_spare_part: {
+        Args: { p_part_usage_id: string }
+        Returns: Json
       }
       place_online_order_service: {
         Args: {
@@ -2887,6 +4050,25 @@ export type Database = {
         }
         Returns: Json
       }
+      review_repair_quality_check: {
+        Args: { p_passed: boolean; p_qc_notes: string; p_ticket_id: string }
+        Returns: Json
+      }
+      submit_repair_diagnosis: {
+        Args: {
+          p_estimated_hours?: number
+          p_findings: string
+          p_is_liquid_damaged?: boolean
+          p_is_power_on?: boolean
+          p_recommended_action?: string
+          p_ticket_id: string
+        }
+        Returns: Json
+      }
+      submit_repair_for_qc: {
+        Args: { p_bench_notes: string; p_ticket_id: string }
+        Returns: Json
+      }
       transition_order_status: {
         Args: {
           p_collect_payment_method?: Database["public"]["Enums"]["payment_method"]
@@ -2915,6 +4097,19 @@ export type Database = {
           p_phone: string
         }
         Returns: string
+      }
+      upsert_branch_spare_part: {
+        Args: {
+          p_branch_id: string
+          p_compatible_models: string
+          p_low_stock_threshold: number
+          p_name: string
+          p_part_sku: string
+          p_qty_delta: number
+          p_unit_cost_paise?: number
+          p_unit_selling_paise: number
+        }
+        Returns: Json
       }
     }
     Enums: {
@@ -2965,6 +4160,12 @@ export type Database = {
         | "delivered"
         | "cancelled"
         | "refunded"
+      part_movement_type:
+        | "stock_in"
+        | "issue_to_job"
+        | "return_to_stock"
+        | "adjustment"
+      part_usage_status: "requested" | "issued" | "returned" | "consumed"
       payment_method:
         | "cash"
         | "upi"
@@ -2988,6 +4189,30 @@ export type Database = {
         | "ordered"
         | "partially_received"
         | "received"
+        | "cancelled"
+      repair_job_status:
+        | "queued"
+        | "in_progress"
+        | "qc_submitted"
+        | "qc_passed"
+        | "qc_rework"
+      repair_photo_stage: "intake" | "diagnosis" | "repair" | "qc"
+      repair_quotation_status:
+        | "draft"
+        | "sent"
+        | "approved"
+        | "rejected"
+        | "superseded"
+      repair_status:
+        | "booking_received"
+        | "device_received"
+        | "under_diagnosis"
+        | "quotation_sent"
+        | "waiting_for_approval"
+        | "repair_in_progress"
+        | "quality_check"
+        | "ready_for_pickup"
+        | "delivered"
         | "cancelled"
       sale_status: "completed" | "partially_refunded" | "refunded" | "voided"
       stock_transfer_status:
@@ -3178,6 +4403,13 @@ export const Constants = {
         "cancelled",
         "refunded",
       ],
+      part_movement_type: [
+        "stock_in",
+        "issue_to_job",
+        "return_to_stock",
+        "adjustment",
+      ],
+      part_usage_status: ["requested", "issued", "returned", "consumed"],
       payment_method: [
         "cash",
         "upi",
@@ -3203,6 +4435,33 @@ export const Constants = {
         "ordered",
         "partially_received",
         "received",
+        "cancelled",
+      ],
+      repair_job_status: [
+        "queued",
+        "in_progress",
+        "qc_submitted",
+        "qc_passed",
+        "qc_rework",
+      ],
+      repair_photo_stage: ["intake", "diagnosis", "repair", "qc"],
+      repair_quotation_status: [
+        "draft",
+        "sent",
+        "approved",
+        "rejected",
+        "superseded",
+      ],
+      repair_status: [
+        "booking_received",
+        "device_received",
+        "under_diagnosis",
+        "quotation_sent",
+        "waiting_for_approval",
+        "repair_in_progress",
+        "quality_check",
+        "ready_for_pickup",
+        "delivered",
         "cancelled",
       ],
       sale_status: ["completed", "partially_refunded", "refunded", "voided"],
