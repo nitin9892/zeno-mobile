@@ -347,6 +347,420 @@ export type Database = {
           },
         ]
       }
+      device_unit_costs: {
+        Row: {
+          branch_id: string
+          created_at: string
+          device_unit_id: string
+          organization_id: string
+          purchase_price_paise: number
+          supplier_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          created_at?: string
+          device_unit_id: string
+          organization_id: string
+          purchase_price_paise: number
+          supplier_id?: string | null
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          device_unit_id?: string
+          organization_id?: string
+          purchase_price_paise?: number
+          supplier_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "device_unit_costs_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_unit_costs_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_unit_costs_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: true
+            referencedRelation: "device_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_unit_costs_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: true
+            referencedRelation: "storefront_used_units_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_unit_costs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_unit_costs_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      device_unit_identifiers: {
+        Row: {
+          branch_id: string
+          created_at: string
+          device_unit_id: string
+          imei_1: string
+          imei_2: string | null
+          organization_id: string
+          serial_number: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          created_at?: string
+          device_unit_id: string
+          imei_1: string
+          imei_2?: string | null
+          organization_id: string
+          serial_number?: string | null
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          device_unit_id?: string
+          imei_1?: string
+          imei_2?: string | null
+          organization_id?: string
+          serial_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "device_unit_identifiers_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_unit_identifiers_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_unit_identifiers_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: true
+            referencedRelation: "device_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_unit_identifiers_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: true
+            referencedRelation: "storefront_used_units_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_unit_identifiers_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      device_units: {
+        Row: {
+          accessories_included: NonNullable<Json>
+          battery_health_pct: number | null
+          battery_health_verified: boolean
+          body_condition: string | null
+          branch_id: string
+          condition_grade:
+            | Database["public"]["Enums"]["device_condition_grade"]
+            | null
+          condition_type: Database["public"]["Enums"]["device_condition_type"]
+          created_at: string
+          id: string
+          imei_last4: string | null
+          is_listed_online: boolean
+          notes: string | null
+          organization_id: string
+          purchase_item_id: string | null
+          screen_condition: string | null
+          selling_price_paise: number | null
+          status: Database["public"]["Enums"]["device_unit_status"]
+          unit_code: string
+          updated_at: string
+          variant_id: string
+          warranty_months: number
+        }
+        ComputedFields: never
+        Insert: {
+          accessories_included?: NonNullable<Json>
+          battery_health_pct?: number | null
+          battery_health_verified?: boolean
+          body_condition?: string | null
+          branch_id: string
+          condition_grade?:
+            | Database["public"]["Enums"]["device_condition_grade"]
+            | null
+          condition_type?: Database["public"]["Enums"]["device_condition_type"]
+          created_at?: string
+          id?: string
+          imei_last4?: string | null
+          is_listed_online?: boolean
+          notes?: string | null
+          organization_id: string
+          purchase_item_id?: string | null
+          screen_condition?: string | null
+          selling_price_paise?: number | null
+          status?: Database["public"]["Enums"]["device_unit_status"]
+          unit_code: string
+          updated_at?: string
+          variant_id: string
+          warranty_months?: number
+        }
+        Update: {
+          accessories_included?: NonNullable<Json>
+          battery_health_pct?: number | null
+          battery_health_verified?: boolean
+          body_condition?: string | null
+          branch_id?: string
+          condition_grade?:
+            | Database["public"]["Enums"]["device_condition_grade"]
+            | null
+          condition_type?: Database["public"]["Enums"]["device_condition_type"]
+          created_at?: string
+          id?: string
+          imei_last4?: string | null
+          is_listed_online?: boolean
+          notes?: string | null
+          organization_id?: string
+          purchase_item_id?: string | null
+          screen_condition?: string | null
+          selling_price_paise?: number | null
+          status?: Database["public"]["Enums"]["device_unit_status"]
+          unit_code?: string
+          updated_at?: string
+          variant_id?: string
+          warranty_months?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "device_units_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_units_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_units_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_units_purchase_item_id_fkey"
+            columns: ["purchase_item_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_units_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventory_balances: {
+        Row: {
+          branch_id: string
+          id: string
+          low_stock_threshold: number
+          on_hand_qty: number
+          organization_id: string
+          reserved_qty: number
+          updated_at: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          id?: string
+          low_stock_threshold?: number
+          on_hand_qty?: number
+          organization_id: string
+          reserved_qty?: number
+          updated_at?: string
+          variant_id: string
+        }
+        Update: {
+          branch_id?: string
+          id?: string
+          low_stock_threshold?: number
+          on_hand_qty?: number
+          organization_id?: string
+          reserved_qty?: number
+          updated_at?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_balances_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_balances_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_balances_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_balances_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventory_movements: {
+        Row: {
+          actor_user_id: string | null
+          after_qty: number
+          before_qty: number
+          branch_id: string
+          created_at: string
+          device_unit_id: string | null
+          id: number
+          movement_type: Database["public"]["Enums"]["inventory_movement_type"]
+          note: string | null
+          organization_id: string
+          quantity_delta: number
+          reference_id: string
+          reference_type: string
+          unit_cost_paise: number | null
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id?: string | null
+          after_qty: number
+          before_qty: number
+          branch_id: string
+          created_at?: string
+          device_unit_id?: string | null
+          id?: never
+          movement_type: Database["public"]["Enums"]["inventory_movement_type"]
+          note?: string | null
+          organization_id: string
+          quantity_delta: number
+          reference_id: string
+          reference_type: string
+          unit_cost_paise?: number | null
+          variant_id: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          after_qty?: number
+          before_qty?: number
+          branch_id?: string
+          created_at?: string
+          device_unit_id?: string | null
+          id?: never
+          movement_type?: Database["public"]["Enums"]["inventory_movement_type"]
+          note?: string | null
+          organization_id?: string
+          quantity_delta?: number
+          reference_id?: string
+          reference_type?: string
+          unit_cost_paise?: number | null
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_movements_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_movements_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_movements_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "device_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_movements_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_used_units_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_movements_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_movements_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_memberships: {
         Row: {
           created_at: string
@@ -461,6 +875,7 @@ export type Database = {
         Row: {
           alt_text: string
           created_at: string
+          device_unit_id: string | null
           id: string
           is_primary: boolean
           organization_id: string
@@ -473,6 +888,7 @@ export type Database = {
         Insert: {
           alt_text: string
           created_at?: string
+          device_unit_id?: string | null
           id?: string
           is_primary?: boolean
           organization_id: string
@@ -484,6 +900,7 @@ export type Database = {
         Update: {
           alt_text?: string
           created_at?: string
+          device_unit_id?: string | null
           id?: string
           is_primary?: boolean
           organization_id?: string
@@ -493,6 +910,20 @@ export type Database = {
           variant_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "product_images_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "device_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_images_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_used_units_v"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "product_images_organization_id_fkey"
             columns: ["organization_id"]
@@ -731,6 +1162,147 @@ export type Database = {
           },
         ]
       }
+      purchase_items: {
+        Row: {
+          created_at: string
+          id: string
+          ordered_qty: number
+          organization_id: string
+          purchase_order_id: string
+          received_qty: number
+          unit_cost_paise: number
+          updated_at: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          ordered_qty: number
+          organization_id: string
+          purchase_order_id: string
+          received_qty?: number
+          unit_cost_paise: number
+          updated_at?: string
+          variant_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ordered_qty?: number
+          organization_id?: string
+          purchase_order_id?: string
+          received_qty?: number
+          unit_cost_paise?: number
+          updated_at?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_items_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_items_purchase_order_id_fkey"
+            columns: ["purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_orders: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          expected_at: string | null
+          id: string
+          notes: string | null
+          organization_id: string
+          po_number: string
+          received_at: string | null
+          status: Database["public"]["Enums"]["purchase_order_status"]
+          supplier_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          expected_at?: string | null
+          id?: string
+          notes?: string | null
+          organization_id: string
+          po_number: string
+          received_at?: string | null
+          status?: Database["public"]["Enums"]["purchase_order_status"]
+          supplier_id: string
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          expected_at?: string | null
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          po_number?: string
+          received_at?: string | null
+          status?: Database["public"]["Enums"]["purchase_order_status"]
+          supplier_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_orders_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       role_permissions: {
         Row: {
           description: string
@@ -750,8 +1322,266 @@ export type Database = {
         }
         Relationships: []
       }
+      stock_transfer_items: {
+        Row: {
+          device_unit_id: string | null
+          id: string
+          quantity: number
+          transfer_id: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          device_unit_id?: string | null
+          id?: string
+          quantity?: number
+          transfer_id: string
+          variant_id: string
+        }
+        Update: {
+          device_unit_id?: string | null
+          id?: string
+          quantity?: number
+          transfer_id?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_transfer_items_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "device_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_transfer_items_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_used_units_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_transfer_items_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "stock_transfers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_transfer_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_transfers: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          dispatched_at: string | null
+          dispatched_by: string | null
+          from_branch_id: string
+          id: string
+          notes: string | null
+          organization_id: string
+          received_at: string | null
+          received_by: string | null
+          requested_at: string
+          requested_by: string | null
+          status: Database["public"]["Enums"]["stock_transfer_status"]
+          to_branch_id: string
+          transfer_code: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          dispatched_at?: string | null
+          dispatched_by?: string | null
+          from_branch_id: string
+          id?: string
+          notes?: string | null
+          organization_id: string
+          received_at?: string | null
+          received_by?: string | null
+          requested_at?: string
+          requested_by?: string | null
+          status?: Database["public"]["Enums"]["stock_transfer_status"]
+          to_branch_id: string
+          transfer_code: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          dispatched_at?: string | null
+          dispatched_by?: string | null
+          from_branch_id?: string
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          received_at?: string | null
+          received_by?: string | null
+          requested_at?: string
+          requested_by?: string | null
+          status?: Database["public"]["Enums"]["stock_transfer_status"]
+          to_branch_id?: string
+          transfer_code?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_transfers_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_transfers_dispatched_by_fkey"
+            columns: ["dispatched_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_transfers_from_branch_id_fkey"
+            columns: ["from_branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_transfers_from_branch_id_fkey"
+            columns: ["from_branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_transfers_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_transfers_received_by_fkey"
+            columns: ["received_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_transfers_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_transfers_to_branch_id_fkey"
+            columns: ["to_branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_transfers_to_branch_id_fkey"
+            columns: ["to_branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      suppliers: {
+        Row: {
+          address: string | null
+          contact_name: string | null
+          created_at: string
+          email: string | null
+          gstin: string | null
+          id: string
+          is_active: boolean
+          name: string
+          organization_id: string
+          phone: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          contact_name?: string | null
+          created_at?: string
+          email?: string | null
+          gstin?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          organization_id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          contact_name?: string | null
+          created_at?: string
+          email?: string | null
+          gstin?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          organization_id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suppliers_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
+      storefront_branch_stock_v: {
+        Row: {
+          available_qty: number | null
+          branch_id: string | null
+          variant_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "inventory_balances_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_balances_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_balances_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       storefront_branches_v: {
         Row: {
           address_line1: string | null
@@ -827,9 +1657,94 @@ export type Database = {
           },
         ]
       }
+      storefront_used_units_v: {
+        Row: {
+          accessories_included: Json | null
+          battery_health_pct: number | null
+          battery_health_verified: boolean | null
+          body_condition: string | null
+          branch_id: string | null
+          condition_grade:
+            | Database["public"]["Enums"]["device_condition_grade"]
+            | null
+          condition_type:
+            | Database["public"]["Enums"]["device_condition_type"]
+            | null
+          id: string | null
+          screen_condition: string | null
+          selling_price_paise: number | null
+          unit_code: string | null
+          variant_id: string | null
+          warranty_months: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "device_units_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_units_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_units_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
-      [_ in never]: never
+      adjust_branch_inventory: {
+        Args: {
+          p_branch_id: string
+          p_note: string
+          p_quantity_delta: number
+          p_variant_id: string
+        }
+        Returns: Json
+      }
+      create_stock_transfer: {
+        Args: {
+          p_device_unit_id?: string
+          p_from_branch_id: string
+          p_notes?: string
+          p_quantity: number
+          p_to_branch_id: string
+          p_variant_id: string
+        }
+        Returns: string
+      }
+      receive_purchase_item: {
+        Args: {
+          p_battery_pct?: number
+          p_battery_verified?: boolean
+          p_body_condition?: string
+          p_condition_grade?: Database["public"]["Enums"]["device_condition_grade"]
+          p_imei_1?: string
+          p_imei_2?: string
+          p_note?: string
+          p_purchase_item_id: string
+          p_receive_qty: number
+          p_screen_condition?: string
+          p_selling_price_paise?: number
+          p_serial_number?: string
+        }
+        Returns: Json
+      }
+      transition_stock_transfer: {
+        Args: { p_action: string; p_transfer_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role:
@@ -840,9 +1755,40 @@ export type Database = {
         | "accountant"
         | "technician"
         | "customer"
+      device_condition_grade: "A+" | "A" | "B" | "C"
       device_condition_type: "new" | "refurbished" | "pre_owned"
+      device_unit_status:
+        | "in_stock"
+        | "reserved"
+        | "sold"
+        | "in_transfer"
+        | "quarantined"
+        | "returned"
+      inventory_movement_type:
+        | "purchase_in"
+        | "sale_out"
+        | "order_reserve"
+        | "order_release"
+        | "transfer_out"
+        | "transfer_in"
+        | "exchange_in"
+        | "adjustment"
+        | "return_in"
       permission_effect: "grant" | "revoke"
       product_type: "smartphone" | "accessory" | "tablet" | "audio" | "wearable"
+      purchase_order_status:
+        | "draft"
+        | "ordered"
+        | "partially_received"
+        | "received"
+        | "cancelled"
+      stock_transfer_status:
+        | "requested"
+        | "approved"
+        | "in_transit"
+        | "received"
+        | "rejected"
+        | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -979,9 +1925,44 @@ export const Constants = {
         "technician",
         "customer",
       ],
+      device_condition_grade: ["A+", "A", "B", "C"],
       device_condition_type: ["new", "refurbished", "pre_owned"],
+      device_unit_status: [
+        "in_stock",
+        "reserved",
+        "sold",
+        "in_transfer",
+        "quarantined",
+        "returned",
+      ],
+      inventory_movement_type: [
+        "purchase_in",
+        "sale_out",
+        "order_reserve",
+        "order_release",
+        "transfer_out",
+        "transfer_in",
+        "exchange_in",
+        "adjustment",
+        "return_in",
+      ],
       permission_effect: ["grant", "revoke"],
       product_type: ["smartphone", "accessory", "tablet", "audio", "wearable"],
+      purchase_order_status: [
+        "draft",
+        "ordered",
+        "partially_received",
+        "received",
+        "cancelled",
+      ],
+      stock_transfer_status: [
+        "requested",
+        "approved",
+        "in_transit",
+        "received",
+        "rejected",
+        "cancelled",
+      ],
     },
   },
 } as const

@@ -121,3 +121,75 @@ export const createVariantSchema = z.object({
   isMarginScheme: z.boolean().default(false),
   warrantyMonths: z.number().int().min(0).max(60).default(12),
 });
+
+export const createSupplierSchema = z.object({
+  organizationId: z.string().uuid(),
+  name: z.string().trim().min(2).max(120),
+  contactName: z.string().trim().max(80).optional(),
+  phone: z.string().trim().max(24).optional(),
+  email: z.string().trim().email().optional().or(z.literal("")),
+  gstin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[0-9A-Z]{15}$/, "GSTIN must be 15 alphanumeric characters")
+    .optional()
+    .or(z.literal("")),
+  address: z.string().trim().max(300).optional(),
+});
+
+export const createPurchaseOrderSchema = z.object({
+  organizationId: z.string().uuid(),
+  branchId: z.string().uuid(),
+  supplierId: z.string().uuid(),
+  poNumber: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9-]{3,40}$/, "PO number must be 3–40 uppercase alphanumeric/hyphen chars"),
+  variantId: z.string().uuid(),
+  orderedQty: z.number().int().positive().max(10000),
+  unitCostRupees: z.string().trim().min(1),
+  notes: z.string().trim().max(500).optional(),
+});
+
+export const receivePurchaseItemSchema = z.object({
+  purchaseItemId: z.string().uuid(),
+  receiveQty: z.number().int().positive(),
+  imei1: z
+    .string()
+    .trim()
+    .regex(/^\d{15}$/, "IMEI-1 must be 15 digits")
+    .optional()
+    .or(z.literal("")),
+  imei2: z
+    .string()
+    .trim()
+    .regex(/^\d{15}$/, "IMEI-2 must be 15 digits")
+    .optional()
+    .or(z.literal("")),
+  serialNumber: z.string().trim().max(64).optional(),
+  conditionGrade: z.enum(["A+", "A", "B", "C"]).optional().or(z.literal("")),
+  batteryVerified: z.boolean().default(false),
+  batteryPct: z.number().int().min(1).max(100).optional(),
+  screenCondition: z.string().trim().max(120).optional(),
+  bodyCondition: z.string().trim().max(120).optional(),
+  sellingPriceRupees: z.string().trim().optional(),
+  note: z.string().trim().max(300).optional(),
+});
+
+export const adjustInventorySchema = z.object({
+  branchId: z.string().uuid(),
+  variantId: z.string().uuid(),
+  quantityDelta: z.number().int().refine((n) => n !== 0, "Quantity delta cannot be zero"),
+  note: z.string().trim().min(3, "Reason note is required").max(300),
+});
+
+export const createTransferSchema = z.object({
+  fromBranchId: z.string().uuid(),
+  toBranchId: z.string().uuid(),
+  variantId: z.string().uuid(),
+  quantity: z.number().int().positive().max(1000),
+  deviceUnitId: z.string().uuid().optional().or(z.literal("")),
+  notes: z.string().trim().max(300).optional(),
+});

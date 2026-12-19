@@ -1,4 +1,4 @@
-import type { DeviceConditionType, Paise } from "@platform/types";
+import type { DeviceConditionGrade, DeviceConditionType, Paise } from "@platform/types";
 
 export interface CatalogueVariantDTO {
   id: string;
@@ -16,11 +16,33 @@ export interface CatalogueVariantDTO {
   isMarginScheme: boolean;
   warrantyMonths: number;
   isActive: boolean;
+  totalAvailableQty: number;
+  branchStock: { branchId: string; availableQty: number }[];
+}
+
+export interface StorefrontUsedUnitDTO {
+  id: string;
+  unitCode: string;
+  branchId: string;
+  branchName: string;
+  branchCity: string;
+  variantId: string;
+  conditionType: DeviceConditionType;
+  conditionGrade: DeviceConditionGrade | null;
+  batteryHealthVerified: boolean;
+  batteryHealthPct: number | null;
+  screenCondition: string | null;
+  bodyCondition: string | null;
+  accessoriesIncluded: string[];
+  warrantyMonths: number;
+  sellingPricePaise: Paise | null;
+  photoUrls: string[];
 }
 
 export interface CatalogueImageDTO {
   id: string;
   variantId: string | null;
+  deviceUnitId: string | null;
   publicUrl: string;
   altText: string;
   isPrimary: boolean;
@@ -41,8 +63,10 @@ export interface CatalogueProductDTO {
   category: { id: string; name: string; slug: string };
   variants: CatalogueVariantDTO[];
   images: CatalogueImageDTO[];
+  usedUnits: StorefrontUsedUnitDTO[];
   lowestPricePaise: Paise;
   highestMrpPaise: Paise;
+  totalAvailableQty: number;
   availableStorages: string[];
   availableConditions: DeviceConditionType[];
 }
@@ -52,6 +76,7 @@ export interface StorefrontFilters {
   category?: string;
   condition?: DeviceConditionType;
   storage?: string;
+  inStockOnly?: boolean;
   maxPriceRupees?: number;
   q?: string;
 }

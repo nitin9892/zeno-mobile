@@ -15,6 +15,7 @@ export default async function StorePage({
     category?: string;
     condition?: string;
     storage?: string;
+    inStock?: string;
     maxPrice?: string;
     q?: string;
   }>;
@@ -25,12 +26,14 @@ export default async function StorePage({
       ? (sp.condition as DeviceConditionType)
       : undefined;
   const maxPriceRupees = sp.maxPrice ? Number(sp.maxPrice) : undefined;
+  const inStockOnly = sp.inStock === "1";
 
   const { products, brands, categories, storages } = await getStorefrontCatalogue({
     brand: sp.brand || undefined,
     category: sp.category || undefined,
     condition,
     storage: sp.storage || undefined,
+    inStockOnly,
     maxPriceRupees: Number.isFinite(maxPriceRupees) ? maxPriceRupees : undefined,
     q: sp.q || undefined,
   });
@@ -107,7 +110,14 @@ export default async function StorePage({
           </Select>
         </Field>
 
-        <div className="flex items-end gap-2">
+        <Field label="Availability" htmlFor="filter-stock">
+          <Select id="filter-stock" name="inStock" defaultValue={inStockOnly ? "1" : ""}>
+            <option value="">All Stock</option>
+            <option value="1">In Stock Now</option>
+          </Select>
+        </Field>
+
+        <div className="flex items-end gap-2 lg:col-span-6 lg:justify-end">
           <Button type="submit" variant="primary" size="md" className="flex-1">
             <Search className="h-4 w-4" aria-hidden="true" />
             Filter

@@ -214,3 +214,68 @@ INSERT INTO public.product_variants (
   190000, 169900, 1800, false, 12
 )
 ON CONFLICT (organization_id, sku) DO NOTHING;
+
+-- ============================================================================
+-- Stage 4 Development Inventory & Verified Pre-Owned Unit Seed
+-- ============================================================================
+
+INSERT INTO public.suppliers (id, organization_id, name, contact_name, phone, gstin) VALUES
+  ('019b0000-0000-7000-8000-000000000601', '019b0000-0000-7000-8000-000000000001', 'Apex Telecom Distribution', 'Vikram Mehta', '+91 22 4900 2200', '27AAACA1111A1Z9')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.inventory_balances (id, organization_id, branch_id, variant_id, on_hand_qty, reserved_qty, low_stock_threshold) VALUES
+  ('019b0000-0000-7000-8000-000000000701', '019b0000-0000-7000-8000-000000000001', '019b0000-0000-7000-8000-000000000101', '019b0000-0000-7000-8000-000000000501', 4, 0, 2),
+  ('019b0000-0000-7000-8000-000000000702', '019b0000-0000-7000-8000-000000000001', '019b0000-0000-7000-8000-000000000102', '019b0000-0000-7000-8000-000000000501', 2, 0, 2),
+  ('019b0000-0000-7000-8000-000000000703', '019b0000-0000-7000-8000-000000000001', '019b0000-0000-7000-8000-000000000101', '019b0000-0000-7000-8000-000000000504', 3, 0, 2),
+  ('019b0000-0000-7000-8000-000000000704', '019b0000-0000-7000-8000-000000000001', '019b0000-0000-7000-8000-000000000101', '019b0000-0000-7000-8000-000000000505', 1, 0, 1),
+  ('019b0000-0000-7000-8000-000000000705', '019b0000-0000-7000-8000-000000000001', '019b0000-0000-7000-8000-000000000101', '019b0000-0000-7000-8000-000000000506', 12, 0, 4),
+  ('019b0000-0000-7000-8000-000000000706', '019b0000-0000-7000-8000-000000000001', '019b0000-0000-7000-8000-000000000102', '019b0000-0000-7000-8000-000000000506', 8, 0, 4)
+ON CONFLICT (branch_id, variant_id) DO NOTHING;
+
+INSERT INTO public.device_units (
+  id, organization_id, branch_id, variant_id, unit_code, imei_last4,
+  condition_type, condition_grade, battery_health_verified, battery_health_pct,
+  screen_condition, body_condition, accessories_included, warranty_months,
+  selling_price_paise, status, is_listed_online
+) VALUES (
+  '019b0000-0000-7000-8000-000000000801',
+  '019b0000-0000-7000-8000-000000000001',
+  '019b0000-0000-7000-8000-000000000101',
+  '019b0000-0000-7000-8000-000000000505',
+  'UNT-IP14P-001',
+  '4821',
+  'pre_owned',
+  'A+',
+  true,
+  94,
+  'Zero micro-scratches',
+  'Clean stainless frame, no dents',
+  '["Original Box", "Braided USB-C Cable"]'::jsonb,
+  6,
+  6490000,
+  'in_stock',
+  true
+)
+ON CONFLICT (organization_id, unit_code) DO NOTHING;
+
+INSERT INTO public.device_unit_identifiers (
+  device_unit_id, organization_id, branch_id, imei_1, serial_number
+) VALUES (
+  '019b0000-0000-7000-8000-000000000801',
+  '019b0000-0000-7000-8000-000000000001',
+  '019b0000-0000-7000-8000-000000000101',
+  '359102948574821',
+  'F2LZN94821'
+)
+ON CONFLICT (device_unit_id) DO NOTHING;
+
+INSERT INTO public.device_unit_costs (
+  device_unit_id, organization_id, branch_id, supplier_id, purchase_price_paise
+) VALUES (
+  '019b0000-0000-7000-8000-000000000801',
+  '019b0000-0000-7000-8000-000000000001',
+  '019b0000-0000-7000-8000-000000000101',
+  '019b0000-0000-7000-8000-000000000601',
+  5150000
+)
+ON CONFLICT (device_unit_id) DO NOTHING;

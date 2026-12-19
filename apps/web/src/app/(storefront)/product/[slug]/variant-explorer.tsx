@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { GitCompareArrows, RefreshCw, ShieldCheck, ShoppingBag } from "lucide-react";
+import { BatteryCharging, CheckCircle2, GitCompareArrows, MapPin, RefreshCw, ShieldCheck, ShoppingBag } from "lucide-react";
 import { calculateDiscountPercent, formatInrFromPaise } from "@platform/business-logic";
-import { Badge, Card, CardContent, cn, buttonVariants } from "@platform/ui";
+import { Badge, Card, CardContent, CardHeader, CardTitle, cn, buttonVariants } from "@platform/ui";
 import type { CatalogueProductDTO } from "@/features/catalogue/types";
 
 const CONDITION_LABELS: Record<string, string> = {
@@ -13,7 +13,21 @@ const CONDITION_LABELS: Record<string, string> = {
   pre_owned: "Verified Pre-Owned",
 };
 
-export function VariantExplorer({ product }: { product: CatalogueProductDTO }) {
+export interface StorefrontBranchInfo {
+  id: string;
+  code: string;
+  name: string;
+  city: string;
+  supportsPickup: boolean;
+}
+
+export function VariantExplorer({
+  product,
+  branches,
+}: {
+  product: CatalogueProductDTO;
+  branches: StorefrontBranchInfo[];
+}) {
   const [selectedVariantId, setSelectedVariantId] = React.useState(
     product.variants[0]?.id ?? ""
   );
@@ -26,6 +40,10 @@ export function VariantExplorer({ product }: { product: CatalogueProductDTO }) {
   const discountPct = calculateDiscountPercent(
     activeVariant.mrpPaise,
     activeVariant.sellingPricePaise
+  );
+
+  const matchingUsedUnits = product.usedUnits.filter(
+    (u) => u.variantId === activeVariant.id
   );
 
   return (
@@ -43,6 +61,11 @@ export function VariantExplorer({ product }: { product: CatalogueProductDTO }) {
             {activeVariant.warrantyMonths}-Month Warranty
           </Badge>
         ) : null}
+        <Badge variant={activeVariant.totalAvailableQty > 0 ? "success" : "outline"}>
+          {activeVariant.totalAvailableQty > 0
+            ? `${activeVariant.totalAvailableQty} Available`
+            : "Currently Out of Stock"}
+        </Badge>
       </div>
 
       <div>
@@ -83,7 +106,7 @@ export function VariantExplorer({ product }: { product: CatalogueProductDTO }) {
                     : "border-[var(--border-default)] bg-[var(--surface-card)] hover:border-[var(--border-strong)]/60"
                 )}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex min-w-0 items-center gap-2.5">
                   {variant.colorHex ? (
                     <span
                       aria-hidden="true"
@@ -96,11 +119,13 @@ export function VariantExplorer({ product }: { product: CatalogueProductDTO }) {
                       {variant.title}
                     </p>
                     <p className="text-xs text-[var(--text-muted)]">
-                      {CONDITION_LABELS[variant.conditionType] ?? variant.conditionType}
+                      {variant.totalAvailableQty > 0
+                        ? `${variant.totalAvailableQty} in stock`
+                        : "Out of stock"}
                     </p>
                   </div>
                 </div>
-                <span className="font-mono text-sm font-semibold text-[var(--text-primary)] tabular-nums shrink-0">
+                <span className="shrink-0 font-mono text-sm font-semibold text-[var(--text-primary)] tabular-nums">
                   {formatInrFromPaise(variant.sellingPricePaise)}
                 </span>
               </button>
@@ -109,10 +134,96 @@ export function VariantExplorer({ product }: { product: CatalogueProductDTO }) {
         </div>
       </div>
 
+      {/* Live Branch Availability */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm">Branch Stock Availability</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {branches.map((branch) => {
+            const qty =
+              activeVariant.branchStock.find((s) => s.branchId === branch.id)?.availableQty ?? 0;
+            return (
+              <div
+                key={branch.id}
+                className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-xs"
+              >
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-3.5 w-3.5 text-[var(--accent-champagne)]" aria-hidden="true" />
+                  <span className="font-medium text-[var(--text-primary)]">{branch.name}</span>
+                  <span className="text-[var(--text-muted)]">({branch.city})</span>
+                </div>
+                <Badge variant={qty > 0 ? "success" : "outline"} className="font-mono">
+                  {qty > 0 ? `${qty} ready` : "Unavailable"}
+                </Badge>
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
+
+      {/* Verified Pre-Owned Physical Units Showcase (NO full IMEI exposed) */}
+      {matchingUsedUnits.length > 0 ? (
+        <div className="space-y-3">
+          <p className="text-xs font-medium tracking-wider text-[var(--text-muted)] uppercase">
+            Verified Physical Units ({matchingUsedUnits.length})
+          </p>
+          <div className="grid gap-3">
+            {matchingUsedUnits.map((unit) => (
+              <Card key={unit.id} className="border-[var(--accent-champagne)]/40 bg-[var(--surface-ivory)]/40">
+                <CardContent className="space-y-3 pt-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="champagne" className="font-mono">
+                        {unit.unitCode}
+                      </Badge>
+                      {unit.conditionGrade ? (
+                        <Badge variant="success">Grade {unit.conditionGrade}</Badge>
+                      ) : null}
+                      {unit.batteryHealthVerified && unit.batteryHealthPct !== null ? (
+                        <Badge variant="neutral">
+                          <BatteryCharging className="h-3 w-3" aria-hidden="true" />
+                          Verified Battery {unit.batteryHealthPct}%
+                        </Badge>
+                      ) : null}
+                    </div>
+                    <span className="font-mono text-base font-semibold text-[var(--text-primary)] tabular-nums">
+                      {formatInrFromPaise(unit.sellingPricePaise ?? activeVariant.sellingPricePaise)}
+                    </span>
+                  </div>
+
+                  <div className="grid gap-2 text-[var(--text-secondary)] sm:grid-cols-2">
+                    {unit.screenCondition ? (
+                      <p className="flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent-champagne)]" />
+                        Screen: {unit.screenCondition}
+                      </p>
+                    ) : null}
+                    {unit.bodyCondition ? (
+                      <p className="flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent-champagne)]" />
+                        Body: {unit.bodyCondition}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2 text-[var(--text-muted)]">
+                    <span>Branch: {unit.branchName}</span>
+                    {unit.accessoriesIncluded.length > 0 ? (
+                      <span>Includes: {unit.accessoriesIncluded.join(", ")}</span>
+                    ) : null}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       <Card className="bg-[var(--surface-elevated)]">
         <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-4">
           <div className="text-xs text-[var(--text-secondary)]">
-            Live branch unit stock &amp; online checkout connect in Stages 4 &amp; 5.
+            Online cart &amp; branch pickup checkout activate in Stage 5.
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
@@ -123,7 +234,7 @@ export function VariantExplorer({ product }: { product: CatalogueProductDTO }) {
               Cart Preview
             </Link>
             <Link
-              href={`/exchange`}
+              href="/exchange"
               className={buttonVariants({ variant: "outline", size: "md" })}
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />

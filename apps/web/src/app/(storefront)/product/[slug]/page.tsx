@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin, Smartphone } from "lucide-react";
+import { ArrowLeft, Smartphone } from "lucide-react";
 import { getProductDetailBySlug } from "@/features/catalogue/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { Badge, Card, CardContent, CardHeader, CardTitle, buttonVariants } from "@platform/ui";
+import { Card, CardContent, CardHeader, CardTitle, buttonVariants } from "@platform/ui";
 import { VariantExplorer } from "./variant-explorer";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +21,23 @@ export default async function ProductDetailPage({
   }
 
   const supabase = await createSupabaseServerClient();
-  const { data: branches } = await supabase
+  const { data: branchesRaw } = await supabase
     .from("storefront_branches_v")
-    .select("id, code, name, city, supports_retail, supports_pickup")
+    .select("id, code, name, city, supports_pickup")
     .eq("supports_retail", true)
     .order("name");
+
+  const branches = (branchesRaw ?? [])
+    .filter((b): b is NonNullable<typeof b> & { id: string; code: string; name: string; city: string } =>
+      Boolean(b.id && b.code && b.name && b.city)
+    )
+    .map((b) => ({
+      id: b.id,
+      code: b.code,
+      name: b.name,
+      city: b.city,
+      supportsPickup: Boolean(b.supports_pickup),
+    }));
 
   return (
     <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
@@ -94,60 +106,31 @@ export default async function ProductDetailPage({
             ) : null}
           </div>
 
-          <VariantExplorer product={product} />
+          <VariantExplorer product={product} branches={branches} />
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Technical Specifications</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {Object.keys(product.specs).length > 0 ? (
-              <dl className="divide-y divide-[var(--border-subtle)] text-sm">
-                {Object.entries(product.specs).map(([key, value]) => (
-                  <div key={key} className="flex justify-between gap-4 py-2.5">
-                    <dt className="font-medium capitalize text-[var(--text-muted)]">{key}</dt>
-                    <dd className="text-right text-[var(--text-primary)]">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <p className="text-sm text-[var(--text-secondary)]">
-                Specifications have not been populated for this model yet.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Retail &amp; Pickup Branches</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {(branches ?? []).map((b) => (
-              <div
-                key={b.id}
-                className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] px-3.5 py-2.5 text-sm"
-              >
-                <div className="flex items-center gap-2.5">
-                  <MapPin className="h-4 w-4 text-[var(--accent-champagne)]" aria-hidden="true" />
-                  <div>
-                    <p className="font-medium">{b.name}</p>
-                    <p className="text-xs text-[var(--text-muted)]">
-                      {b.city} · <span className="font-mono">{b.code}</span>
-                    </p>
-                  </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Technical Specifications</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {Object.keys(product.specs).length > 0 ? (
+            <dl className="grid gap-x-8 divide-y divide-[var(--border-subtle)] text-sm sm:grid-cols-2">
+              {Object.entries(product.specs).map(([key, value]) => (
+                <div key={key} className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-medium capitalize text-[var(--text-muted)]">{key}</dt>
+                  <dd className="text-right text-[var(--text-primary)]">{value}</dd>
                 </div>
-                <Badge variant="outline">
-                  {b.supports_pickup ? "Store Pickup Ready" : "Retail Store"}
-                </Badge>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="text-sm text-[var(--text-secondary)]">
+              Specifications have not been populated for this model yet.
+            </p>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

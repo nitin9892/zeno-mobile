@@ -50,6 +50,17 @@ export function ProductCard({
         )}
 
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1">
+            {product.totalAvailableQty > 0 ? (
+              <Badge variant="success" className="bg-[var(--status-success-bg)]/95">
+                In Stock ({product.totalAvailableQty})
+              </Badge>
+            ) : (
+              <Badge variant="outline" className="bg-[var(--surface-card)]/90">
+                Out of Stock
+              </Badge>
+            )}
+          </div>
           {product.availableConditions.map((cond) => (
             <Badge
               key={cond}
