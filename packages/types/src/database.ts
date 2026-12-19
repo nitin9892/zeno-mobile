@@ -3286,6 +3286,69 @@ export type Database = {
           },
         ]
       }
+      staff_activity: {
+        Row: {
+          activity_type: string
+          branch_id: string
+          created_at: string
+          id: number
+          organization_id: string
+          reference_id: string | null
+          summary: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_type: string
+          branch_id: string
+          created_at?: string
+          id?: never
+          organization_id: string
+          reference_id?: string | null
+          summary: string
+          user_id: string
+        }
+        Update: {
+          activity_type?: string
+          branch_id?: string
+          created_at?: string
+          id?: never
+          organization_id?: string
+          reference_id?: string | null
+          summary?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_activity_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_activity_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_activity_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_activity_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stock_transfer_items: {
         Row: {
           device_unit_id: string | null
@@ -4054,6 +4117,14 @@ export type Database = {
         Args: { p_passed: boolean; p_qc_notes: string; p_ticket_id: string }
         Returns: Json
       }
+      set_branch_permission_override: {
+        Args: {
+          p_effect: string
+          p_membership_id: string
+          p_permission_key: string
+        }
+        Returns: Json
+      }
       submit_repair_diagnosis: {
         Args: {
           p_estimated_hours?: number
@@ -4108,6 +4179,15 @@ export type Database = {
           p_qty_delta: number
           p_unit_cost_paise?: number
           p_unit_selling_paise: number
+        }
+        Returns: Json
+      }
+      upsert_branch_staff_assignment: {
+        Args: {
+          p_branch_id: string
+          p_is_active?: boolean
+          p_role: Database["public"]["Enums"]["app_role"]
+          p_user_email: string
         }
         Returns: Json
       }

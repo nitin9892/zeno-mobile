@@ -1,24 +1,108 @@
 import Link from "next/link";
 import { Boxes, FileText, Receipt, ShoppingBag, Users } from "lucide-react";
-import { Card, CardDescription, CardHeader, CardTitle, buttonVariants } from "@platform/ui";
+import { formatInrFromPaise } from "@platform/business-logic";
+import { requirePortalAccess } from "@/lib/auth/dal";
+import { getStaffBranchDashboardData } from "@/features/workforce/queries";
+import {
+  Alert,
+  Badge,
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  StatCard,
+  buttonVariants,
+} from "@platform/ui";
 
-export default function StaffDashboardPage() {
+export const dynamic = "force-dynamic";
+
+export default async function StaffDashboardPage() {
+  const viewer = await requirePortalAccess("staff");
+  const activeBranch = viewer.activeBranch;
+
+  const stats = activeBranch
+    ? await getStaffBranchDashboardData(activeBranch.branchId)
+    : null;
+
   const actions = [
-    { label: "New POS Sale", href: "/staff/sales", desc: "Bill serialized handsets or accessories", icon: Receipt },
-    { label: "Branch Orders", href: "/staff/orders", desc: "Pickups, dispatch & repair handover", icon: ShoppingBag },
-    { label: "Customers & Exchange", href: "/staff/customers", desc: "Customer lookup & buyback inspection", icon: Users },
-    { label: "Branch Inventory", href: "/staff/inventory", desc: "Verify units, transfers & spare parts", icon: Boxes },
-    { label: "Quotations & Intake", href: "/staff/quotations", desc: "Send repair/sales quotes & receive devices", icon: FileText },
+    {
+      label: "Point of Sale (POS)",
+      href: "/staff/sales",
+      desc: "Bill serialized handsets or accessories with split payments",
+      icon: Receipt,
+    },
+    {
+      label: "Branch Orders",
+      href: "/staff/orders",
+      desc: "Fulfill pickups, courier dispatches, and tax invoices",
+      icon: ShoppingBag,
+    },
+    {
+      label: "Branch Customers",
+      href: "/staff/customers",
+      desc: "Lookup customer history, GSTIN, and warranty status",
+      icon: Users,
+    },
+    {
+      label: "Branch Inventory",
+      href: "/staff/inventory",
+      desc: "Inspect on-hand stock, IMEIs, and transfers",
+      icon: Boxes,
+    },
+    {
+      label: "Repairs & Quotations",
+      href: "/staff/quotations",
+      desc: "Device check-in, tech assignments, quotes, QC, and handover",
+      icon: FileText,
+    },
   ];
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Branch Staff Operations</h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Mobile-first branch workspace. Role and branch scoping enforce access once Stage 2 Auth &amp; RLS connect.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Branch Operations — {activeBranch?.branchName ?? "Workspace"}
+          </h1>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Active Role:{" "}
+            <strong className="capitalize">
+              {activeBranch?.role.replace(/_/g, " ") ?? viewer.orgRole ?? "Staff"}
+            </strong>{" "}
+            · Enforced strictly via branch-aware RLS &amp; explicit overrides.
+          </p>
+        </div>
+
+        {stats?.branch ? (
+          <div className="flex flex-wrap gap-1.5">
+            {stats.branch.supports_retail ? <Badge variant="success">Retail</Badge> : null}
+            {stats.branch.supports_repairs ? <Badge variant="champagne">Repairs</Badge> : null}
+            {stats.branch.supports_buyback ? <Badge variant="neutral">Buyback</Badge> : null}
+            {stats.branch.supports_pickup ? <Badge variant="outline">Pickup</Badge> : null}
+            {stats.branch.supports_pan_india_shipping ? (
+              <Badge variant="signal">Pan-India Dispatch</Badge>
+            ) : null}
+          </div>
+        ) : null}
       </div>
+
+      {!activeBranch ? (
+        <Alert variant="warning">
+          No active branch membership found. Contact your Owner or Branch Manager.
+        </Alert>
+      ) : stats ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            label="POS Sales Today"
+            value={formatInrFromPaise(stats.totalSalesTodayPaise)}
+            hint={`${stats.salesTodayCount} completed invoice(s)`}
+          />
+          <StatCard label="Open Branch Orders" value={String(stats.openOrdersCount)} />
+          <StatCard label="Open Repair Tickets" value={String(stats.openRepairsCount)} />
+          <StatCard label="Low-Stock Alerts" value={String(stats.lowStockCount)} />
+        </div>
+      ) : null}
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {actions.map((item) => {
           const Icon = item.icon;

@@ -432,3 +432,39 @@ export const repairHandoverSchema = z.object({
   providerRef: z.string().trim().max(100).optional(),
   notes: z.string().trim().max(300).optional(),
 });
+
+export const assignStaffBranchSchema = z.object({
+  branchId: z.string().uuid(),
+  userEmail: z.string().trim().email("Enter the employee's registered email address"),
+  role: z.enum([
+    "branch_manager",
+    "sales_executive",
+    "inventory_manager",
+    "accountant",
+    "technician",
+  ]),
+  isActive: z.boolean().default(true),
+});
+
+export const permissionOverrideSchema = z.object({
+  membershipId: z.string().uuid(),
+  permissionKey: z.string().trim().min(3).max(80),
+  effect: z.enum(["grant", "revoke", "clear"]),
+});
+
+export const updateBranchCapabilitiesSchema = z.object({
+  branchId: z.string().uuid(),
+  phone: z.string().trim().max(24).optional(),
+  gstin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[0-9A-Z]{15}$/, "GSTIN must be 15 alphanumeric characters")
+    .optional()
+    .or(z.literal("")),
+  supportsRetail: z.boolean(),
+  supportsRepairs: z.boolean(),
+  supportsBuyback: z.boolean(),
+  supportsPickup: z.boolean(),
+  supportsPanIndiaShipping: z.boolean(),
+});

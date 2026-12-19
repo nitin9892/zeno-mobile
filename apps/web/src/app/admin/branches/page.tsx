@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@platform/ui";
 import { toggleBranchStatusAction } from "./actions";
-import { CreateBranchModal } from "./branch-form";
+import { CreateBranchModal, EditBranchCapabilitiesModal } from "./branch-form";
 
 export default async function AdminBranchesPage() {
   const viewer = await requirePortalAccess("admin");
@@ -81,13 +81,16 @@ export default async function AdminBranchesPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     {canManage ? (
-                      <form
-                        action={toggleBranchStatusAction.bind(null, branch.id, !branch.is_active)}
-                      >
-                        <Button type="submit" variant="outline" size="sm">
-                          {branch.is_active ? "Deactivate" : "Activate"}
-                        </Button>
-                      </form>
+                      <div className="flex items-center justify-end gap-1">
+                        <EditBranchCapabilitiesModal branch={branch} />
+                        <form
+                          action={toggleBranchStatusAction.bind(null, branch.id, !branch.is_active)}
+                        >
+                          <Button type="submit" variant="outline" size="sm">
+                            {branch.is_active ? "Deactivate" : "Activate"}
+                          </Button>
+                        </form>
+                      </div>
                     ) : (
                       <span className="text-xs text-[var(--text-muted)]">Scoped View</span>
                     )}
