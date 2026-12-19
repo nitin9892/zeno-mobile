@@ -468,3 +468,51 @@ export const updateBranchCapabilitiesSchema = z.object({
   supportsPickup: z.boolean(),
   supportsPanIndiaShipping: z.boolean(),
 });
+
+export const exchangeSubmissionSchema = z.object({
+  branchId: z.string().uuid(),
+  customerName: z.string().trim().min(2, "Full name is required").max(120),
+  customerPhone: indianPhoneSchema,
+  customerEmail: z.string().trim().email().optional().or(z.literal("")),
+  deviceBrand: z.string().trim().min(2, "Brand is required").max(60),
+  deviceModel: z.string().trim().min(2, "Model is required").max(100),
+  storageLabel: z.string().trim().min(2, "Storage capacity is required").max(32),
+  deviceAgeMonths: z.coerce.number().int().min(0).max(120),
+  declaredCondition: z.enum(["like_new", "good", "fair", "damaged"]),
+  defectsSummary: z.string().trim().max(500).optional(),
+  repairHistory: z.string().trim().max(500).optional(),
+  expectedPriceRupees: z.string().trim().optional(),
+});
+
+export const exchangeOfferSchema = z.object({
+  requestId: z.string().uuid(),
+  offeredRupees: z.string().trim().min(1),
+  inspectionGrade: z.enum(["A+", "A", "B", "C"]),
+  batteryVerified: z.boolean().default(false),
+  batteryPct: z.coerce.number().int().min(1).max(100).optional(),
+  screenCondition: z.string().trim().min(2).max(120),
+  bodyCondition: z.string().trim().min(2).max(120),
+  defectsFound: z.string().trim().max(400).optional(),
+  inspectorNotes: z.string().trim().max(400).optional(),
+});
+
+export const approveExchangeSchema = z.object({
+  requestId: z.string().uuid(),
+  variantId: z.string().uuid(),
+  imei1: z.string().trim().regex(/^\d{15}$/, "IMEI-1 must be 15 digits"),
+  imei2: z
+    .string()
+    .trim()
+    .regex(/^\d{15}$/, "IMEI-2 must be 15 digits")
+    .optional()
+    .or(z.literal("")),
+  serialNumber: z.string().trim().max(64).optional(),
+  sellingPriceRupees: z.string().trim().min(1),
+  warrantyMonths: z.coerce.number().int().min(0).max(24).default(6),
+});
+
+export const warrantyClaimSchema = z.object({
+  warrantyId: z.string().uuid(),
+  branchId: z.string().uuid(),
+  issueDescription: z.string().trim().min(10, "Describe the warranty defect briefly").max(600),
+});

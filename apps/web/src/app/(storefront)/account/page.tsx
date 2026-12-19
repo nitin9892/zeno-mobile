@@ -1,96 +1,137 @@
 import Link from "next/link";
-import { requireViewer } from "@/lib/auth/dal";
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, buttonVariants } from "@platform/ui";
+import { ArrowRight, RefreshCw, SearchCheck, Shield, Wrench } from "lucide-react";
+import { Badge, Card, CardContent } from "@platform/ui";
+import { getViewerContext } from "@/lib/auth/dal";
+import { getCustomerPortalData } from "@/features/customer-portal/queries";
+import { AccountPortalClient } from "./account-portal-client";
+
+export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
-  const viewer = await requireViewer("/account");
+  const viewer = await getViewerContext();
 
-  return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+  if (!viewer) {
+    return (
+      <div className="mx-auto max-w-4xl space-y-6 px-4 py-12 sm:px-6 lg:px-8">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {viewer.fullName || viewer.email || "Account"}
-          </h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Customer Account Hub</h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            {viewer.email}
+            Sign in to view orders, approve repair or buyback quotes, manage active warranties, and receive live updates. Guest customers can also track repairs and exchanges using verification codes.
           </p>
         </div>
 
-        <form action="/auth/signout" method="post">
-          <Button type="submit" variant="outline" size="md">
-            Sign Out
-          </Button>
-        </form>
-      </div>
-
-      <div className="grid gap-5 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Assigned Operational Access</CardTitle>
-            <CardDescription>
-              Authoritative roles and branch assignments verified via PostgreSQL RLS.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            {viewer.isOrgOwner ? (
-              <div className="flex items-center justify-between">
-                <span>Organization Role</span>
-                <Badge variant="champagne">Owner (All Branches)</Badge>
-              </div>
-            ) : null}
-            {viewer.branchMemberships.length > 0 ? (
-              <ul className="space-y-2">
-                {viewer.branchMemberships.map((bm) => (
-                  <li
-                    key={bm.branchId}
-                    className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] px-3 py-2"
-                  >
-                    <div>
-                      <p className="font-medium">{bm.branchName}</p>
-                      <p className="font-mono text-xs text-[var(--text-muted)]">{bm.branchCode}</p>
-                    </div>
-                    <Badge variant="neutral">{bm.role.replace("_", " ")}</Badge>
-                  </li>
-                ))}
-              </ul>
-            ) : !viewer.isOrgOwner ? (
-              <p className="text-[var(--text-secondary)]">Customer Account</p>
-            ) : null}
-
-            {viewer.defaultPortalPath !== "/account" ? (
-              <div className="pt-2">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Card>
+            <CardContent className="space-y-4 p-6">
+              <h2 className="text-lg font-semibold">Sign In or Create Account</h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Access your full device warranty vault, claim history, and real-time notifications.
+              </p>
+              <div className="flex flex-wrap gap-3">
                 <Link
-                  href={viewer.defaultPortalPath}
-                  className={buttonVariants({ variant: "primary", size: "md" })}
+                  href="/login?next=/account"
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-4 text-sm font-medium text-[var(--accent-primary-fg)]"
                 >
-                  Open Assigned Portal
+                  Sign In
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/register"
+                  className="inline-flex h-10 items-center rounded-lg border border-[var(--border-default)] px-4 text-sm font-medium"
+                >
+                  Create Account
                 </Link>
               </div>
-            ) : null}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Customer History</CardTitle>
-            <CardDescription>
-              Orders, repairs, exchange requests, and warranties link here across Stages 5–8.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            <Link href="/track-repair" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              Track Repair
-            </Link>
-            <Link href="/exchange" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              Exchange Device
-            </Link>
-            <Link href="/store" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              Browse Store
-            </Link>
-          </CardContent>
-        </Card>
+          <Card>
+            <CardContent className="space-y-3 p-6">
+              <h2 className="text-lg font-semibold">Guest Verification Tools</h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                No account needed to verify repairs or exchange offers with your mobile number.
+              </p>
+              <div className="flex flex-col gap-2 text-xs font-medium">
+                <Link
+                  href="/track-repair"
+                  className="inline-flex items-center gap-2 text-[var(--text-primary)] hover:underline"
+                >
+                  <SearchCheck className="h-4 w-4 text-[var(--accent-champagne)]" />
+                  Track Repair Status &amp; Quotes
+                </Link>
+                <Link
+                  href="/exchange"
+                  className="inline-flex items-center gap-2 text-[var(--text-primary)] hover:underline"
+                >
+                  <RefreshCw className="h-4 w-4 text-[var(--accent-champagne)]" />
+                  Track Buyback Valuation Offer
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
+    );
+  }
+
+  const portalData = await getCustomerPortalData(viewer.userId);
+  const canAdmin =
+    viewer.isOrgOwner ||
+    viewer.orgRole === "accountant" ||
+    viewer.branchMemberships.some((b) => b.role === "branch_manager");
+  const canStaff =
+    viewer.isOrgOwner ||
+    viewer.branchMemberships.some((b) =>
+      ["branch_manager", "sales_executive", "inventory_manager", "accountant"].includes(b.role)
+    );
+  const canTech = viewer.branchMemberships.some((b) => b.role === "technician");
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-3xl font-semibold tracking-tight">
+              {viewer.fullName ?? viewer.email}
+            </h1>
+            {viewer.orgRole ? <Badge variant="champagne">{viewer.orgRole}</Badge> : null}
+          </div>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            {viewer.email} · Orders, repair bookings, buyback offers, warranty claims, and live notifications.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {canAdmin ? (
+            <Link
+              href="/admin"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-default)] px-3 text-xs font-medium hover:bg-[var(--surface-elevated)]"
+            >
+              <Shield className="h-3.5 w-3.5 text-[var(--accent-champagne)]" />
+              Admin Portal
+            </Link>
+          ) : null}
+          {canStaff ? (
+            <Link
+              href="/staff"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-default)] px-3 text-xs font-medium hover:bg-[var(--surface-elevated)]"
+            >
+              Staff Desk
+            </Link>
+          ) : null}
+          {canTech ? (
+            <Link
+              href="/technician"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-default)] px-3 text-xs font-medium hover:bg-[var(--surface-elevated)]"
+            >
+              <Wrench className="h-3.5 w-3.5" />
+              Technician Portal
+            </Link>
+          ) : null}
+        </div>
+      </div>
+
+      <AccountPortalClient userId={viewer.userId} initialData={portalData} />
     </div>
   );
 }

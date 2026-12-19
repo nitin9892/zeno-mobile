@@ -2,6 +2,7 @@ import { Users } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
 import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getCustomersDirectory } from "@/features/commerce/queries";
+import { getStaffExchangeAndWarrantyDesk } from "@/features/exchange/queries";
 import {
   Badge,
   Card,
@@ -17,6 +18,7 @@ import {
   TableRow,
 } from "@platform/ui";
 import { CustomerUpsertModal } from "./customer-modal";
+import { ExchangeWarrantyDesk, type BranchExchangePermissionMap } from "./exchange-warranty-desk";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +27,39 @@ export default async function StaffCustomersPage() {
   const activeBranch = viewer.activeBranch;
   const activeBranchId = activeBranch?.branchId ?? null;
 
-  const { customers } = await getCustomersDirectory(activeBranchId);
+  const [{ customers }, exchangeDesk] = await Promise.all([
+    getCustomersDirectory(activeBranchId),
+    getStaffExchangeAndWarrantyDesk(activeBranchId),
+  ]);
+
+  const branchPermissions: BranchExchangePermissionMap = {};
+  for (const bm of viewer.branchMemberships) {
+    branchPermissions[bm.branchId] = {
+      canInspect: viewerHasBranchPermission(viewer, bm.branchId, "exchange.inspect"),
+      canApprove: viewerHasBranchPermission(viewer, bm.branchId, "exchange.approve"),
+      canHandleClaims:
+        viewerHasBranchPermission(viewer, bm.branchId, "repairs.intake") ||
+        viewerHasBranchPermission(viewer, bm.branchId, "orders.manage"),
+    };
+  }
+  for (const req of exchangeDesk.requests) {
+    if (!branchPermissions[req.branchId] && viewer.isOrgOwner) {
+      branchPermissions[req.branchId] = {
+        canInspect: true,
+        canApprove: true,
+        canHandleClaims: true,
+      };
+    }
+  }
+  for (const clm of exchangeDesk.claims) {
+    if (!branchPermissions[clm.branchId] && viewer.isOrgOwner) {
+      branchPermissions[clm.branchId] = {
+        canInspect: true,
+        canApprove: true,
+        canHandleClaims: true,
+      };
+    }
+  }
   const canWrite = activeBranchId
     ? viewerHasBranchPermission(viewer, activeBranchId, "customers.write")
     : false;
@@ -116,6 +150,13 @@ export default async function StaffCustomersPage() {
           )}
         </CardContent>
       </Card>
+
+      <ExchangeWarrantyDesk
+        requests={exchangeDesk.requests}
+        variants={exchangeDesk.variants}
+        claims={exchangeDesk.claims}
+        branchPermissions={branchPermissions}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Users } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
 import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getCustomersDirectory } from "@/features/commerce/queries";
+import { getStaffExchangeAndWarrantyDesk } from "@/features/exchange/queries";
 import {
   Badge,
   Card,
@@ -20,6 +21,10 @@ import {
   cn,
 } from "@platform/ui";
 import { CustomerUpsertModal } from "@/app/staff/customers/customer-modal";
+import {
+  ExchangeWarrantyDesk,
+  type BranchExchangePermissionMap,
+} from "@/app/staff/customers/exchange-warranty-desk";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +37,34 @@ export default async function AdminCustomersPage({
   const sp = await searchParams;
   const branchFilterId = sp.branchId || null;
 
-  const { customers, branches } = await getCustomersDirectory(branchFilterId);
+  const [{ customers, branches }, exchangeDesk] = await Promise.all([
+    getCustomersDirectory(branchFilterId),
+    getStaffExchangeAndWarrantyDesk(branchFilterId),
+  ]);
+
+  const branchPermissions: BranchExchangePermissionMap = {};
+  for (const b of branches) {
+    branchPermissions[b.id] = {
+      canInspect: viewer.isOrgOwner || viewerHasBranchPermission(viewer, b.id, "exchange.inspect"),
+      canApprove: viewer.isOrgOwner || viewerHasBranchPermission(viewer, b.id, "exchange.approve"),
+      canHandleClaims:
+        viewer.isOrgOwner ||
+        viewerHasBranchPermission(viewer, b.id, "repairs.intake") ||
+        viewerHasBranchPermission(viewer, b.id, "orders.manage"),
+    };
+  }
+  for (const req of exchangeDesk.requests) {
+    if (!branchPermissions[req.branchId]) {
+      branchPermissions[req.branchId] = {
+        canInspect: viewer.isOrgOwner || viewerHasBranchPermission(viewer, req.branchId, "exchange.inspect"),
+        canApprove: viewer.isOrgOwner || viewerHasBranchPermission(viewer, req.branchId, "exchange.approve"),
+        canHandleClaims:
+          viewer.isOrgOwner ||
+          viewerHasBranchPermission(viewer, req.branchId, "repairs.intake") ||
+          viewerHasBranchPermission(viewer, req.branchId, "orders.manage"),
+      };
+    }
+  }
 
   const writableBranches = viewer.branchMemberships
     .filter((b) => viewerHasBranchPermission(viewer, b.branchId, "customers.write"))
@@ -180,6 +212,13 @@ export default async function AdminCustomersPage({
           )}
         </CardContent>
       </Card>
+
+      <ExchangeWarrantyDesk
+        requests={exchangeDesk.requests}
+        variants={exchangeDesk.variants}
+        claims={exchangeDesk.claims}
+        branchPermissions={branchPermissions}
+      />
     </div>
   );
 }

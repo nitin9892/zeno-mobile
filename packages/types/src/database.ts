@@ -947,6 +947,219 @@ export type Database = {
           },
         ]
       }
+      exchange_requests: {
+        Row: {
+          admitted_device_unit_id: string | null
+          branch_id: string
+          completed_at: string | null
+          created_at: string
+          customer_id: string
+          declared_condition: string
+          defects_summary: string | null
+          device_age_months: number
+          device_brand: string
+          device_model: string
+          exchange_code: string
+          expected_price_paise: number | null
+          id: string
+          organization_id: string
+          photo_paths: NonNullable<Json>
+          repair_history: string | null
+          status: Database["public"]["Enums"]["exchange_status"]
+          storage_label: string
+          submitted_at: string
+          tracking_phone_hash: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admitted_device_unit_id?: string | null
+          branch_id: string
+          completed_at?: string | null
+          created_at?: string
+          customer_id: string
+          declared_condition: string
+          defects_summary?: string | null
+          device_age_months: number
+          device_brand: string
+          device_model: string
+          exchange_code: string
+          expected_price_paise?: number | null
+          id?: string
+          organization_id: string
+          photo_paths?: NonNullable<Json>
+          repair_history?: string | null
+          status?: Database["public"]["Enums"]["exchange_status"]
+          storage_label: string
+          submitted_at?: string
+          tracking_phone_hash: string
+          updated_at?: string
+        }
+        Update: {
+          admitted_device_unit_id?: string | null
+          branch_id?: string
+          completed_at?: string | null
+          created_at?: string
+          customer_id?: string
+          declared_condition?: string
+          defects_summary?: string | null
+          device_age_months?: number
+          device_brand?: string
+          device_model?: string
+          exchange_code?: string
+          expected_price_paise?: number | null
+          id?: string
+          organization_id?: string
+          photo_paths?: NonNullable<Json>
+          repair_history?: string | null
+          status?: Database["public"]["Enums"]["exchange_status"]
+          storage_label?: string
+          submitted_at?: string
+          tracking_phone_hash?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exchange_requests_admitted_device_unit_id_fkey"
+            columns: ["admitted_device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "device_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exchange_requests_admitted_device_unit_id_fkey"
+            columns: ["admitted_device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_used_units_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exchange_requests_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exchange_requests_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exchange_requests_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exchange_requests_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exchange_valuations: {
+        Row: {
+          battery_pct: number | null
+          battery_verified: boolean
+          body_condition: string
+          branch_id: string
+          created_at: string
+          customer_responded_at: string | null
+          defects_found: string | null
+          id: string
+          inspection_grade: Database["public"]["Enums"]["device_condition_grade"]
+          inspector_id: string
+          inspector_notes: string | null
+          offered_amount_paise: number
+          organization_id: string
+          request_id: string
+          screen_condition: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          battery_pct?: number | null
+          battery_verified?: boolean
+          body_condition: string
+          branch_id: string
+          created_at?: string
+          customer_responded_at?: string | null
+          defects_found?: string | null
+          id?: string
+          inspection_grade: Database["public"]["Enums"]["device_condition_grade"]
+          inspector_id: string
+          inspector_notes?: string | null
+          offered_amount_paise: number
+          organization_id: string
+          request_id: string
+          screen_condition: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          battery_pct?: number | null
+          battery_verified?: boolean
+          body_condition?: string
+          branch_id?: string
+          created_at?: string
+          customer_responded_at?: string | null
+          defects_found?: string | null
+          id?: string
+          inspection_grade?: Database["public"]["Enums"]["device_condition_grade"]
+          inspector_id?: string
+          inspector_notes?: string | null
+          offered_amount_paise?: number
+          organization_id?: string
+          request_id?: string
+          screen_condition?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exchange_valuations_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exchange_valuations_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exchange_valuations_inspector_id_fkey"
+            columns: ["inspector_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exchange_valuations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exchange_valuations_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "exchange_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       expenses: {
         Row: {
           amount_paise: number
@@ -1198,6 +1411,91 @@ export type Database = {
             columns: ["variant_id"]
             isOneToOne: false
             referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string
+          branch_id: string | null
+          channel: string
+          created_at: string
+          customer_id: string | null
+          delivery_status: string
+          event_type: string
+          id: string
+          is_read: boolean
+          metadata: NonNullable<Json>
+          organization_id: string
+          profile_id: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          branch_id?: string | null
+          channel?: string
+          created_at?: string
+          customer_id?: string | null
+          delivery_status?: string
+          event_type: string
+          id?: string
+          is_read?: boolean
+          metadata?: NonNullable<Json>
+          organization_id: string
+          profile_id?: string | null
+          title: string
+        }
+        Update: {
+          body?: string
+          branch_id?: string | null
+          channel?: string
+          created_at?: string
+          customer_id?: string | null
+          delivery_status?: string
+          event_type?: string
+          id?: string
+          is_read?: boolean
+          metadata?: NonNullable<Json>
+          organization_id?: string
+          profile_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -3800,6 +4098,101 @@ export type Database = {
           },
         ]
       }
+      warranty_claims: {
+        Row: {
+          branch_id: string
+          claim_code: string
+          created_at: string
+          customer_id: string
+          handled_by: string | null
+          id: string
+          issue_description: string
+          organization_id: string
+          resolution_notes: string | null
+          resolved_at: string | null
+          status: Database["public"]["Enums"]["warranty_claim_status"]
+          submitted_at: string
+          updated_at: string
+          warranty_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          claim_code: string
+          created_at?: string
+          customer_id: string
+          handled_by?: string | null
+          id?: string
+          issue_description: string
+          organization_id: string
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["warranty_claim_status"]
+          submitted_at?: string
+          updated_at?: string
+          warranty_id: string
+        }
+        Update: {
+          branch_id?: string
+          claim_code?: string
+          created_at?: string
+          customer_id?: string
+          handled_by?: string | null
+          id?: string
+          issue_description?: string
+          organization_id?: string
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["warranty_claim_status"]
+          submitted_at?: string
+          updated_at?: string
+          warranty_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "warranty_claims_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranty_claims_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranty_claims_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranty_claims_handled_by_fkey"
+            columns: ["handled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranty_claims_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranty_claims_warranty_id_fkey"
+            columns: ["warranty_id"]
+            isOneToOne: false
+            referencedRelation: "warranties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       storefront_branch_stock_v: {
@@ -3964,6 +4357,18 @@ export type Database = {
         }
         Returns: Json
       }
+      approve_exchange_buyback: {
+        Args: {
+          p_imei_1: string
+          p_imei_2: string
+          p_request_id: string
+          p_selling_price_paise: number
+          p_serial_number: string
+          p_variant_id: string
+          p_warranty_months?: number
+        }
+        Returns: Json
+      }
       assign_repair_technician: {
         Args: { p_technician_id: string; p_ticket_id: string }
         Returns: Json
@@ -4047,6 +4452,19 @@ export type Database = {
         }
         Returns: string
       }
+      decide_exchange_offer: {
+        Args: { p_decision: string; p_valuation_id: string }
+        Returns: Json
+      }
+      decide_exchange_offer_service: {
+        Args: {
+          p_decision: string
+          p_exchange_code: string
+          p_phone: string
+          p_valuation_id: string
+        }
+        Returns: Json
+      }
       decide_repair_quotation_service: {
         Args: {
           p_decision: string
@@ -4125,6 +4543,44 @@ export type Database = {
         }
         Returns: Json
       }
+      start_exchange_inspection: {
+        Args: { p_request_id: string }
+        Returns: Json
+      }
+      submit_exchange_offer: {
+        Args: {
+          p_battery_pct: number
+          p_battery_verified: boolean
+          p_body_condition: string
+          p_defects_found?: string
+          p_grade: Database["public"]["Enums"]["device_condition_grade"]
+          p_inspector_notes?: string
+          p_offered_amount_paise: number
+          p_request_id: string
+          p_screen_condition: string
+        }
+        Returns: Json
+      }
+      submit_exchange_request_service: {
+        Args: {
+          p_branch_id: string
+          p_customer_email: string
+          p_customer_name: string
+          p_customer_phone: string
+          p_declared_condition: string
+          p_defects_summary?: string
+          p_device_age_months: number
+          p_device_brand: string
+          p_device_model: string
+          p_exchange_prefix?: string
+          p_expected_price_paise?: number
+          p_photo_paths?: Json
+          p_profile_id: string
+          p_repair_history?: string
+          p_storage_label: string
+        }
+        Returns: Json
+      }
       submit_repair_diagnosis: {
         Args: {
           p_estimated_hours?: number
@@ -4138,6 +4594,14 @@ export type Database = {
       }
       submit_repair_for_qc: {
         Args: { p_bench_notes: string; p_ticket_id: string }
+        Returns: Json
+      }
+      submit_warranty_claim: {
+        Args: {
+          p_claim_prefix?: string
+          p_issue_description: string
+          p_warranty_id: string
+        }
         Returns: Json
       }
       transition_order_status: {
@@ -4156,6 +4620,14 @@ export type Database = {
       }
       transition_stock_transfer: {
         Args: { p_action: string; p_transfer_id: string }
+        Returns: Json
+      }
+      update_warranty_claim_status: {
+        Args: {
+          p_claim_id: string
+          p_resolution_notes?: string
+          p_status: Database["public"]["Enums"]["warranty_claim_status"]
+        }
         Returns: Json
       }
       upsert_branch_customer: {
@@ -4210,6 +4682,14 @@ export type Database = {
         | "in_transfer"
         | "quarantined"
         | "returned"
+      exchange_status:
+        | "submitted"
+        | "under_inspection"
+        | "offer_sent"
+        | "accepted"
+        | "rejected"
+        | "completed"
+        | "cancelled"
       expense_category:
         | "rent"
         | "utilities"
@@ -4302,6 +4782,12 @@ export type Database = {
         | "received"
         | "rejected"
         | "cancelled"
+      warranty_claim_status:
+        | "submitted"
+        | "reviewing"
+        | "approved"
+        | "resolved"
+        | "rejected"
       warranty_source_type: "sale" | "order" | "repair"
       warranty_status: "active" | "expired" | "voided" | "claimed"
     }
@@ -4450,6 +4936,15 @@ export const Constants = {
         "quarantined",
         "returned",
       ],
+      exchange_status: [
+        "submitted",
+        "under_inspection",
+        "offer_sent",
+        "accepted",
+        "rejected",
+        "completed",
+        "cancelled",
+      ],
       expense_category: [
         "rent",
         "utilities",
@@ -4552,6 +5047,13 @@ export const Constants = {
         "received",
         "rejected",
         "cancelled",
+      ],
+      warranty_claim_status: [
+        "submitted",
+        "reviewing",
+        "approved",
+        "resolved",
+        "rejected",
       ],
       warranty_source_type: ["sale", "order", "repair"],
       warranty_status: ["active", "expired", "voided", "claimed"],
