@@ -3,12 +3,20 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MapPin } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { defaultBrandConfig, staffNavItems } from "@platform/config";
-import { Badge, BrandLogo, cn } from "@platform/ui";
+import { BrandLogo, cn } from "@platform/ui";
 import { NavIcon } from "@/components/nav-icon";
+import { BranchSwitcher } from "@/components/branch-switcher";
+import type { ViewerContext } from "@/lib/auth/dal";
 
-export function StaffShell({ children }: { children: React.ReactNode }) {
+export function StaffShell({
+  viewer,
+  children,
+}: {
+  viewer: ViewerContext;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
 
   return (
@@ -24,10 +32,10 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
                 size="sm"
               />
             </Link>
-            <Badge variant="champagne" className="hidden sm:inline-flex">
-              <MapPin className="h-3 w-3" aria-hidden="true" />
-              Branch Scoped
-            </Badge>
+            <BranchSwitcher
+              branches={viewer.branchMemberships}
+              activeBranchId={viewer.activeBranch?.branchId ?? null}
+            />
           </div>
 
           <nav aria-label="Staff desktop navigation" className="hidden items-center gap-1 md:flex">
@@ -54,12 +62,15 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <Link
-            href="/"
-            className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-          >
-            Storefront
-          </Link>
+          <form action="/auth/signout" method="post">
+            <button
+              type="submit"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-default)] px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Sign Out</span>
+            </button>
+          </form>
         </div>
       </header>
 

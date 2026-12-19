@@ -3,10 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ExternalLink, Menu, Moon, Sun, X } from "lucide-react";
+import { ExternalLink, LogOut, Menu, Moon, Sun, X } from "lucide-react";
 import { adminNavGroups, defaultBrandConfig } from "@platform/config";
 import { BrandLogo, cn } from "@platform/ui";
 import { NavIcon } from "@/components/nav-icon";
+import { BranchSwitcher } from "@/components/branch-switcher";
+import type { ViewerContext } from "@/lib/auth/dal";
 
 const STORAGE_KEY = "platform-admin-theme";
 const THEME_EVENT = "platform-admin-theme-change";
@@ -33,7 +35,13 @@ function getAdminThemeServerSnapshot(): "dark" | "admin-light" {
   return "dark";
 }
 
-export function AdminShell({ children }: { children: React.ReactNode }) {
+export function AdminShell({
+  viewer,
+  children,
+}: {
+  viewer: ViewerContext;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const theme = React.useSyncExternalStore(
     subscribeAdminTheme,
@@ -117,7 +125,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         ))}
       </nav>
 
-      <div className="border-t border-[var(--border-subtle)] p-4">
+      <div className="space-y-2 border-t border-[var(--border-subtle)] p-4">
+        <p className="truncate text-xs text-[var(--text-muted)]">
+          {viewer.fullName || viewer.email}
+        </p>
         <Link
           href="/"
           className="flex items-center justify-between rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -162,9 +173,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="text-xs font-medium tracking-wider text-[var(--text-muted)] uppercase">
-              Owner &amp; Multi-Branch Command
-            </div>
+            <BranchSwitcher
+              branches={viewer.branchMemberships}
+              activeBranchId={viewer.activeBranch?.branchId ?? null}
+            />
           </div>
 
           <div className="flex items-center gap-2">
@@ -188,10 +200,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </button>
             <Link
               href="/staff"
-              className="inline-flex h-9 items-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="hidden h-9 items-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] sm:inline-flex"
             >
               Staff Portal
             </Link>
+            <form action="/auth/signout" method="post">
+              <button
+                type="submit"
+                aria-label="Sign out"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
+            </form>
           </div>
         </header>
 

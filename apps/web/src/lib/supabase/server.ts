@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import type { Database } from "@platform/types";
 import { cookies } from "next/headers";
 import { getPublicEnv } from "@/lib/env";
 
@@ -6,7 +7,7 @@ export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
   const { supabaseUrl, supabaseKey } = getPublicEnv();
 
-  return createServerClient(supabaseUrl, supabaseKey, {
+  return createServerClient<Database>(supabaseUrl, supabaseKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -17,8 +18,7 @@ export async function createSupabaseServerClient() {
             cookieStore.set(name, value, options);
           }
         } catch {
-          // Called from a Server Component where mutating cookies is a no-op;
-          // proxy.ts handles refreshing session cookies.
+          // Called from a Server Component; proxy.ts handles refreshing session cookies.
         }
       },
     },

@@ -17,3 +17,5 @@ export function formatInrFromPaise(amountPaise: Paise): string {
     maximumFractionDigits: hasPaise ? 2 : 0,
   }).format(rupees);
 }
+
+export * from "./permissions";
