@@ -164,6 +164,9 @@ export function CartClient({ cart }: { cart: HydratedCart }) {
                       {line.conditionGrade ? (
                         <Badge variant="success">Grade {line.conditionGrade}</Badge>
                       ) : null}
+                      {line.dealBadgeText ? (
+                        <Badge variant="signal">{line.dealBadgeText}</Badge>
+                      ) : null}
                     </div>
                     <Link
                       href={`/product/${line.productSlug}`}

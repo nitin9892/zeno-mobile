@@ -9,6 +9,7 @@ export const CART_COOKIE_NAME = "platform_cart";
 export interface CartCookieLine {
   variantId: string;
   deviceUnitId?: string;
+  dealId?: string;
   quantity: number;
 }
 
@@ -70,7 +71,12 @@ function verifyToken(token: string): CartCookiePayload | null {
     return {
       branchId: typeof parsed.branchId === "string" ? parsed.branchId : undefined,
       fulfillmentType,
-      items,
+      items: items.map((x) => ({
+        variantId: x.variantId,
+        deviceUnitId: typeof x.deviceUnitId === "string" ? x.deviceUnitId : undefined,
+        dealId: typeof x.dealId === "string" ? x.dealId : undefined,
+        quantity: x.quantity,
+      })),
     };
   } catch {
     return null;

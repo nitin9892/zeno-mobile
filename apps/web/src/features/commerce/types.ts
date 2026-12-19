@@ -12,6 +12,9 @@ export interface HydratedCartLine {
   lineKey: string;
   variantId: string;
   deviceUnitId?: string;
+  dealId?: string;
+  dealBadgeText?: string;
+  originalUnitPricePaise?: Paise;
   productSlug: string;
   productName: string;
   brandName: string;

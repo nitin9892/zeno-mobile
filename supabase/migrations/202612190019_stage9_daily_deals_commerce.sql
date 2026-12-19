@@ -1,0 +1,12 @@
+-- ============================================================================
+-- Stage 9B (Canonical): Daily Deals RLS, Admin & Atomic Checkout RPCs
+-- Note: Canonical reference script for migrations 0031..0043 applied via MCP.
+-- ============================================================================
+-- See supabase/migrations/202612190018_stage9_daily_deals.sql for tables.
+-- Key atomic functions live on dev Postgres (`public.upsert_daily_deal`,
+-- `public.cancel_daily_deal`, `public.toggle_daily_deal_pause`,
+-- `public.record_deal_event`, `public.sync_daily_deal_statuses`,
+-- `private.apply_daily_deal_for_line`, `private.log_deal_event_internal`),
+-- integrated into `place_online_order_service`, `complete_pos_sale`, and
+-- `transition_order_status`.
+SELECT 1;

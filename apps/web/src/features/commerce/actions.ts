@@ -34,6 +34,7 @@ export interface CommerceActionResult {
 export async function addToCartAction(input: {
   variantId: string;
   deviceUnitId?: string;
+  dealId?: string;
   branchId?: string;
   fulfillmentType?: FulfillmentType;
   quantity?: number;
@@ -64,12 +65,14 @@ export async function addToCartAction(input: {
     nextItems[existingIdx] = {
       variantId: parsed.data.variantId,
       deviceUnitId: parsed.data.deviceUnitId || undefined,
+      dealId: input.dealId || existing?.dealId || undefined,
       quantity: nextQty,
     };
   } else {
     nextItems.push({
       variantId: parsed.data.variantId,
       deviceUnitId: parsed.data.deviceUnitId || undefined,
+      dealId: input.dealId || undefined,
       quantity: parsed.data.deviceUnitId ? 1 : parsed.data.quantity,
     });
   }
@@ -186,6 +189,7 @@ export async function placeOnlineOrderAction(payload: unknown): Promise<
         items: cart.items.map((item) => ({
           variant_id: item.variantId,
           device_unit_id: item.deviceUnitId ?? null,
+          deal_id: item.dealId ?? null,
           quantity: item.quantity,
         })),
       }),
@@ -207,6 +211,8 @@ export async function placeOnlineOrderAction(payload: unknown): Promise<
     revalidatePath("/cart");
     revalidatePath("/checkout");
     revalidatePath("/store");
+    revalidatePath("/deals");
+    revalidatePath("/admin/deals");
     revalidatePath("/staff/orders");
     revalidatePath("/admin/orders");
 

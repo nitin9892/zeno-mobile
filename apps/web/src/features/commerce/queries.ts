@@ -83,33 +83,49 @@ export async function getHydratedCart(): Promise<HydratedCart> {
     .map((i) => i.deviceUnitId)
     .filter((id): id is string => Boolean(id));
 
-  const [{ data: variantsRaw }, { data: stockRaw }, { data: usedRaw }] = await Promise.all([
-    supabase
-      .from("product_variants")
-      .select(
+  const [{ data: variantsRaw }, { data: stockRaw }, { data: usedRaw }, { data: activeDealsRaw }] =
+    await Promise.all([
+      supabase
+        .from("product_variants")
+        .select(
+          `
+          id, sku, title, condition_type, selling_price_paise, gst_rate_bps,
+          is_margin_scheme, warranty_months, is_active,
+          products!inner (
+            id, slug, name, is_active,
+            brands ( name ),
+            product_images ( storage_path, is_primary, sort_order, device_unit_id )
+          )
         `
-        id, sku, title, condition_type, selling_price_paise, gst_rate_bps,
-        is_margin_scheme, warranty_months, is_active,
-        products!inner (
-          id, slug, name, is_active,
-          brands ( name ),
-          product_images ( storage_path, is_primary, sort_order, device_unit_id )
         )
-      `
-      )
-      .in("id", variantIds)
-      .eq("is_active", true),
-    selectedBranchId
-      ? supabase
-          .from("storefront_branch_stock_v")
-          .select("branch_id, variant_id, available_qty")
-          .eq("branch_id", selectedBranchId)
-          .in("variant_id", variantIds)
-      : Promise.resolve({ data: [] }),
-    unitIds.length > 0
-      ? supabase.from("storefront_used_units_v").select("*").in("id", unitIds)
-      : Promise.resolve({ data: [] }),
-  ]);
+        .in("id", variantIds)
+        .eq("is_active", true),
+      selectedBranchId
+        ? supabase
+            .from("storefront_branch_stock_v")
+            .select("branch_id, variant_id, available_qty")
+            .eq("branch_id", selectedBranchId)
+            .in("variant_id", variantIds)
+        : Promise.resolve({ data: [] }),
+      unitIds.length > 0
+        ? supabase.from("storefront_used_units_v").select("*").in("id", unitIds)
+        : Promise.resolve({ data: [] }),
+      supabase
+        .from("daily_deals")
+        .select(
+          `
+          id, badge_text, max_per_customer, starts_at, ends_at,
+          daily_deal_branches ( branch_id ),
+          daily_deal_items ( id, variant_id, deal_price_paise, allocated_qty, reserved_qty, redeemed_qty )
+        `
+        )
+        .eq("status", "active"),
+    ]);
+
+  const nowIso = new Date().toISOString();
+  const activeDealRows = (activeDealsRaw ?? []).filter(
+    (d) => d.starts_at <= nowIso && d.ends_at >= nowIso
+  );
 
   const variantMap = new Map((variantsRaw ?? []).map((v) => [v.id, v]));
   const stockMap = new Map(
@@ -158,6 +174,9 @@ export async function getHydratedCart(): Promise<HydratedCart> {
     const availBranch = stockMap.get(v.id) ?? 0;
 
     let unitPricePaise = v.selling_price_paise;
+    let originalUnitPricePaise: number | undefined;
+    let appliedDealId: string | undefined;
+    let dealBadgeText: string | undefined;
     let warrantyMonths = v.warranty_months;
     let stockOk = availBranch >= rawItem.quantity;
     let stockMessage: string | undefined = stockOk
@@ -180,6 +199,52 @@ export async function getHydratedCart(): Promise<HydratedCart> {
       }
     }
 
+    if (rawItem.dealId) {
+      const targetDeal = activeDealRows.find((d) => d.id === rawItem.dealId);
+      const branchEligible = targetDeal
+        ? (targetDeal.daily_deal_branches ?? []).some((db) => db.branch_id === selectedBranchId)
+        : false;
+      const dealItem = targetDeal
+        ? (targetDeal.daily_deal_items ?? []).find((di) => di.variant_id === v.id)
+        : undefined;
+      const remainingDealQty = dealItem
+        ? dealItem.allocated_qty - dealItem.reserved_qty - dealItem.redeemed_qty
+        : 0;
+
+      if (!targetDeal || !dealItem) {
+        stockOk = false;
+        stockMessage = "Deal campaign has expired — remove line to checkout at standard price";
+      } else if (!branchEligible) {
+        stockOk = false;
+        stockMessage = "Deal pricing is not eligible at the selected branch";
+      } else if (remainingDealQty < rawItem.quantity) {
+        stockOk = false;
+        stockMessage = `Only ${Math.max(remainingDealQty, 0)} deal allocation(s) remaining`;
+      } else if (rawItem.quantity > targetDeal.max_per_customer) {
+        stockOk = false;
+        stockMessage = `Deal limit is ${targetDeal.max_per_customer} per customer`;
+      } else if (dealItem.deal_price_paise < unitPricePaise) {
+        originalUnitPricePaise = unitPricePaise;
+        unitPricePaise = dealItem.deal_price_paise;
+        appliedDealId = targetDeal.id;
+        dealBadgeText = targetDeal.badge_text;
+      }
+    } else {
+      for (const d of activeDealRows) {
+        const eligible = (d.daily_deal_branches ?? []).some((db) => db.branch_id === selectedBranchId);
+        if (!eligible || rawItem.quantity > d.max_per_customer) continue;
+        const item = (d.daily_deal_items ?? []).find((di) => di.variant_id === v.id);
+        if (!item) continue;
+        const rem = item.allocated_qty - item.reserved_qty - item.redeemed_qty;
+        if (rem >= rawItem.quantity && item.deal_price_paise < unitPricePaise) {
+          originalUnitPricePaise = unitPricePaise;
+          unitPricePaise = item.deal_price_paise;
+          appliedDealId = d.id;
+          dealBadgeText = d.badge_text;
+        }
+      }
+    }
+
     if (!stockOk) hasBlockingStock = true;
 
     const breakdown = computeCommerceLineBreakdown({
@@ -193,6 +258,9 @@ export async function getHydratedCart(): Promise<HydratedCart> {
       lineKey: `${v.id}:${rawItem.deviceUnitId ?? "std"}`,
       variantId: v.id,
       deviceUnitId: rawItem.deviceUnitId,
+      dealId: appliedDealId,
+      dealBadgeText,
+      originalUnitPricePaise,
       productSlug: prod.slug,
       productName: prod.name,
       brandName: brandObj?.name ?? "Brand",

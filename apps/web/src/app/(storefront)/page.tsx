@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, RefreshCw, ShieldCheck, Smartphone, Wrench, Zap } from "lucide-react";
+import { formatInrFromPaise } from "@platform/business-logic";
 import { defaultBrandConfig } from "@platform/config";
 import { getFeaturedCatalogueProducts } from "@/features/catalogue/queries";
+import { getPublicDealsData } from "@/features/deals/queries";
+import { DealCountdown } from "@/components/deals/deal-countdown";
 import { ProductCard } from "@/components/catalogue/product-card";
 import {
   Badge,
@@ -15,7 +18,10 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function StorefrontHomePage() {
-  const featuredProducts = await getFeaturedCatalogueProducts(4);
+  const [featuredProducts, { featuredDeal }] = await Promise.all([
+    getFeaturedCatalogueProducts(4),
+    getPublicDealsData(),
+  ]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
@@ -42,6 +48,41 @@ export default async function StorefrontHomePage() {
           </Link>
         </div>
       </section>
+
+      {featuredDeal && featuredDeal.items[0] ? (
+        <section className="rounded-2xl border border-[var(--accent-champagne)]/50 bg-[var(--surface-charcoal)] px-6 py-7 text-[var(--text-on-dark)] sm:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="signal">
+                  <Zap className="h-3 w-3" />
+                  {featuredDeal.badgeText}
+                </Badge>
+                <Badge variant="champagne">
+                  Up to {Math.max(...featuredDeal.items.map((i) => i.discountPercent))}% OFF
+                </Badge>
+                <DealCountdown endsAt={featuredDeal.endsAt} />
+              </div>
+              <h2 className="text-2xl font-semibold tracking-tight">{featuredDeal.title}</h2>
+              <p className="text-sm text-[var(--text-on-dark-muted)]">
+                {featuredDeal.items[0].productName} ({featuredDeal.items[0].variantTitle}) now at{" "}
+                <span className="font-mono font-bold text-white">
+                  {formatInrFromPaise(featuredDeal.items[0].dealPricePaise)}
+                </span>{" "}
+                <span className="font-mono line-through opacity-70">
+                  {formatInrFromPaise(featuredDeal.items[0].originalPricePaise)}
+                </span>{" "}
+                · {featuredDeal.items[0].remainingQty} left across{" "}
+                {featuredDeal.eligibleBranches.map((b) => b.code).join(", ")}.
+              </p>
+            </div>
+            <Link href="/deals" className={buttonVariants({ variant: "signal", size: "lg" })}>
+              Grab Featured Deal
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      ) : null}
 
       {featuredProducts.length > 0 ? (
         <section className="space-y-6">

@@ -1,11 +1,25 @@
-import { StageModuleNotice } from "@/components/stage-module-notice";
+import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { getAdminDealsData } from "@/features/deals/queries";
+import { DealsManager } from "./deals-manager";
 
-export default function AdminDealsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AdminDealsPage() {
+  const viewer = await requirePortalAccess("admin");
+  const { campaigns, variants, branches } = await getAdminDealsData();
+
+  const canManage =
+    viewer.isOrgOwner ||
+    viewer.branchMemberships.some((b) =>
+      viewerHasBranchPermission(viewer, b.branchId, "deals.manage")
+    );
+
   return (
-    <StageModuleNotice
-      stageLabel="Stage 9 Module"
-      title="Daily Deals & Campaign Manager"
-      description="Schedule promotional deals, set branch eligibility and customer caps, upload campaign banners, and review conversion funnels."
+    <DealsManager
+      campaigns={campaigns}
+      variants={variants}
+      branches={branches}
+      canManage={canManage}
     />
   );
 }

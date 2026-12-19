@@ -612,6 +612,371 @@ export type Database = {
           },
         ]
       }
+      daily_deal_branches: {
+        Row: {
+          branch_id: string
+          deal_id: string
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          deal_id: string
+          organization_id: string
+        }
+        Update: {
+          branch_id?: string
+          deal_id?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_deal_branches_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deal_branches_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deal_branches_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "daily_deals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deal_branches_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_deal_items: {
+        Row: {
+          allocated_qty: number
+          created_at: string
+          deal_id: string
+          deal_price_paise: number
+          id: string
+          organization_id: string
+          original_price_paise: number
+          redeemed_qty: number
+          reserved_qty: number
+          updated_at: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          allocated_qty: number
+          created_at?: string
+          deal_id: string
+          deal_price_paise: number
+          id?: string
+          organization_id: string
+          original_price_paise: number
+          redeemed_qty?: number
+          reserved_qty?: number
+          updated_at?: string
+          variant_id: string
+        }
+        Update: {
+          allocated_qty?: number
+          created_at?: string
+          deal_id?: string
+          deal_price_paise?: number
+          id?: string
+          organization_id?: string
+          original_price_paise?: number
+          redeemed_qty?: number
+          reserved_qty?: number
+          updated_at?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_deal_items_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "daily_deals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deal_items_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deal_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_deal_redemptions: {
+        Row: {
+          branch_id: string
+          created_at: string
+          customer_id: string
+          deal_id: string
+          deal_item_id: string
+          id: string
+          order_id: string | null
+          organization_id: string
+          quantity: number
+          sale_id: string | null
+          status: string
+          unit_deal_paise: number
+          unit_original_paise: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          created_at?: string
+          customer_id: string
+          deal_id: string
+          deal_item_id: string
+          id?: string
+          order_id?: string | null
+          organization_id: string
+          quantity: number
+          sale_id?: string | null
+          status?: string
+          unit_deal_paise: number
+          unit_original_paise: number
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          customer_id?: string
+          deal_id?: string
+          deal_item_id?: string
+          id?: string
+          order_id?: string | null
+          organization_id?: string
+          quantity?: number
+          sale_id?: string | null
+          status?: string
+          unit_deal_paise?: number
+          unit_original_paise?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_deal_redemptions_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deal_redemptions_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deal_redemptions_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deal_redemptions_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "daily_deals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deal_redemptions_deal_item_id_fkey"
+            columns: ["deal_item_id"]
+            isOneToOne: false
+            referencedRelation: "daily_deal_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deal_redemptions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deal_redemptions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deal_redemptions_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_deals: {
+        Row: {
+          badge_text: string
+          banner_storage_path: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          id: string
+          is_featured: boolean
+          max_per_customer: number
+          organization_id: string
+          slug: string
+          starts_at: string
+          status: Database["public"]["Enums"]["deal_status"]
+          subtitle: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          badge_text?: string
+          banner_storage_path?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at: string
+          id?: string
+          is_featured?: boolean
+          max_per_customer?: number
+          organization_id: string
+          slug: string
+          starts_at: string
+          status?: Database["public"]["Enums"]["deal_status"]
+          subtitle?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          badge_text?: string
+          banner_storage_path?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: string
+          is_featured?: boolean
+          max_per_customer?: number
+          organization_id?: string
+          slug?: string
+          starts_at?: string
+          status?: Database["public"]["Enums"]["deal_status"]
+          subtitle?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_deals_cancelled_by_fkey"
+            columns: ["cancelled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deals_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_deals_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      deal_events: {
+        Row: {
+          branch_id: string | null
+          created_at: string
+          deal_id: string
+          event_type: string
+          id: number
+          organization_id: string
+          session_key: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id?: string | null
+          created_at?: string
+          deal_id: string
+          event_type: string
+          id?: never
+          organization_id: string
+          session_key?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string
+          deal_id?: string
+          event_type?: string
+          id?: never
+          organization_id?: string
+          session_key?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deal_events_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deal_events_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deal_events_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "daily_deals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deal_events_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       device_unit_costs: {
         Row: {
           branch_id: string
@@ -1503,6 +1868,7 @@ export type Database = {
       order_items: {
         Row: {
           created_at: string
+          deal_item_id: string | null
           device_unit_id: string | null
           gst_paise: number
           gst_rate_bps: number
@@ -1521,6 +1887,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          deal_item_id?: string | null
           device_unit_id?: string | null
           gst_paise: number
           gst_rate_bps: number
@@ -1538,6 +1905,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deal_item_id?: string | null
           device_unit_id?: string | null
           gst_paise?: number
           gst_rate_bps?: number
@@ -1554,6 +1922,13 @@ export type Database = {
           warranty_months?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "order_items_deal_item_id_fkey"
+            columns: ["deal_item_id"]
+            isOneToOne: false
+            referencedRelation: "daily_deal_items"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "order_items_device_unit_id_fkey"
             columns: ["device_unit_id"]
@@ -3261,6 +3636,7 @@ export type Database = {
       sale_items: {
         Row: {
           created_at: string
+          deal_item_id: string | null
           device_unit_id: string | null
           gst_paise: number
           gst_rate_bps: number
@@ -3281,6 +3657,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          deal_item_id?: string | null
           device_unit_id?: string | null
           gst_paise: number
           gst_rate_bps: number
@@ -3300,6 +3677,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deal_item_id?: string | null
           device_unit_id?: string | null
           gst_paise?: number
           gst_rate_bps?: number
@@ -3318,6 +3696,13 @@ export type Database = {
           warranty_months?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "sale_items_deal_item_id_fkey"
+            columns: ["deal_item_id"]
+            isOneToOne: false
+            referencedRelation: "daily_deal_items"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "sale_items_device_unit_id_fkey"
             columns: ["device_unit_id"]
@@ -4391,6 +4776,7 @@ export type Database = {
         }
         Returns: Json
       }
+      cancel_daily_deal: { Args: { p_deal_id: string }; Returns: Json }
       cancel_repair_ticket: {
         Args: { p_reason: string; p_ticket_id: string }
         Returns: Json
@@ -4531,6 +4917,15 @@ export type Database = {
         }
         Returns: Json
       }
+      record_deal_event: {
+        Args: {
+          p_branch_id?: string
+          p_deal_id: string
+          p_event_type: string
+          p_session_key?: string
+        }
+        Returns: undefined
+      }
       review_repair_quality_check: {
         Args: { p_passed: boolean; p_qc_notes: string; p_ticket_id: string }
         Returns: Json
@@ -4604,6 +4999,14 @@ export type Database = {
         }
         Returns: Json
       }
+      sync_daily_deal_statuses: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      toggle_daily_deal_pause: {
+        Args: { p_deal_id: string; p_pause: boolean }
+        Returns: Json
+      }
       transition_order_status: {
         Args: {
           p_collect_payment_method?: Database["public"]["Enums"]["payment_method"]
@@ -4663,6 +5066,24 @@ export type Database = {
         }
         Returns: Json
       }
+      upsert_daily_deal: {
+        Args: {
+          p_badge_text?: string
+          p_banner_storage_path?: string
+          p_branch_ids?: Json
+          p_deal_id?: string
+          p_ends_at?: string
+          p_is_draft?: boolean
+          p_is_featured?: boolean
+          p_items?: Json
+          p_max_per_customer?: number
+          p_slug?: string
+          p_starts_at?: string
+          p_subtitle?: string
+          p_title?: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role:
@@ -4673,6 +5094,13 @@ export type Database = {
         | "accountant"
         | "technician"
         | "customer"
+      deal_status:
+        | "draft"
+        | "scheduled"
+        | "active"
+        | "paused"
+        | "expired"
+        | "cancelled"
       device_condition_grade: "A+" | "A" | "B" | "C"
       device_condition_type: "new" | "refurbished" | "pre_owned"
       device_unit_status:
@@ -4925,6 +5353,14 @@ export const Constants = {
         "accountant",
         "technician",
         "customer",
+      ],
+      deal_status: [
+        "draft",
+        "scheduled",
+        "active",
+        "paused",
+        "expired",
+        "cancelled",
       ],
       device_condition_grade: ["A+", "A", "B", "C"],
       device_condition_type: ["new", "refurbished", "pre_owned"],

@@ -516,3 +516,24 @@ export const warrantyClaimSchema = z.object({
   branchId: z.string().uuid(),
   issueDescription: z.string().trim().min(10, "Describe the warranty defect briefly").max(600),
 });
+
+export const dailyDealItemSchema = z.object({
+  variantId: z.string().uuid(),
+  dealPriceRupees: z.string().trim().min(1, "Deal price required"),
+  allocatedQty: z.coerce.number().int().min(1).max(1000),
+});
+
+export const dailyDealSchema = z.object({
+  dealId: z.string().uuid().optional().or(z.literal("")),
+  title: z.string().trim().min(3, "Campaign title is required").max(120),
+  slug: z.string().trim().min(2).max(120),
+  subtitle: z.string().trim().max(220).optional().or(z.literal("")),
+  badgeText: z.string().trim().min(2).max(40).default("Flash Deal"),
+  isFeatured: z.boolean().default(false),
+  isDraft: z.boolean().default(false),
+  startsAt: z.string().trim().min(10, "Start timestamp required"),
+  endsAt: z.string().trim().min(10, "End timestamp required"),
+  maxPerCustomer: z.coerce.number().int().min(1).max(10).default(1),
+  branchIds: z.array(z.string().uuid()).min(1, "Select at least one eligible branch"),
+  items: z.array(dailyDealItemSchema).min(1, "Add at least one variant offer"),
+});
