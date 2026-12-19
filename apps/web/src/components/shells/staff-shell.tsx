@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { defaultBrandConfig, staffNavItems } from "@platform/config";
+import { defaultBrandConfig, staffNavItems, type BrandConfig } from "@platform/config";
 import { BrandLogo, cn } from "@platform/ui";
 import { NavIcon } from "@/components/nav-icon";
 import { BranchSwitcher } from "@/components/branch-switcher";
@@ -12,9 +12,11 @@ import type { ViewerContext } from "@/lib/auth/dal";
 
 export function StaffShell({
   viewer,
+  brand = defaultBrandConfig,
   children,
 }: {
   viewer: ViewerContext;
+  brand?: BrandConfig;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -26,8 +28,8 @@ export function StaffShell({
           <div className="flex items-center gap-3">
             <Link href="/staff">
               <BrandLogo
-                name={defaultBrandConfig.name}
-                shortMark={defaultBrandConfig.shortMark}
+                name={brand.name}
+                shortMark={brand.shortMark}
                 subtitle="Staff Ops"
                 size="sm"
               />

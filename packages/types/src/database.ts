@@ -4208,6 +4208,33 @@ export type Database = {
           },
         ]
       }
+      storefront_brand_profiles: {
+        Row: {
+          brand_config: NonNullable<Json>
+          organization_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand_config?: NonNullable<Json>
+          organization_id: string
+          updated_at?: string
+        }
+        Update: {
+          brand_config?: NonNullable<Json>
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storefront_brand_profiles_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppliers: {
         Row: {
           address: string | null

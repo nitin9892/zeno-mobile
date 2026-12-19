@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, ShieldAlert } from "lucide-react";
-import { defaultBrandConfig, technicianNavItems } from "@platform/config";
+import { defaultBrandConfig, technicianNavItems, type BrandConfig } from "@platform/config";
 import { Badge, BrandLogo, cn } from "@platform/ui";
 import { NavIcon } from "@/components/nav-icon";
 import { BranchSwitcher } from "@/components/branch-switcher";
@@ -12,9 +12,11 @@ import type { ViewerContext } from "@/lib/auth/dal";
 
 export function TechnicianShell({
   viewer,
+  brand = defaultBrandConfig,
   children,
 }: {
   viewer: ViewerContext;
+  brand?: BrandConfig;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -26,8 +28,8 @@ export function TechnicianShell({
           <div className="flex items-center gap-3">
             <Link href="/technician">
               <BrandLogo
-                name={defaultBrandConfig.name}
-                shortMark={defaultBrandConfig.shortMark}
+                name={brand.name}
+                shortMark={brand.shortMark}
                 subtitle="Technician Bench"
                 size="sm"
               />

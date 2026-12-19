@@ -1,17 +1,9 @@
-import { ShieldCheck } from "lucide-react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { Alert } from "@platform/ui";
 import { requirePortalAccess } from "@/lib/auth/dal";
-import {
-  Alert,
-  Badge,
-  EmptyState,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@platform/ui";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { AuditLogsInspector, type AuditLogRowDTO } from "./audit-logs-client";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminAuditLogsPage() {
   const viewer = await requirePortalAccess("admin");
@@ -28,59 +20,39 @@ export default async function AdminAuditLogsPage() {
   }
 
   const supabase = await createSupabaseServerClient();
-  const { data: logs } = await supabase
+  const { data: logsRaw } = await supabase
     .from("audit_logs")
-    .select("id, action, table_name, record_id, actor_role, created_at, new_data")
+    .select(
+      `
+      id, action, table_name, record_id, actor_role, actor_user_id,
+      created_at, old_data, new_data,
+      branches ( code )
+    `
+    )
     .order("created_at", { ascending: false })
-    .limit(50);
+    .limit(120);
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Immutable Audit Logs</h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Append-only database audit trail protecting governance, permissions, stock, and financial records.
-        </p>
-      </div>
+  const logs: AuditLogRowDTO[] = (logsRaw ?? []).map((entry) => {
+    const br = Array.isArray(entry.branches) ? entry.branches[0] : entry.branches;
+    return {
+      id: entry.id,
+      action: entry.action,
+      tableName: entry.table_name,
+      recordId: entry.record_id,
+      actorRole: entry.actor_role,
+      actorUserId: entry.actor_user_id,
+      branchCode: br?.code ?? null,
+      createdAt: entry.created_at,
+      oldData:
+        entry.old_data && typeof entry.old_data === "object" && !Array.isArray(entry.old_data)
+          ? (entry.old_data as Record<string, unknown>)
+          : null,
+      newData:
+        entry.new_data && typeof entry.new_data === "object" && !Array.isArray(entry.new_data)
+          ? (entry.new_data as Record<string, unknown>)
+          : null,
+    };
+  });
 
-      {logs && logs.length > 0 ? (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Timestamp</TableHead>
-              <TableHead>Action</TableHead>
-              <TableHead>Table</TableHead>
-              <TableHead>Record ID</TableHead>
-              <TableHead>DB Role</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {logs.map((entry) => (
-              <TableRow key={entry.id}>
-                <TableCell className="font-mono text-xs text-[var(--text-secondary)]">
-                  {new Date(entry.created_at).toLocaleString("en-IN")}
-                </TableCell>
-                <TableCell>
-                  <Badge variant={entry.action === "DELETE" ? "danger" : "champagne"}>
-                    {entry.action}
-                  </Badge>
-                </TableCell>
-                <TableCell className="font-mono text-xs">{entry.table_name}</TableCell>
-                <TableCell className="font-mono text-xs text-[var(--text-muted)]">
-                  {entry.record_id}
-                </TableCell>
-                <TableCell className="font-mono text-xs">{entry.actor_role ?? "system"}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      ) : (
-        <EmptyState
-          icon={<ShieldCheck className="h-5 w-5" />}
-          title="No audit records available"
-          description="Database mutations on audited entities will appear here chronologically."
-        />
-      )}
-    </div>
-  );
+  return <AuditLogsInspector logs={logs} />;
 }

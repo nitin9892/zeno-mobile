@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ExternalLink, LogOut, Menu, Moon, Sun, X } from "lucide-react";
-import { adminNavGroups, defaultBrandConfig } from "@platform/config";
+import { adminNavGroups, defaultBrandConfig, type BrandConfig } from "@platform/config";
 import { BrandLogo, cn } from "@platform/ui";
 import { NavIcon } from "@/components/nav-icon";
 import { BranchSwitcher } from "@/components/branch-switcher";
@@ -37,9 +37,11 @@ function getAdminThemeServerSnapshot(): "dark" | "admin-light" {
 
 export function AdminShell({
   viewer,
+  brand = defaultBrandConfig,
   children,
 }: {
   viewer: ViewerContext;
+  brand?: BrandConfig;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -70,8 +72,8 @@ export function AdminShell({
       <div className="flex h-16 items-center justify-between border-b border-[var(--border-subtle)] px-5">
         <Link href="/admin">
           <BrandLogo
-            name={defaultBrandConfig.name}
-            shortMark={defaultBrandConfig.shortMark}
+            name={brand.name}
+            shortMark={brand.shortMark}
             subtitle="Executive Control"
             size="sm"
           />

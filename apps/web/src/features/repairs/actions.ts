@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { rupeesToPaise } from "@platform/business-logic";
-import { defaultBrandConfig } from "@platform/config";
 import {
   createRepairQuotationSchema,
   repairBookingSchema,
@@ -20,6 +19,7 @@ import {
   viewerHasBranchPermission,
 } from "@/lib/auth/dal";
 import { getPublicEnv } from "@/lib/env";
+import { getActiveBrandConfig } from "@/lib/settings/brand";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface RepairActionState {
@@ -39,7 +39,10 @@ export async function submitRepairBookingAction(payload: unknown): Promise<
     return { error: parsed.error.issues[0]?.message ?? "Please complete all required repair booking fields." };
   }
 
-  const supabase = await createSupabaseServerClient();
+  const [supabase, brand] = await Promise.all([
+    createSupabaseServerClient(),
+    getActiveBrandConfig(),
+  ]);
   const { data: claims } = await supabase.auth.getClaims();
   let customerJwt: string | undefined;
   if (claims?.claims?.sub) {
@@ -64,7 +67,7 @@ export async function submitRepairBookingAction(payload: unknown): Promise<
       body: JSON.stringify({
         action: "book_repair",
         ...parsed.data,
-        repairPrefix: defaultBrandConfig.idPrefixes.repair,
+        repairPrefix: brand.idPrefixes.repair,
       }),
       cache: "no-store",
     });
@@ -182,7 +185,10 @@ export async function intakeRepairDeviceAction(
         .filter(Boolean)
     : [];
 
-  const supabase = await createSupabaseServerClient();
+  const [supabase, brand] = await Promise.all([
+    createSupabaseServerClient(),
+    getActiveBrandConfig(),
+  ]);
   const { data, error } = await supabase.rpc("intake_repair_device", {
     p_branch_id: parsed.data.branchId,
     p_ticket_id: parsed.data.ticketId || undefined,
@@ -196,7 +202,7 @@ export async function intakeRepairDeviceAction(
     p_intake_condition_notes: parsed.data.intakeConditionNotes,
     p_accessories_left: accessoriesArray,
     p_assigned_technician_id: parsed.data.assignedTechnicianId || undefined,
-    p_repair_prefix: defaultBrandConfig.idPrefixes.repair,
+    p_repair_prefix: brand.idPrefixes.repair,
   });
 
   if (error) return { error: error.message };
@@ -340,14 +346,17 @@ export async function completeRepairHandoverAction(
     return { error: err instanceof Error ? err.message : "Invalid amount." };
   }
 
-  const supabase = await createSupabaseServerClient();
+  const [supabase, brand] = await Promise.all([
+    createSupabaseServerClient(),
+    getActiveBrandConfig(),
+  ]);
   const { data, error } = await supabase.rpc("complete_repair_handover", {
     p_ticket_id: parsed.data.ticketId,
     p_payment_method: parsed.data.paymentMethod,
     p_amount_paise: amountPaise,
     p_provider_ref: parsed.data.providerRef || undefined,
-    p_warranty_days: defaultBrandConfig.warrantyDefaults.repairServiceDays,
-    p_warranty_prefix: defaultBrandConfig.idPrefixes.warranty,
+    p_warranty_days: brand.warrantyDefaults.repairServiceDays,
+    p_warranty_prefix: brand.idPrefixes.warranty,
   });
 
   if (error) return { error: error.message };
@@ -358,7 +367,7 @@ export async function completeRepairHandoverAction(
   revalidatePath("/admin/payments");
   return {
     success: wrn
-      ? `Handover complete — ${defaultBrandConfig.warrantyDefaults.repairServiceDays}-day service warranty ${wrn} issued.`
+      ? `Handover complete — ${brand.warrantyDefaults.repairServiceDays}-day service warranty ${wrn} issued.`
       : "Repair handover completed.",
   };
 }

@@ -537,3 +537,26 @@ export const dailyDealSchema = z.object({
   branchIds: z.array(z.string().uuid()).min(1, "Select at least one eligible branch"),
   items: z.array(dailyDealItemSchema).min(1, "Add at least one variant offer"),
 });
+
+export const updateOrganizationSettingsSchema = z.object({
+  organizationId: z.string().uuid(),
+  name: z.string().trim().min(2, "Brand name required").max(80),
+  shortMark: z.string().trim().min(1).max(6),
+  legalName: z.string().trim().min(2, "Legal name required").max(160),
+  tagline: z.string().trim().min(4).max(200),
+  description: z.string().trim().min(8).max(500),
+  supportEmail: z.string().trim().email("Valid support email required"),
+  supportPhone: z.string().trim().min(6).max(24),
+  repairPrefix: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,6}$/, "2–6 alphanumeric uppercase chars"),
+  orderPrefix: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,6}$/, "2–6 alphanumeric uppercase chars"),
+  salePrefix: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,6}$/, "2–6 alphanumeric uppercase chars"),
+  exchangePrefix: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,6}$/, "2–6 alphanumeric uppercase chars"),
+  transferPrefix: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,6}$/, "2–6 alphanumeric uppercase chars"),
+  warrantyPrefix: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,6}$/, "2–6 alphanumeric uppercase chars"),
+  newDeviceWarrantyMonths: z.coerce.number().int().min(0).max(36),
+  refurbishedWarrantyMonths: z.coerce.number().int().min(0).max(36),
+  repairWarrantyDays: z.coerce.number().int().min(0).max(365),
+  pricesTaxInclusive: z.boolean(),
+  defaultRepairGstBps: z.coerce.number().int().min(0).max(2800),
+  requireOtpForQuoteApproval: z.boolean(),
+});

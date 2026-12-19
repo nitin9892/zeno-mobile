@@ -4,16 +4,18 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, ShoppingBag, User, X } from "lucide-react";
-import { defaultBrandConfig, storefrontNavItems } from "@platform/config";
+import { defaultBrandConfig, storefrontNavItems, type BrandConfig } from "@platform/config";
 import { Badge, BrandLogo, cn } from "@platform/ui";
 
 export function StorefrontShell({
   children,
+  brand = defaultBrandConfig,
   cartCount = 0,
   accountHref = "/login",
   accountLabel = "Sign In",
 }: {
   children: React.ReactNode;
+  brand?: BrandConfig;
   cartCount?: number;
   accountHref?: string;
   accountLabel?: string;
@@ -33,8 +35,8 @@ export function StorefrontShell({
           <div className="flex items-center gap-4">
             <Link href="/" className="focus-visible:outline-2 focus-visible:outline-[var(--accent-champagne)]">
               <BrandLogo
-                name={defaultBrandConfig.name}
-                shortMark={defaultBrandConfig.shortMark}
+                name={brand.name}
+                shortMark={brand.shortMark}
                 size="md"
               />
             </Link>
@@ -141,15 +143,15 @@ export function StorefrontShell({
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8">
           <div className="md:col-span-2">
             <BrandLogo
-              name={defaultBrandConfig.name}
-              shortMark={defaultBrandConfig.shortMark}
+              name={brand.name}
+              shortMark={brand.shortMark}
               subtitle="Multi-Branch Retail & Care"
             />
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
-              {defaultBrandConfig.description}
+              {brand.description}
             </p>
             <p className="mt-3 text-xs text-[var(--text-muted)]">
-              Support: {defaultBrandConfig.contact.supportEmail} · {defaultBrandConfig.contact.supportPhone}
+              Support: {brand.contact.supportEmail} · {brand.contact.supportPhone}
             </p>
           </div>
 
@@ -180,7 +182,7 @@ export function StorefrontShell({
           </div>
         </div>
         <div className="border-t border-[var(--border-subtle)] px-4 py-4 text-center text-xs text-[var(--text-muted)]">
-          © {new Date().getFullYear()} {defaultBrandConfig.legalName}. Centralized Brand Config Active.
+          © {new Date().getFullYear()} {brand.legalName}. Centralized Brand Config Active.
         </div>
       </footer>
     </div>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, RefreshCw, ShieldCheck, Smartphone, Wrench, Zap } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
-import { defaultBrandConfig } from "@platform/config";
+import { getActiveBrandConfig } from "@/lib/settings/brand";
 import { getFeaturedCatalogueProducts } from "@/features/catalogue/queries";
 import { getPublicDealsData } from "@/features/deals/queries";
 import { DealCountdown } from "@/components/deals/deal-countdown";
@@ -18,7 +18,8 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function StorefrontHomePage() {
-  const [featuredProducts, { featuredDeal }] = await Promise.all([
+  const [brand, featuredProducts, { featuredDeal }] = await Promise.all([
+    getActiveBrandConfig(),
     getFeaturedCatalogueProducts(4),
     getPublicDealsData(),
   ]);
@@ -28,10 +29,10 @@ export default async function StorefrontHomePage() {
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-ivory)] px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
         <Badge variant="champagne">Multi-Branch Flagship &amp; Service Network</Badge>
         <h1 className="mt-5 max-w-3xl text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl">
-          {defaultBrandConfig.tagline}
+          {brand.tagline}
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)]">
-          {defaultBrandConfig.description}
+          {brand.description}
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-3">

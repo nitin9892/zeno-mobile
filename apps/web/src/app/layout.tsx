@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { defaultBrandConfig } from "@platform/config";
+import { getActiveBrandConfig } from "@/lib/settings/brand";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: {
-    default: `${defaultBrandConfig.name} — ${defaultBrandConfig.tagline}`,
-    template: `%s | ${defaultBrandConfig.name}`,
-  },
-  description: defaultBrandConfig.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await getActiveBrandConfig();
+  return {
+    title: {
+      default: `${brand.name} — ${brand.tagline}`,
+      template: `%s | ${brand.name}`,
+    },
+    description: brand.description,
+  };
+}
 
 export default function RootLayout({
   children,

@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { rupeesToPaise } from "@platform/business-logic";
-import { defaultBrandConfig } from "@platform/config";
 import type { FulfillmentType } from "@platform/types";
 import {
   cartItemInputSchema,
@@ -24,6 +23,7 @@ import {
   writeCartCookie,
 } from "@/lib/cart/cookie";
 import { getPublicEnv } from "@/lib/env";
+import { getActiveBrandConfig } from "@/lib/settings/brand";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface CommerceActionResult {
@@ -153,7 +153,10 @@ export async function placeOnlineOrderAction(payload: unknown): Promise<
     return { error: "Your cart is empty." };
   }
 
-  const supabase = await createSupabaseServerClient();
+  const [supabase, brand] = await Promise.all([
+    createSupabaseServerClient(),
+    getActiveBrandConfig(),
+  ]);
   const { data: claims } = await supabase.auth.getClaims();
   let customerJwt: string | undefined;
   if (claims?.claims?.sub) {
@@ -185,7 +188,7 @@ export async function placeOnlineOrderAction(payload: unknown): Promise<
         customerEmail: parsed.data.customerEmail ?? "",
         shippingAddress: parsed.data.shippingAddress ?? null,
         notes: parsed.data.notes ?? null,
-        orderPrefix: defaultBrandConfig.idPrefixes.order,
+        orderPrefix: brand.idPrefixes.order,
         items: cart.items.map((item) => ({
           variant_id: item.variantId,
           device_unit_id: item.deviceUnitId ?? null,
@@ -262,7 +265,10 @@ export async function completePosSaleAction(payload: unknown): Promise<
     return { error: err instanceof Error ? err.message : "Invalid payment amount." };
   }
 
-  const supabase = await createSupabaseServerClient();
+  const [supabase, brand] = await Promise.all([
+    createSupabaseServerClient(),
+    getActiveBrandConfig(),
+  ]);
   const { data, error } = await supabase.rpc("complete_pos_sale", {
     p_branch_id: parsed.data.branchId,
     p_customer_name: parsed.data.customerName,
@@ -276,8 +282,8 @@ export async function completePosSaleAction(payload: unknown): Promise<
     })),
     p_payments: rpcPayments,
     p_notes: parsed.data.notes ?? undefined,
-    p_invoice_prefix: defaultBrandConfig.idPrefixes.sale,
-    p_warranty_prefix: defaultBrandConfig.idPrefixes.warranty,
+    p_invoice_prefix: brand.idPrefixes.sale,
+    p_warranty_prefix: brand.idPrefixes.warranty,
   });
 
   if (error) {
@@ -319,7 +325,10 @@ export async function transitionOrderStatusAction(
     return { error: parsed.error.issues[0]?.message ?? "Invalid order transition." };
   }
 
-  const supabase = await createSupabaseServerClient();
+  const [supabase, brand] = await Promise.all([
+    createSupabaseServerClient(),
+    getActiveBrandConfig(),
+  ]);
   const { error } = await supabase.rpc("transition_order_status", {
     p_order_id: parsed.data.orderId,
     p_next_status: parsed.data.nextStatus,
@@ -328,8 +337,8 @@ export async function transitionOrderStatusAction(
     p_collect_payment_method: parsed.data.collectPaymentMethod || undefined,
     p_payment_ref: parsed.data.paymentRef || undefined,
     p_note: parsed.data.notes || undefined,
-    p_invoice_prefix: defaultBrandConfig.idPrefixes.sale,
-    p_warranty_prefix: defaultBrandConfig.idPrefixes.warranty,
+    p_invoice_prefix: brand.idPrefixes.sale,
+    p_warranty_prefix: brand.idPrefixes.warranty,
   });
 
   if (error) {

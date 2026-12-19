@@ -1,8 +1,10 @@
 import { StorefrontShell } from "@/components/shells/storefront-shell";
 import { getViewerContext } from "@/lib/auth/dal";
 import { readCartCookie } from "@/lib/cart/cookie";
+import { getActiveBrandConfig } from "@/lib/settings/brand";
 
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
+  const brand = await getActiveBrandConfig();
   let cartCount = 0;
   let accountHref = "/login";
   let accountLabel = "Sign In";
@@ -23,6 +25,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
 
   return (
     <StorefrontShell
+      brand={brand}
       cartCount={cartCount}
       accountHref={accountHref}
       accountLabel={accountLabel}
