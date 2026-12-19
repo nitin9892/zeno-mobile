@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Search, Smartphone } from "lucide-react";
 import type { DeviceConditionType } from "@platform/types";
 import { getStorefrontCatalogue } from "@/features/catalogue/queries";
-import { Button, Field, Input, Select, buttonVariants } from "@platform/ui";
+import { Button, Field, Input, Select, buttonVariants, cn } from "@platform/ui";
 import { StoreCatalogueClient } from "./store-catalogue-client";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +50,47 @@ export default async function StorePage({
         <span className="font-mono text-xs text-[var(--text-muted)]">
           {products.length} {products.length === 1 ? "model" : "models"} shown
         </span>
+      </div>
+
+      {/* Friendly One-Tap Quick Filter Chips */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 pr-1 text-xs font-medium text-[var(--text-muted)]">
+          <Smartphone className="h-3.5 w-3.5 text-[var(--accent-champagne)]" aria-hidden="true" />
+          Quick views:
+        </span>
+        {[
+          { label: "All Devices", href: "/store", active: !sp.inStock && !condition && !sp.category },
+          { label: "In Stock Now", href: "/store?inStock=1", active: inStockOnly && !condition },
+          { label: "Brand New", href: "/store?condition=new", active: condition === "new" },
+          {
+            label: "Verified Pre-Owned",
+            href: "/store?condition=pre_owned",
+            active: condition === "pre_owned",
+          },
+          {
+            label: "Smartphones",
+            href: "/store?category=smartphones",
+            active: sp.category === "smartphones",
+          },
+          {
+            label: "Accessories",
+            href: "/store?category=accessories",
+            active: sp.category === "accessories",
+          },
+        ].map((chip) => (
+          <Link
+            key={chip.label}
+            href={chip.href}
+            className={cn(
+              "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+              chip.active
+                ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
+                : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:border-[var(--accent-champagne)] hover:text-[var(--text-primary)]"
+            )}
+          >
+            {chip.label}
+          </Link>
+        ))}
       </div>
 
       <form

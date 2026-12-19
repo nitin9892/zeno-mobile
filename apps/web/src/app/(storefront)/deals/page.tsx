@@ -10,16 +10,26 @@ export default async function DealsPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Badge variant="signal">
-            <Zap className="h-3 w-3" />
-            Live Branch Promotions
-          </Badge>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Today&apos;s Deals</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Verified limited-quantity smartphone &amp; accessory drops across eligible physical branches.
-          </p>
+      <div className="overflow-hidden rounded-3xl border border-[var(--accent-champagne)]/40 bg-[#15171B] text-[#F4F0E8]">
+        <div className="grid items-center lg:grid-cols-12">
+          <div className="p-6 sm:p-8 lg:col-span-7">
+            <Badge variant="signal">
+              <Zap className="h-3 w-3" />
+              Live Branch Promotions
+            </Badge>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight">Today&apos;s Deals</h1>
+            <p className="mt-2 max-w-xl text-sm text-[#C4C0B8]">
+              Verified limited-quantity smartphone &amp; accessory drops across eligible physical branches—locked cleanly at checkout to prevent overselling.
+            </p>
+          </div>
+          <div className="relative h-48 overflow-hidden lg:col-span-5 lg:h-full">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/deals-banner.jpg"
+              alt="Limited time smartphone and audio deals banner"
+              className="h-full w-full object-cover"
+            />
+          </div>
         </div>
       </div>
 

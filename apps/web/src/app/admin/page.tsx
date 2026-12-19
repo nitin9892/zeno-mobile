@@ -4,6 +4,7 @@ import { formatInrFromPaise } from "@platform/business-logic";
 import { requirePortalAccess } from "@/lib/auth/dal";
 import { getActiveBrandConfig } from "@/lib/settings/brand";
 import { getExecutiveAnalyticsData } from "@/features/analytics/queries";
+import { ExecutiveVisualCharts } from "@/components/analytics/executive-charts";
 import {
   Alert,
   Badge,
@@ -93,6 +94,8 @@ export default async function AdminDashboardPage() {
               or initiate a purchase order / inter-branch transfer.
             </Alert>
           ) : null}
+
+          <ExecutiveVisualCharts data={data} />
 
           <Card>
             <CardHeader className="flex flex-wrap items-center justify-between gap-3">

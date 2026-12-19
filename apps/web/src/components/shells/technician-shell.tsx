@@ -68,15 +68,31 @@ export function TechnicianShell({
             })}
           </nav>
 
-          <form action="/auth/signout" method="post">
-            <button
-              type="submit"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-default)] px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+          <div className="flex items-center gap-2">
+            {viewer.isOrgOwner ? (
+              <Link
+                href="/admin"
+                className="hidden h-9 items-center rounded-lg border border-[var(--border-default)] px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] lg:inline-flex"
+              >
+                Admin
+              </Link>
+            ) : null}
+            <Link
+              href="/"
+              className="hidden h-9 items-center rounded-lg border border-[var(--border-default)] px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] sm:inline-flex"
             >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Sign Out</span>
-            </button>
-          </form>
+              Store
+            </Link>
+            <form action="/auth/signout" method="post">
+              <button
+                type="submit"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-default)] px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
+            </form>
+          </div>
         </div>
       </header>
 

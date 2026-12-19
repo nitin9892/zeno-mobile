@@ -206,6 +206,12 @@ export function AdminShell({
             >
               Staff Portal
             </Link>
+            <Link
+              href="/technician"
+              className="hidden h-9 items-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] md:inline-flex"
+            >
+              Tech Bench
+            </Link>
             <form action="/auth/signout" method="post">
               <button
                 type="submit"

@@ -50,16 +50,16 @@ export default async function ProductDetailPage({
 
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <div className="flex aspect-square items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-ivory)]/80 p-8">
+          <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-ivory)]">
             {product.images[0] ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={product.images[0].publicUrl}
                 alt={product.images[0].altText}
-                className="h-full w-full object-contain"
+                className="h-full w-full object-cover"
               />
             ) : (
-              <div className="flex flex-col items-center gap-3 text-[var(--text-muted)]">
+              <div className="flex flex-col items-center gap-3 p-8 text-[var(--text-muted)]">
                 <Smartphone className="h-20 w-20 stroke-[1.1] text-[var(--accent-champagne)]" />
                 <span className="font-mono text-xs tracking-widest uppercase">
                   {product.brand.name} · {product.modelCode ?? product.slug}

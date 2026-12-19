@@ -3,6 +3,7 @@ import { AlertTriangle, BarChart3, Wrench } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
 import { requirePortalAccess } from "@/lib/auth/dal";
 import { getExecutiveAnalyticsData } from "@/features/analytics/queries";
+import { ExecutiveVisualCharts } from "@/components/analytics/executive-charts";
 import {
   Alert,
   Badge,
@@ -116,6 +117,8 @@ export default async function AdminAnalyticsPage({
           }
         />
       </div>
+
+      <ExecutiveVisualCharts data={data} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

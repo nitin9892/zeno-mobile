@@ -11,11 +11,20 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
     expect(res?.headers()["x-content-type-options"]).toBe("nosniff");
 
     await expect(page.getByRole("link", { name: "Explore Smartphones" })).toBeVisible();
+    const heroLoaded = await page
+      .locator('img[src="/images/hero-flagship.jpg"]')
+      .evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0);
+    expect(heroLoaded).toBe(true);
 
     // Navigate to Store catalogue filtered by in-stock
     await page.goto("/store?inStock=1");
     await expect(page.getByText("iPhone 15").first()).toBeVisible();
     await expect(page.getByText("iPhone 14 Pro (Certified Pre-Owned)").first()).toBeVisible();
+    const productImgLoaded = await page
+      .locator('img[src="/images/product-iphone-15.jpg"]')
+      .first()
+      .evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0);
+    expect(productImgLoaded).toBe(true);
 
     // Open product detail page for Certified Pre-Owned device and assert no full 15-digit IMEI leakage
     await page.goto("/product/iphone-14-pro-certified-pre-owned");

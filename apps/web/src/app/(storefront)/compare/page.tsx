@@ -48,8 +48,20 @@ export default async function ComparePage({
               <TableHead>Specification</TableHead>
               {selected.map((p) => (
                 <TableHead key={p.id}>
-                  <Link href={`/product/${p.slug}`} className="text-[var(--text-primary)] hover:underline">
-                    {p.name}
+                  <Link href={`/product/${p.slug}`} className="group flex flex-col gap-2 py-2">
+                    {p.images[0] ? (
+                      <div className="h-20 w-28 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-ivory)]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={p.images[0].publicUrl}
+                          alt={p.images[0].altText}
+                          className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                        />
+                      </div>
+                    ) : null}
+                    <span className="text-[var(--text-primary)] group-hover:underline">
+                      {p.name}
+                    </span>
                   </Link>
                 </TableHead>
               ))}

@@ -12,7 +12,11 @@ import type {
 } from "./types";
 
 export function getPublicCatalogueImageUrl(storagePath: string): string {
-  if (storagePath.startsWith("http://") || storagePath.startsWith("https://")) {
+  if (
+    storagePath.startsWith("http://") ||
+    storagePath.startsWith("https://") ||
+    storagePath.startsWith("/images/")
+  ) {
     return storagePath;
   }
   const { supabaseUrl } = getPublicEnv();

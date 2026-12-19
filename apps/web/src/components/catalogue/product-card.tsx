@@ -31,17 +31,17 @@ export function ProductCard({
     <Card className="group flex h-full flex-col overflow-hidden transition-colors hover:border-[var(--accent-champagne)]">
       <Link
         href={`/product/${product.slug}`}
-        className="relative flex aspect-[4/3] items-center justify-center bg-[var(--surface-ivory)]/70 p-6"
+        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[var(--surface-ivory)]"
       >
         {primaryImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={primaryImage.publicUrl}
             alt={primaryImage.altText}
-            className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex flex-col items-center gap-2 text-[var(--text-muted)]">
+          <div className="flex flex-col items-center gap-2 p-6 text-[var(--text-muted)]">
             <Smartphone className="h-12 w-12 stroke-[1.25] text-[var(--accent-champagne)]" aria-hidden="true" />
             <span className="font-mono text-[11px] tracking-wider uppercase">
               {product.brand.name}

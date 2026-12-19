@@ -258,6 +258,15 @@ INSERT INTO public.device_units (
 )
 ON CONFLICT (organization_id, unit_code) DO NOTHING;
 
+INSERT INTO public.product_images (
+  id, organization_id, product_id, storage_path, alt_text, sort_order, is_primary, device_unit_id
+) VALUES
+  ('019b0000-0000-7000-8000-000000000901', '019b0000-0000-7000-8000-000000000001', '019b0000-0000-7000-8000-000000000401', '/images/product-iphone-15.jpg', 'iPhone 15 dual-camera smartphone front and rear finish', 1, true, NULL),
+  ('019b0000-0000-7000-8000-000000000902', '019b0000-0000-7000-8000-000000000001', '019b0000-0000-7000-8000-000000000402', '/images/product-galaxy-s24.jpg', 'Samsung Galaxy S24 onyx black triple-camera showcase', 1, true, NULL),
+  ('019b0000-0000-7000-8000-000000000903', '019b0000-0000-7000-8000-000000000001', '019b0000-0000-7000-8000-000000000403', '/images/product-iphone-14-pro.jpg', 'iPhone 14 Pro Certified Pre-Owned space black studio photo', 1, true, '019b0000-0000-7000-8000-000000000801'),
+  ('019b0000-0000-7000-8000-000000000904', '019b0000-0000-7000-8000-000000000001', '019b0000-0000-7000-8000-000000000404', '/images/product-usbc-adapter.jpg', 'Apple 20W USB-C Power Adapter and braided cable', 1, true, NULL)
+ON CONFLICT (id) DO NOTHING;
+
 INSERT INTO public.device_unit_identifiers (
   device_unit_id, organization_id, branch_id, imei_1, serial_number
 ) VALUES (
