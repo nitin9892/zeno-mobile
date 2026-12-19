@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, RefreshCw, ShieldCheck, Smartphone, Wrench, Zap } from "lucide-react";
 import { defaultBrandConfig } from "@platform/config";
+import { getFeaturedCatalogueProducts } from "@/features/catalogue/queries";
+import { ProductCard } from "@/components/catalogue/product-card";
 import {
   Badge,
   Card,
@@ -10,9 +12,13 @@ import {
   buttonVariants,
 } from "@platform/ui";
 
-export default function StorefrontHomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function StorefrontHomePage() {
+  const featuredProducts = await getFeaturedCatalogueProducts(4);
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-ivory)] px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
         <Badge variant="champagne">Multi-Branch Flagship &amp; Service Network</Badge>
         <h1 className="mt-5 max-w-3xl text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl">
@@ -37,7 +43,30 @@ export default function StorefrontHomePage() {
         </div>
       </section>
 
-      <section className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+      {featuredProducts.length > 0 ? (
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-tight">Featured Devices</h2>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                Live catalogue highlights across brand-new and certified pre-owned smartphones.
+              </p>
+            </div>
+            <Link href="/store" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              View Full Catalogue
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         <Link href="/store" className="group block">
           <Card className="h-full transition-colors group-hover:border-[var(--accent-champagne)]">
             <CardHeader>

@@ -1,14 +1,124 @@
-import { StageModuleNotice } from "@/components/stage-module-notice";
+import Link from "next/link";
+import { Search } from "lucide-react";
+import type { DeviceConditionType } from "@platform/types";
+import { getStorefrontCatalogue } from "@/features/catalogue/queries";
+import { Button, Field, Input, Select, buttonVariants } from "@platform/ui";
+import { StoreCatalogueClient } from "./store-catalogue-client";
 
-export default function StorePage() {
+export const dynamic = "force-dynamic";
+
+export default async function StorePage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    brand?: string;
+    category?: string;
+    condition?: string;
+    storage?: string;
+    maxPrice?: string;
+    q?: string;
+  }>;
+}) {
+  const sp = await searchParams;
+  const condition =
+    sp.condition === "new" || sp.condition === "refurbished" || sp.condition === "pre_owned"
+      ? (sp.condition as DeviceConditionType)
+      : undefined;
+  const maxPriceRupees = sp.maxPrice ? Number(sp.maxPrice) : undefined;
+
+  const { products, brands, categories, storages } = await getStorefrontCatalogue({
+    brand: sp.brand || undefined,
+    category: sp.category || undefined,
+    condition,
+    storage: sp.storage || undefined,
+    maxPriceRupees: Number.isFinite(maxPriceRupees) ? maxPriceRupees : undefined,
+    q: sp.q || undefined,
+  });
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <StageModuleNotice
-        stageLabel="Stage 3 Module"
-        title="Product Catalogue & Branch Availability"
-        description="Filterable catalogue for new devices, certified pre-owned handsets with actual unit photos, accessories, and multi-branch availability will connect here once Supabase schema & RLS (Stage 2) and Catalogue (Stage 3) are live."
-        primaryCta={{ label: "Back to Home", href: "/" }}
-      />
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">Smartphone &amp; Accessory Store</h1>
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Browse sealed new devices, multi-point verified pre-owned handsets, and official accessories.
+          </p>
+        </div>
+        <span className="font-mono text-xs text-[var(--text-muted)]">
+          {products.length} {products.length === 1 ? "model" : "models"} shown
+        </span>
+      </div>
+
+      <form
+        method="get"
+        action="/store"
+        className="grid gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 sm:grid-cols-2 lg:grid-cols-6"
+      >
+        <Field label="Search" htmlFor="filter-q">
+          <div className="relative">
+            <Input
+              id="filter-q"
+              name="q"
+              defaultValue={sp.q ?? ""}
+              placeholder="iPhone, Galaxy, model..."
+            />
+          </div>
+        </Field>
+
+        <Field label="Brand" htmlFor="filter-brand">
+          <Select id="filter-brand" name="brand" defaultValue={sp.brand ?? ""}>
+            <option value="">All Brands</option>
+            {brands.map((b) => (
+              <option key={b.id} value={b.slug}>
+                {b.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+
+        <Field label="Category" htmlFor="filter-category">
+          <Select id="filter-category" name="category" defaultValue={sp.category ?? ""}>
+            <option value="">All Categories</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.slug}>
+                {c.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+
+        <Field label="Condition" htmlFor="filter-condition">
+          <Select id="filter-condition" name="condition" defaultValue={condition ?? ""}>
+            <option value="">All Conditions</option>
+            <option value="new">Brand New</option>
+            <option value="refurbished">Certified Refurbished</option>
+            <option value="pre_owned">Verified Pre-Owned</option>
+          </Select>
+        </Field>
+
+        <Field label="Storage" htmlFor="filter-storage">
+          <Select id="filter-storage" name="storage" defaultValue={sp.storage ?? ""}>
+            <option value="">Any Storage</option>
+            {storages.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </Select>
+        </Field>
+
+        <div className="flex items-end gap-2">
+          <Button type="submit" variant="primary" size="md" className="flex-1">
+            <Search className="h-4 w-4" aria-hidden="true" />
+            Filter
+          </Button>
+          <Link href="/store" className={buttonVariants({ variant: "outline", size: "md" })}>
+            Reset
+          </Link>
+        </div>
+      </form>
+
+      <StoreCatalogueClient products={products} />
     </div>
   );
 }

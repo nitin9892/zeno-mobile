@@ -1,11 +1,124 @@
-import { StageModuleNotice } from "@/components/stage-module-notice";
+import Link from "next/link";
+import { Smartphone } from "lucide-react";
+import { formatInrFromPaise } from "@platform/business-logic";
+import { requirePortalAccess } from "@/lib/auth/dal";
+import { getAdminCatalogueOverview } from "@/features/catalogue/queries";
+import {
+  Badge,
+  Button,
+  EmptyState,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@platform/ui";
+import { toggleProductActiveAction } from "./actions";
+import { CatalogueAdminControls } from "./product-modals";
 
-export default function AdminProductsPage() {
+export default async function AdminProductsPage() {
+  const viewer = await requirePortalAccess("admin");
+  const canWrite =
+    viewer.isOrgOwner ||
+    viewer.branchMemberships.some((b) => b.permissions.includes("catalogue.write"));
+
+  const { brands, categories, products } = await getAdminCatalogueOverview();
+
   return (
-    <StageModuleNotice
-      stageLabel="Stage 3 Module"
-      title="Product Catalogue & Variants"
-      description="Manage categories, brands, smartphone models, storage/color variants, MRP/selling prices in paise, warranty terms, and catalogue photography."
-    />
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Product Catalogue &amp; Variants</h1>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Manage smartphone &amp; accessory models, SKU variants in integer paise, and public storefront photos.
+          </p>
+        </div>
+        {canWrite ? (
+          <CatalogueAdminControls brands={brands} categories={categories} products={products} />
+        ) : null}
+      </div>
+
+      {products.length > 0 ? (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Product</TableHead>
+              <TableHead>Brand / Category</TableHead>
+              <TableHead>Variants</TableHead>
+              <TableHead>From Price</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {products.map((product) => (
+              <TableRow key={product.id}>
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <div>
+                      <Link
+                        href={`/product/${product.slug}`}
+                        className="font-medium hover:underline underline-offset-4"
+                      >
+                        {product.name}
+                      </Link>
+                      <p className="font-mono text-xs text-[var(--text-muted)]">
+                        {product.slug} {product.modelCode ? `· ${product.modelCode}` : ""}
+                      </p>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell className="text-xs">
+                  <p className="font-medium">{product.brand.name}</p>
+                  <p className="text-[var(--text-muted)]">{product.category.name}</p>
+                </TableCell>
+                <TableCell>
+                  <div className="flex flex-wrap gap-1.5">
+                    {product.variants.map((v) => (
+                      <Badge key={v.id} variant="neutral" className="font-mono text-[11px]">
+                        {v.sku}
+                      </Badge>
+                    ))}
+                    {product.variants.length === 0 ? (
+                      <span className="text-xs text-[var(--text-muted)]">No variants</span>
+                    ) : null}
+                  </div>
+                </TableCell>
+                <TableCell className="font-mono font-semibold tabular-nums">
+                  {product.variants.length > 0
+                    ? formatInrFromPaise(product.lowestPricePaise)
+                    : "—"}
+                </TableCell>
+                <TableCell>
+                  <Badge variant={product.isActive ? "success" : "danger"}>
+                    {product.isActive ? "Active" : "Hidden"}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-right">
+                  {canWrite ? (
+                    <form
+                      action={toggleProductActiveAction.bind(null, product.id, !product.isActive)}
+                    >
+                      <Button type="submit" variant="outline" size="sm">
+                        {product.isActive ? "Hide" : "Publish"}
+                      </Button>
+                    </form>
+                  ) : (
+                    <span className="text-xs text-[var(--text-muted)]">Read Only</span>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      ) : (
+        <EmptyState
+          icon={<Smartphone className="h-5 w-5" />}
+          title="No catalogue products yet"
+          description="Create your first brand, category, product model, and variant above."
+        />
+      )}
+    </div>
   );
 }

@@ -75,3 +75,142 @@ INSERT INTO public.branches (
   '{"mon_sat":"09:00-19:00"}'::jsonb
 )
 ON CONFLICT (organization_id, code) DO NOTHING;
+
+-- ============================================================================
+-- Stage 3 Development Catalogue Seed (Categories, Brands, Products & Variants)
+-- ============================================================================
+
+INSERT INTO public.categories (id, organization_id, name, slug, sort_order) VALUES
+  ('019b0000-0000-7000-8000-000000000201', '019b0000-0000-7000-8000-000000000001', 'Smartphones', 'smartphones', 1),
+  ('019b0000-0000-7000-8000-000000000202', '019b0000-0000-7000-8000-000000000001', 'Certified Pre-Owned', 'certified-pre-owned', 2),
+  ('019b0000-0000-7000-8000-000000000203', '019b0000-0000-7000-8000-000000000001', 'Accessories & Audio', 'accessories-audio', 3)
+ON CONFLICT (organization_id, slug) DO NOTHING;
+
+INSERT INTO public.brands (id, organization_id, name, slug) VALUES
+  ('019b0000-0000-7000-8000-000000000301', '019b0000-0000-7000-8000-000000000001', 'Apple', 'apple'),
+  ('019b0000-0000-7000-8000-000000000302', '019b0000-0000-7000-8000-000000000001', 'Samsung', 'samsung'),
+  ('019b0000-0000-7000-8000-000000000303', '019b0000-0000-7000-8000-000000000001', 'OnePlus', 'oneplus')
+ON CONFLICT (organization_id, slug) DO NOTHING;
+
+INSERT INTO public.products (
+  id, organization_id, category_id, brand_id, name, slug, model_code,
+  product_type, short_summary, description, specs, is_featured, is_active
+) VALUES
+(
+  '019b0000-0000-7000-8000-000000000401',
+  '019b0000-0000-7000-8000-000000000001',
+  '019b0000-0000-7000-8000-000000000201',
+  '019b0000-0000-7000-8000-000000000301',
+  'iPhone 15',
+  'iphone-15',
+  'A3090',
+  'smartphone',
+  'Dynamic Island, 48MP Main Camera, A16 Bionic, USB-C',
+  'Available brand-new sealed and multi-point verified pre-owned across flagship retail branches.',
+  '{"display":"6.1-inch Super Retina XDR OLED","chip":"A16 Bionic","camera":"48MP Main + 12MP Ultra Wide","connectivity":"5G, USB-C, MagSafe"}'::jsonb,
+  true, true
+),
+(
+  '019b0000-0000-7000-8000-000000000402',
+  '019b0000-0000-7000-8000-000000000001',
+  '019b0000-0000-7000-8000-000000000201',
+  '019b0000-0000-7000-8000-000000000302',
+  'Samsung Galaxy S24',
+  'samsung-galaxy-s24',
+  'SM-S921B',
+  'smartphone',
+  '6.2-inch Dynamic AMOLED 2X 120Hz, Triple Pro Camera',
+  'Compact flagship Android experience with branch-backed warranty and trade-in eligibility.',
+  '{"display":"6.2-inch FHD+ Dynamic AMOLED 2X 120Hz","chip":"Exynos 2400","camera":"50MP + 12MP + 10MP 3x Telephoto","battery":"4000 mAh"}'::jsonb,
+  true, true
+),
+(
+  '019b0000-0000-7000-8000-000000000403',
+  '019b0000-0000-7000-8000-000000000001',
+  '019b0000-0000-7000-8000-000000000202',
+  '019b0000-0000-7000-8000-000000000301',
+  'iPhone 14 Pro (Certified Pre-Owned)',
+  'iphone-14-pro-certified-pre-owned',
+  'A2890',
+  'smartphone',
+  '120Hz ProMotion OLED, Stainless Steel, Verified Battery & 32-Point QC',
+  'Individually inspected by certified technicians with actual unit photography available in-branch and online.',
+  '{"display":"6.1-inch ProMotion 120Hz OLED","chip":"A16 Bionic","camera":"48MP Triple ProRAW","frame":"Surgical-grade Stainless Steel"}'::jsonb,
+  true, true
+),
+(
+  '019b0000-0000-7000-8000-000000000404',
+  '019b0000-0000-7000-8000-000000000001',
+  '019b0000-0000-7000-8000-000000000203',
+  '019b0000-0000-7000-8000-000000000301',
+  'Apple 20W USB-C Power Adapter',
+  'apple-20w-usb-c-adapter',
+  'MHJE3HN/A',
+  'accessory',
+  'Official fast charging adapter for iPhone & USB-C devices',
+  'Genuine fast charger stocked across all retail & care branches.',
+  '{"output":"20W USB-C Power Delivery","warranty":"12 Months Manufacturer Warranty"}'::jsonb,
+  false, true
+)
+ON CONFLICT (organization_id, slug) DO NOTHING;
+
+INSERT INTO public.product_variants (
+  id, organization_id, product_id, sku, title, condition_type,
+  storage_label, ram_label, color_name, color_hex, is_serialized,
+  mrp_paise, selling_price_paise, gst_rate_bps, is_margin_scheme, warranty_months
+) VALUES
+(
+  '019b0000-0000-7000-8000-000000000501',
+  '019b0000-0000-7000-8000-000000000001',
+  '019b0000-0000-7000-8000-000000000401',
+  'APL-IP15-128-BLK-NEW',
+  '128GB · Black · New',
+  'new', '128GB', '6GB', 'Black', '#1E2025', true,
+  7990000, 7190000, 1800, false, 12
+),
+(
+  '019b0000-0000-7000-8000-000000000502',
+  '019b0000-0000-7000-8000-000000000001',
+  '019b0000-0000-7000-8000-000000000401',
+  'APL-IP15-256-BLU-NEW',
+  '256GB · Blue · New',
+  'new', '256GB', '6GB', 'Blue', '#C6D4E1', true,
+  8990000, 8190000, 1800, false, 12
+),
+(
+  '019b0000-0000-7000-8000-000000000503',
+  '019b0000-0000-7000-8000-000000000001',
+  '019b0000-0000-7000-8000-000000000401',
+  'APL-IP15-128-BLK-RFB',
+  '128GB · Black · Refurbished',
+  'refurbished', '128GB', '6GB', 'Black', '#1E2025', true,
+  7990000, 5690000, 1800, true, 6
+),
+(
+  '019b0000-0000-7000-8000-000000000504',
+  '019b0000-0000-7000-8000-000000000001',
+  '019b0000-0000-7000-8000-000000000402',
+  'SAM-S24-256-GRY-NEW',
+  '256GB · Marble Gray · New',
+  'new', '256GB', '8GB', 'Marble Gray', '#8F9399', true,
+  7999900, 6799900, 1800, false, 12
+),
+(
+  '019b0000-0000-7000-8000-000000000505',
+  '019b0000-0000-7000-8000-000000000001',
+  '019b0000-0000-7000-8000-000000000403',
+  'APL-IP14P-256-PRP-PRE',
+  '256GB · Deep Purple · Pre-Owned',
+  'pre_owned', '256GB', '6GB', 'Deep Purple', '#574F6B', true,
+  12990000, 6490000, 1800, true, 6
+),
+(
+  '019b0000-0000-7000-8000-000000000506',
+  '019b0000-0000-7000-8000-000000000001',
+  '019b0000-0000-7000-8000-000000000404',
+  'APL-ACC-20W-WHT',
+  '20W Adapter · White · New',
+  'new', NULL, NULL, 'White', '#F5F5F5', false,
+  190000, 169900, 1800, false, 12
+)
+ON CONFLICT (organization_id, sku) DO NOTHING;

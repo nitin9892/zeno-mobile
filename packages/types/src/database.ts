@@ -55,29 +55,7 @@ export type Database = {
           record_id?: string
           table_name?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "audit_logs_branch_id_fkey"
-            columns: ["branch_id"]
-            isOneToOne: false
-            referencedRelation: "branches"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "audit_logs_branch_id_fkey"
-            columns: ["branch_id"]
-            isOneToOne: false
-            referencedRelation: "storefront_branches_v"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "audit_logs_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       branch_membership_permissions: {
         Row: {
@@ -275,6 +253,100 @@ export type Database = {
           },
         ]
       }
+      brands: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          logo_path: string | null
+          name: string
+          organization_id: string
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          logo_path?: string | null
+          name: string
+          organization_id: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          logo_path?: string | null
+          name?: string
+          organization_id?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brands_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      categories: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          organization_id: string
+          parent_id: string | null
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          organization_id: string
+          parent_id?: string | null
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          organization_id?: string
+          parent_id?: string | null
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categories_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_memberships: {
         Row: {
           created_at: string
@@ -384,6 +456,224 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      product_images: {
+        Row: {
+          alt_text: string
+          created_at: string
+          id: string
+          is_primary: boolean
+          organization_id: string
+          product_id: string
+          sort_order: number
+          storage_path: string
+          variant_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alt_text: string
+          created_at?: string
+          id?: string
+          is_primary?: boolean
+          organization_id: string
+          product_id: string
+          sort_order?: number
+          storage_path: string
+          variant_id?: string | null
+        }
+        Update: {
+          alt_text?: string
+          created_at?: string
+          id?: string
+          is_primary?: boolean
+          organization_id?: string
+          product_id?: string
+          sort_order?: number
+          storage_path?: string
+          variant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_images_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_images_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_variants: {
+        Row: {
+          color_hex: string | null
+          color_name: string | null
+          condition_type: Database["public"]["Enums"]["device_condition_type"]
+          created_at: string
+          gst_rate_bps: number
+          id: string
+          is_active: boolean
+          is_margin_scheme: boolean
+          is_serialized: boolean
+          mrp_paise: number
+          organization_id: string
+          product_id: string
+          ram_label: string | null
+          selling_price_paise: number
+          sku: string
+          storage_label: string | null
+          title: string
+          updated_at: string
+          warranty_months: number
+        }
+        ComputedFields: never
+        Insert: {
+          color_hex?: string | null
+          color_name?: string | null
+          condition_type?: Database["public"]["Enums"]["device_condition_type"]
+          created_at?: string
+          gst_rate_bps?: number
+          id?: string
+          is_active?: boolean
+          is_margin_scheme?: boolean
+          is_serialized?: boolean
+          mrp_paise: number
+          organization_id: string
+          product_id: string
+          ram_label?: string | null
+          selling_price_paise: number
+          sku: string
+          storage_label?: string | null
+          title: string
+          updated_at?: string
+          warranty_months?: number
+        }
+        Update: {
+          color_hex?: string | null
+          color_name?: string | null
+          condition_type?: Database["public"]["Enums"]["device_condition_type"]
+          created_at?: string
+          gst_rate_bps?: number
+          id?: string
+          is_active?: boolean
+          is_margin_scheme?: boolean
+          is_serialized?: boolean
+          mrp_paise?: number
+          organization_id?: string
+          product_id?: string
+          ram_label?: string | null
+          selling_price_paise?: number
+          sku?: string
+          storage_label?: string | null
+          title?: string
+          updated_at?: string
+          warranty_months?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_variants_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          brand_id: string
+          category_id: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          is_featured: boolean
+          model_code: string | null
+          name: string
+          organization_id: string
+          product_type: Database["public"]["Enums"]["product_type"]
+          short_summary: string | null
+          slug: string
+          specs: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand_id: string
+          category_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_featured?: boolean
+          model_code?: string | null
+          name: string
+          organization_id: string
+          product_type?: Database["public"]["Enums"]["product_type"]
+          short_summary?: string | null
+          slug: string
+          specs?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string
+          category_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_featured?: boolean
+          model_code?: string | null
+          name?: string
+          organization_id?: string
+          product_type?: Database["public"]["Enums"]["product_type"]
+          short_summary?: string | null
+          slug?: string
+          specs?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -550,7 +840,9 @@ export type Database = {
         | "accountant"
         | "technician"
         | "customer"
+      device_condition_type: "new" | "refurbished" | "pre_owned"
       permission_effect: "grant" | "revoke"
+      product_type: "smartphone" | "accessory" | "tablet" | "audio" | "wearable"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -687,7 +979,9 @@ export const Constants = {
         "technician",
         "customer",
       ],
+      device_condition_type: ["new", "refurbished", "pre_owned"],
       permission_effect: ["grant", "revoke"],
+      product_type: ["smartphone", "accessory", "tablet", "audio", "wearable"],
     },
   },
 } as const
