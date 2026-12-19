@@ -7,7 +7,17 @@ import { Menu, ShoppingBag, User, X } from "lucide-react";
 import { defaultBrandConfig, storefrontNavItems } from "@platform/config";
 import { Badge, BrandLogo, cn } from "@platform/ui";
 
-export function StorefrontShell({ children }: { children: React.ReactNode }) {
+export function StorefrontShell({
+  children,
+  cartCount = 0,
+  accountHref = "/login",
+  accountLabel = "Sign In",
+}: {
+  children: React.ReactNode;
+  cartCount?: number;
+  accountHref?: string;
+  accountLabel?: string;
+}) {
   const pathname = usePathname();
   const [openMobilePath, setOpenMobilePath] = React.useState<string | null>(null);
   const mobileOpen = openMobilePath === pathname;
@@ -58,19 +68,24 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2">
             <Link
               href="/cart"
-              aria-label="Shopping cart"
+              aria-label={`Shopping cart${cartCount > 0 ? ` (${cartCount} items)` : ""}`}
               className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-champagne)]"
             >
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Cart</span>
+              {cartCount > 0 ? (
+                <Badge variant="signal" className="px-1.5 py-0 text-[10px] font-mono">
+                  {cartCount}
+                </Badge>
+              ) : null}
             </Link>
 
             <Link
-              href="/login"
+              href={accountHref}
               className="hidden h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-3.5 text-sm font-medium text-[var(--accent-primary-fg)] transition-opacity hover:opacity-90 sm:inline-flex"
             >
               <User className="h-4 w-4" aria-hidden="true" />
-              <span>Sign In</span>
+              <span>{accountLabel}</span>
             </Link>
 
             <button
@@ -110,10 +125,10 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
                 );
               })}
               <Link
-                href="/login"
+                href={accountHref}
                 className="mt-2 flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--accent-primary)] px-4 text-sm font-medium text-[var(--accent-primary-fg)]"
               >
-                Sign In / Portal Access
+                {accountLabel === "Sign In" ? "Sign In / Portal Access" : accountLabel}
               </Link>
             </div>
           </nav>

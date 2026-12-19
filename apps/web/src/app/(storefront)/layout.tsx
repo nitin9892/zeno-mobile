@@ -1,5 +1,33 @@
 import { StorefrontShell } from "@/components/shells/storefront-shell";
+import { getViewerContext } from "@/lib/auth/dal";
+import { readCartCookie } from "@/lib/cart/cookie";
 
-export default function StorefrontLayout({ children }: { children: React.ReactNode }) {
-  return <StorefrontShell>{children}</StorefrontShell>;
+export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
+  let cartCount = 0;
+  let accountHref = "/login";
+  let accountLabel = "Sign In";
+
+  try {
+    const [cart, viewer] = await Promise.all([readCartCookie(), getViewerContext()]);
+    cartCount = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+    if (viewer) {
+      accountHref = viewer.defaultPortalPath;
+      accountLabel =
+        viewer.defaultPortalPath === "/account"
+          ? viewer.fullName?.split(" ")[0] || "Account"
+          : "Open Portal";
+    }
+  } catch {
+    // Graceful static fallback when cookies are unavailable during prerendering
+  }
+
+  return (
+    <StorefrontShell
+      cartCount={cartCount}
+      accountHref={accountHref}
+      accountLabel={accountLabel}
+    >
+      {children}
+    </StorefrontShell>
+  );
 }

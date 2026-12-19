@@ -3,7 +3,11 @@ import { z } from "zod";
 export const indianPhoneSchema = z
   .string()
   .trim()
-  .regex(/^(\+91)?[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number");
+  .refine((val) => {
+    const digits = val.replace(/\D/g, "");
+    const ten = digits.length >= 10 ? digits.slice(-10) : digits;
+    return /^[6-9]\d{9}$/.test(ten);
+  }, "Enter a valid 10-digit Indian mobile number");
 
 export const nonNegativePaiseSchema = z.number().int().nonnegative();
 export const positiveQuantitySchema = z.number().int().positive();
@@ -192,4 +196,144 @@ export const createTransferSchema = z.object({
   quantity: z.number().int().positive().max(1000),
   deviceUnitId: z.string().uuid().optional().or(z.literal("")),
   notes: z.string().trim().max(300).optional(),
+});
+
+export const cartItemInputSchema = z.object({
+  variantId: z.string().uuid(),
+  deviceUnitId: z.string().uuid().optional().or(z.literal("")),
+  quantity: z.number().int().min(1).max(20).default(1),
+});
+
+export const shippingAddressSchema = z.object({
+  recipientName: z.string().trim().min(2, "Recipient name is required").max(120),
+  phone: indianPhoneSchema,
+  line1: z.string().trim().min(5, "Address line 1 is required").max(200),
+  line2: z.string().trim().max(200).optional(),
+  city: z.string().trim().min(2, "City is required").max(80),
+  state: z.string().trim().min(2, "State is required").max(80),
+  postalCode: z.string().trim().regex(/^\d{6}$/, "Enter a valid 6-digit PIN code"),
+});
+
+export const placeOnlineOrderSchema = z
+  .object({
+    branchId: z.string().uuid(),
+    fulfillmentType: z.enum(["pickup", "delivery"]),
+    paymentMethod: z.enum(["upi", "card", "online_gateway", "cash_on_delivery", "pay_at_branch"]),
+    customerName: z.string().trim().min(2, "Full name is required").max(120),
+    customerPhone: indianPhoneSchema,
+    customerEmail: z.string().trim().email().optional().or(z.literal("")),
+    notes: z.string().trim().max(400).optional(),
+    shippingAddress: shippingAddressSchema.optional(),
+  })
+  .superRefine((val, ctx) => {
+    if (val.fulfillmentType === "delivery") {
+      if (!val.shippingAddress) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["shippingAddress"],
+          message: "Shipping address is required for Pan-India delivery orders",
+        });
+      }
+      if (val.paymentMethod === "pay_at_branch") {
+        ctx.addIssue({
+          code: "custom",
+          path: ["paymentMethod"],
+          message: "Pay at branch is available only for store pickup orders",
+        });
+      }
+    }
+    if (val.fulfillmentType === "pickup" && val.paymentMethod === "cash_on_delivery") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["paymentMethod"],
+        message: "Use Pay at Branch for store pickup orders",
+      });
+    }
+  });
+
+export const posSaleItemSchema = z.object({
+  variantId: z.string().uuid(),
+  deviceUnitId: z.string().uuid().optional().or(z.literal("")),
+  quantity: z.number().int().min(1).max(50),
+});
+
+export const posPaymentSplitSchema = z.object({
+  method: z.enum(["cash", "upi", "card", "bank_transfer", "exchange_credit"]),
+  amountRupees: z.string().trim().min(1),
+  providerRef: z.string().trim().max(100).optional(),
+});
+
+export const createPosSaleSchema = z.object({
+  branchId: z.string().uuid(),
+  customerName: z.string().trim().min(2, "Customer name is required").max(120),
+  customerPhone: indianPhoneSchema,
+  customerEmail: z.string().trim().email().optional().or(z.literal("")),
+  customerGstin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[0-9A-Z]{15}$/, "GSTIN must be 15 alphanumeric characters")
+    .optional()
+    .or(z.literal("")),
+  items: z.array(posSaleItemSchema).min(1, "Add at least one item to complete a POS sale"),
+  payments: z.array(posPaymentSplitSchema).min(1, "Record at least one payment method"),
+  notes: z.string().trim().max(400).optional(),
+});
+
+export const transitionOrderSchema = z.object({
+  orderId: z.string().uuid(),
+  nextStatus: z.enum(["confirmed", "packing", "ready_for_pickup", "shipped", "delivered", "cancelled"]),
+  courierName: z.string().trim().max(80).optional(),
+  trackingAwb: z.string().trim().max(80).optional(),
+  collectPaymentMethod: z
+    .enum(["cash", "upi", "card", "bank_transfer", "online_gateway"])
+    .optional()
+    .or(z.literal("")),
+  paymentRef: z.string().trim().max(100).optional(),
+  notes: z.string().trim().max(300).optional(),
+});
+
+export const createRefundSchema = z.object({
+  paymentId: z.string().uuid(),
+  amountRupees: z.string().trim().min(1),
+  method: z.enum(["cash", "upi", "card", "bank_transfer", "online_gateway"]),
+  reason: z.string().trim().min(3, "Refund reason is required").max(300),
+  providerRef: z.string().trim().max(100).optional(),
+  restockInventory: z.boolean().default(false),
+});
+
+export const recordExpenseSchema = z.object({
+  branchId: z.string().uuid(),
+  category: z.enum([
+    "rent",
+    "utilities",
+    "salaries",
+    "marketing",
+    "parts_local",
+    "logistics",
+    "maintenance",
+    "other",
+  ]),
+  title: z.string().trim().min(2, "Expense title is required").max(160),
+  vendorName: z.string().trim().max(120).optional(),
+  amountRupees: z.string().trim().min(1),
+  paymentMethod: z.enum(["cash", "upi", "card", "bank_transfer"]),
+  expenseDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Valid YYYY-MM-DD date required"),
+  receiptRef: z.string().trim().max(100).optional(),
+  notes: z.string().trim().max(400).optional(),
+});
+
+export const upsertCustomerSchema = z.object({
+  branchId: z.string().uuid(),
+  fullName: z.string().trim().min(2, "Full name is required").max(120),
+  phone: indianPhoneSchema,
+  email: z.string().trim().email().optional().or(z.literal("")),
+  gstin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[0-9A-Z]{15}$/, "GSTIN must be 15 alphanumeric characters")
+    .optional()
+    .or(z.literal("")),
+  notes: z.string().trim().max(400).optional(),
 });

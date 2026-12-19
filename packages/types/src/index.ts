@@ -61,5 +61,52 @@ export type RepairStatus =
 export type DeviceConditionType = "new" | "refurbished" | "pre_owned";
 export type DeviceConditionGrade = "A+" | "A" | "B" | "C";
 
+export type FulfillmentType = "pickup" | "delivery";
+
+export type OrderStatus =
+  | "pending_payment"
+  | "confirmed"
+  | "packing"
+  | "ready_for_pickup"
+  | "shipped"
+  | "delivered"
+  | "cancelled"
+  | "refunded";
+
+export type PaymentStatus =
+  | "pending"
+  | "authorized"
+  | "captured"
+  | "failed"
+  | "partially_refunded"
+  | "refunded";
+
+export type PaymentMethod =
+  | "cash"
+  | "upi"
+  | "card"
+  | "bank_transfer"
+  | "online_gateway"
+  | "cash_on_delivery"
+  | "pay_at_branch"
+  | "exchange_credit";
+
+export type SaleStatus = "completed" | "partially_refunded" | "refunded" | "voided";
+
+export type ExpenseCategory =
+  | "rent"
+  | "utilities"
+  | "salaries"
+  | "marketing"
+  | "parts_local"
+  | "logistics"
+  | "maintenance"
+  | "other";
+
+export type ExpenseStatus = "recorded" | "approved" | "voided";
+
+export type WarrantySourceType = "sale" | "order" | "repair";
+export type WarrantyStatus = "active" | "expired" | "voided" | "claimed";
+
 /** Monetary amount represented strictly as integer paise (1 INR = 100 paise). */
 export type Paise = number;

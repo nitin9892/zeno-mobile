@@ -1,14 +1,21 @@
-import { StageModuleNotice } from "@/components/stage-module-notice";
+import { getHydratedCart } from "@/features/commerce/queries";
+import { CartClient } from "./cart-client";
 
-export default function CartPage() {
+export const dynamic = "force-dynamic";
+
+export default async function CartPage() {
+  const cart = await getHydratedCart();
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <StageModuleNotice
-        stageLabel="Stage 5 Module"
-        title="Shopping Cart"
-        description="Branch pickup and Pan-India delivery cart management with authoritative server pricing will activate in Stage 5."
-        primaryCta={{ label: "Continue Browsing", href: "/store" }}
-      />
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight">Shopping Cart</h1>
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          Server-verified pricing, GST transparency, and live branch stock checks before checkout.
+        </p>
+      </div>
+
+      <CartClient cart={cart} />
     </div>
   );
 }

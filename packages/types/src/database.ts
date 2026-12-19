@@ -14,6 +14,73 @@ export type Database = {
   }
   public: {
     Tables: {
+      addresses: {
+        Row: {
+          city: string
+          created_at: string
+          customer_id: string
+          id: string
+          is_default: boolean
+          label: string
+          line1: string
+          line2: string | null
+          organization_id: string
+          phone: string
+          postal_code: string
+          recipient_name: string
+          state: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          created_at?: string
+          customer_id: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          line1: string
+          line2?: string | null
+          organization_id: string
+          phone: string
+          postal_code: string
+          recipient_name: string
+          state: string
+          updated_at?: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          customer_id?: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          line1?: string
+          line2?: string | null
+          organization_id?: string
+          phone?: string
+          postal_code?: string
+          recipient_name?: string
+          state?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "addresses_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "addresses_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -295,6 +362,132 @@ export type Database = {
           },
         ]
       }
+      cart_items: {
+        Row: {
+          cart_id: string
+          created_at: string
+          device_unit_id: string | null
+          id: string
+          quantity: number
+          updated_at: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cart_id: string
+          created_at?: string
+          device_unit_id?: string | null
+          id?: string
+          quantity?: number
+          updated_at?: string
+          variant_id: string
+        }
+        Update: {
+          cart_id?: string
+          created_at?: string
+          device_unit_id?: string | null
+          id?: string
+          quantity?: number
+          updated_at?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cart_items_cart_id_fkey"
+            columns: ["cart_id"]
+            isOneToOne: false
+            referencedRelation: "carts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cart_items_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "device_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cart_items_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_used_units_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cart_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      carts: {
+        Row: {
+          created_at: string
+          fulfillment_type: Database["public"]["Enums"]["order_fulfillment_type"]
+          guest_token_hash: string | null
+          id: string
+          organization_id: string
+          preferred_branch_id: string | null
+          profile_id: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          fulfillment_type?: Database["public"]["Enums"]["order_fulfillment_type"]
+          guest_token_hash?: string | null
+          id?: string
+          organization_id: string
+          preferred_branch_id?: string | null
+          profile_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          fulfillment_type?: Database["public"]["Enums"]["order_fulfillment_type"]
+          guest_token_hash?: string | null
+          id?: string
+          organization_id?: string
+          preferred_branch_id?: string | null
+          profile_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "carts_preferred_branch_id_fkey"
+            columns: ["preferred_branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "carts_preferred_branch_id_fkey"
+            columns: ["preferred_branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "carts_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categories: {
         Row: {
           created_at: string
@@ -343,6 +536,78 @@ export type Database = {
             columns: ["parent_id"]
             isOneToOne: false
             referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customers: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string
+          gstin: string | null
+          id: string
+          notes: string | null
+          organization_id: string
+          phone: string
+          primary_branch_id: string | null
+          profile_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name: string
+          gstin?: string | null
+          id?: string
+          notes?: string | null
+          organization_id: string
+          phone: string
+          primary_branch_id?: string | null
+          profile_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          gstin?: string | null
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          phone?: string
+          primary_branch_id?: string | null
+          profile_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customers_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customers_primary_branch_id_fkey"
+            columns: ["primary_branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customers_primary_branch_id_fkey"
+            columns: ["primary_branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customers_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -600,6 +865,100 @@ export type Database = {
           },
         ]
       }
+      expenses: {
+        Row: {
+          amount_paise: number
+          approved_by: string | null
+          branch_id: string
+          category: Database["public"]["Enums"]["expense_category"]
+          created_at: string
+          expense_date: string
+          id: string
+          notes: string | null
+          organization_id: string
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          receipt_ref: string | null
+          recorded_by: string
+          status: Database["public"]["Enums"]["expense_status"]
+          title: string
+          updated_at: string
+          vendor_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          approved_by?: string | null
+          branch_id: string
+          category: Database["public"]["Enums"]["expense_category"]
+          created_at?: string
+          expense_date?: string
+          id?: string
+          notes?: string | null
+          organization_id: string
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          receipt_ref?: string | null
+          recorded_by: string
+          status?: Database["public"]["Enums"]["expense_status"]
+          title: string
+          updated_at?: string
+          vendor_name?: string | null
+        }
+        Update: {
+          amount_paise?: number
+          approved_by?: string | null
+          branch_id?: string
+          category?: Database["public"]["Enums"]["expense_category"]
+          created_at?: string
+          expense_date?: string
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          payment_method?: Database["public"]["Enums"]["payment_method"]
+          receipt_ref?: string | null
+          recorded_by?: string
+          status?: Database["public"]["Enums"]["expense_status"]
+          title?: string
+          updated_at?: string
+          vendor_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inventory_balances: {
         Row: {
           branch_id: string
@@ -761,6 +1120,211 @@ export type Database = {
           },
         ]
       }
+      order_items: {
+        Row: {
+          created_at: string
+          device_unit_id: string | null
+          gst_paise: number
+          gst_rate_bps: number
+          id: string
+          line_total_paise: number
+          order_id: string
+          organization_id: string
+          quantity: number
+          sku_snapshot: string
+          taxable_paise: number
+          title_snapshot: string
+          unit_price_paise: number
+          variant_id: string
+          warranty_months: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device_unit_id?: string | null
+          gst_paise: number
+          gst_rate_bps: number
+          id?: string
+          line_total_paise: number
+          order_id: string
+          organization_id: string
+          quantity: number
+          sku_snapshot: string
+          taxable_paise: number
+          title_snapshot: string
+          unit_price_paise: number
+          variant_id: string
+          warranty_months?: number
+        }
+        Update: {
+          created_at?: string
+          device_unit_id?: string | null
+          gst_paise?: number
+          gst_rate_bps?: number
+          id?: string
+          line_total_paise?: number
+          order_id?: string
+          organization_id?: string
+          quantity?: number
+          sku_snapshot?: string
+          taxable_paise?: number
+          title_snapshot?: string
+          unit_price_paise?: number
+          variant_id?: string
+          warranty_months?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "device_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_used_units_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          branch_id: string
+          cancelled_at: string | null
+          courier_name: string | null
+          created_at: string
+          customer_id: string
+          discount_paise: number
+          fulfilled_at: string | null
+          fulfillment_type: Database["public"]["Enums"]["order_fulfillment_type"]
+          id: string
+          notes: string | null
+          order_number: string
+          organization_id: string
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          payment_status: Database["public"]["Enums"]["payment_status"]
+          placed_at: string
+          shipping_address: Json | null
+          shipping_paise: number
+          status: Database["public"]["Enums"]["order_status"]
+          stock_finalized: boolean
+          subtotal_paise: number
+          tax_paise: number
+          total_paise: number
+          tracking_awb: string | null
+          tracking_token_hash: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          cancelled_at?: string | null
+          courier_name?: string | null
+          created_at?: string
+          customer_id: string
+          discount_paise?: number
+          fulfilled_at?: string | null
+          fulfillment_type: Database["public"]["Enums"]["order_fulfillment_type"]
+          id?: string
+          notes?: string | null
+          order_number: string
+          organization_id: string
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          placed_at?: string
+          shipping_address?: Json | null
+          shipping_paise?: number
+          status?: Database["public"]["Enums"]["order_status"]
+          stock_finalized?: boolean
+          subtotal_paise: number
+          tax_paise?: number
+          total_paise: number
+          tracking_awb?: string | null
+          tracking_token_hash?: string | null
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          cancelled_at?: string | null
+          courier_name?: string | null
+          created_at?: string
+          customer_id?: string
+          discount_paise?: number
+          fulfilled_at?: string | null
+          fulfillment_type?: Database["public"]["Enums"]["order_fulfillment_type"]
+          id?: string
+          notes?: string | null
+          order_number?: string
+          organization_id?: string
+          payment_method?: Database["public"]["Enums"]["payment_method"]
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          placed_at?: string
+          shipping_address?: Json | null
+          shipping_paise?: number
+          status?: Database["public"]["Enums"]["order_status"]
+          stock_finalized?: boolean
+          subtotal_paise?: number
+          tax_paise?: number
+          total_paise?: number
+          tracking_awb?: string | null
+          tracking_token_hash?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_memberships: {
         Row: {
           created_at: string
@@ -870,6 +1434,111 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      payments: {
+        Row: {
+          amount_paise: number
+          branch_id: string
+          created_at: string
+          customer_id: string | null
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          notes: string | null
+          order_id: string | null
+          organization_id: string
+          paid_at: string
+          provider: string
+          provider_ref: string | null
+          recorded_by: string | null
+          sale_id: string | null
+          status: Database["public"]["Enums"]["payment_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          branch_id: string
+          created_at?: string
+          customer_id?: string | null
+          id?: string
+          method: Database["public"]["Enums"]["payment_method"]
+          notes?: string | null
+          order_id?: string | null
+          organization_id: string
+          paid_at?: string
+          provider?: string
+          provider_ref?: string | null
+          recorded_by?: string | null
+          sale_id?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+        }
+        Update: {
+          amount_paise?: number
+          branch_id?: string
+          created_at?: string
+          customer_id?: string | null
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          notes?: string | null
+          order_id?: string | null
+          organization_id?: string
+          paid_at?: string
+          provider?: string
+          provider_ref?: string | null
+          recorded_by?: string | null
+          sale_id?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       product_images: {
         Row: {
@@ -1303,6 +1972,108 @@ export type Database = {
           },
         ]
       }
+      refunds: {
+        Row: {
+          amount_paise: number
+          branch_id: string
+          created_at: string
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          order_id: string | null
+          organization_id: string
+          payment_id: string
+          processed_by: string
+          provider_ref: string | null
+          reason: string
+          refunded_at: string
+          restock_inventory: boolean
+          sale_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          branch_id: string
+          created_at?: string
+          id?: string
+          method: Database["public"]["Enums"]["payment_method"]
+          order_id?: string | null
+          organization_id: string
+          payment_id: string
+          processed_by: string
+          provider_ref?: string | null
+          reason: string
+          refunded_at?: string
+          restock_inventory?: boolean
+          sale_id?: string | null
+        }
+        Update: {
+          amount_paise?: number
+          branch_id?: string
+          created_at?: string
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          order_id?: string | null
+          organization_id?: string
+          payment_id?: string
+          processed_by?: string
+          provider_ref?: string | null
+          reason?: string
+          refunded_at?: string
+          restock_inventory?: boolean
+          sale_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "refunds_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "refunds_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "refunds_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "refunds_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "refunds_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "refunds_processed_by_fkey"
+            columns: ["processed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "refunds_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       role_permissions: {
         Row: {
           description: string
@@ -1321,6 +2092,204 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
         }
         Relationships: []
+      }
+      sale_items: {
+        Row: {
+          created_at: string
+          device_unit_id: string | null
+          gst_paise: number
+          gst_rate_bps: number
+          id: string
+          imei_last4_snapshot: string | null
+          line_total_paise: number
+          organization_id: string
+          quantity: number
+          sale_id: string
+          sku_snapshot: string
+          taxable_paise: number
+          title_snapshot: string
+          unit_code_snapshot: string | null
+          unit_price_paise: number
+          variant_id: string
+          warranty_months: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device_unit_id?: string | null
+          gst_paise: number
+          gst_rate_bps: number
+          id?: string
+          imei_last4_snapshot?: string | null
+          line_total_paise: number
+          organization_id: string
+          quantity: number
+          sale_id: string
+          sku_snapshot: string
+          taxable_paise: number
+          title_snapshot: string
+          unit_code_snapshot?: string | null
+          unit_price_paise: number
+          variant_id: string
+          warranty_months?: number
+        }
+        Update: {
+          created_at?: string
+          device_unit_id?: string | null
+          gst_paise?: number
+          gst_rate_bps?: number
+          id?: string
+          imei_last4_snapshot?: string | null
+          line_total_paise?: number
+          organization_id?: string
+          quantity?: number
+          sale_id?: string
+          sku_snapshot?: string
+          taxable_paise?: number
+          title_snapshot?: string
+          unit_code_snapshot?: string | null
+          unit_price_paise?: number
+          variant_id?: string
+          warranty_months?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sale_items_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "device_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_items_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_used_units_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_items_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_items_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales: {
+        Row: {
+          branch_id: string
+          cashier_user_id: string
+          created_at: string
+          customer_id: string
+          discount_paise: number
+          id: string
+          invoice_number: string
+          notes: string | null
+          order_id: string | null
+          organization_id: string
+          sold_at: string
+          status: Database["public"]["Enums"]["sale_status"]
+          subtotal_paise: number
+          tax_paise: number
+          total_paise: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          cashier_user_id: string
+          created_at?: string
+          customer_id: string
+          discount_paise?: number
+          id?: string
+          invoice_number: string
+          notes?: string | null
+          order_id?: string | null
+          organization_id: string
+          sold_at?: string
+          status?: Database["public"]["Enums"]["sale_status"]
+          subtotal_paise: number
+          tax_paise?: number
+          total_paise: number
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          cashier_user_id?: string
+          created_at?: string
+          customer_id?: string
+          discount_paise?: number
+          id?: string
+          invoice_number?: string
+          notes?: string | null
+          order_id?: string | null
+          organization_id?: string
+          sold_at?: string
+          status?: Database["public"]["Enums"]["sale_status"]
+          subtotal_paise?: number
+          tax_paise?: number
+          total_paise?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_cashier_user_id_fkey"
+            columns: ["cashier_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       stock_transfer_items: {
         Row: {
@@ -1549,6 +2518,140 @@ export type Database = {
           },
         ]
       }
+      warranties: {
+        Row: {
+          branch_id: string
+          coverage_type: string
+          created_at: string
+          customer_id: string
+          device_label: string
+          device_unit_id: string | null
+          duration_days: number
+          duration_months: number
+          ends_at: string
+          id: string
+          imei_last4: string | null
+          order_item_id: string | null
+          organization_id: string
+          sale_item_id: string | null
+          source_type: Database["public"]["Enums"]["warranty_source_type"]
+          starts_at: string
+          status: Database["public"]["Enums"]["warranty_status"]
+          terms_summary: string
+          variant_id: string | null
+          warranty_number: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          coverage_type: string
+          created_at?: string
+          customer_id: string
+          device_label: string
+          device_unit_id?: string | null
+          duration_days?: number
+          duration_months: number
+          ends_at: string
+          id?: string
+          imei_last4?: string | null
+          order_item_id?: string | null
+          organization_id: string
+          sale_item_id?: string | null
+          source_type: Database["public"]["Enums"]["warranty_source_type"]
+          starts_at?: string
+          status?: Database["public"]["Enums"]["warranty_status"]
+          terms_summary: string
+          variant_id?: string | null
+          warranty_number: string
+        }
+        Update: {
+          branch_id?: string
+          coverage_type?: string
+          created_at?: string
+          customer_id?: string
+          device_label?: string
+          device_unit_id?: string | null
+          duration_days?: number
+          duration_months?: number
+          ends_at?: string
+          id?: string
+          imei_last4?: string | null
+          order_item_id?: string | null
+          organization_id?: string
+          sale_item_id?: string | null
+          source_type?: Database["public"]["Enums"]["warranty_source_type"]
+          starts_at?: string
+          status?: Database["public"]["Enums"]["warranty_status"]
+          terms_summary?: string
+          variant_id?: string | null
+          warranty_number?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "warranties_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranties_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_branches_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranties_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranties_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "device_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranties_device_unit_id_fkey"
+            columns: ["device_unit_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_used_units_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranties_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: false
+            referencedRelation: "order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranties_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranties_sale_item_id_fkey"
+            columns: ["sale_item_id"]
+            isOneToOne: false
+            referencedRelation: "sale_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranties_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       storefront_branch_stock_v: {
@@ -1713,6 +2816,32 @@ export type Database = {
         }
         Returns: Json
       }
+      complete_pos_sale: {
+        Args: {
+          p_branch_id: string
+          p_customer_email: string
+          p_customer_gstin: string
+          p_customer_name: string
+          p_customer_phone: string
+          p_invoice_prefix?: string
+          p_items: Json
+          p_notes?: string
+          p_payments: Json
+          p_warranty_prefix?: string
+        }
+        Returns: Json
+      }
+      create_sale_refund: {
+        Args: {
+          p_amount_paise: number
+          p_method: Database["public"]["Enums"]["payment_method"]
+          p_payment_id: string
+          p_provider_ref?: string
+          p_reason: string
+          p_restock_inventory?: boolean
+        }
+        Returns: Json
+      }
       create_stock_transfer: {
         Args: {
           p_device_unit_id?: string
@@ -1723,6 +2852,23 @@ export type Database = {
           p_variant_id: string
         }
         Returns: string
+      }
+      place_online_order_service: {
+        Args: {
+          p_branch_id: string
+          p_customer_email: string
+          p_customer_name: string
+          p_customer_phone: string
+          p_fulfillment_type: Database["public"]["Enums"]["order_fulfillment_type"]
+          p_items: Json
+          p_notes?: string
+          p_order_prefix?: string
+          p_payment_method: Database["public"]["Enums"]["payment_method"]
+          p_profile_id: string
+          p_shipping_address: Json
+          p_tracking_token_hash: string
+        }
+        Returns: Json
       }
       receive_purchase_item: {
         Args: {
@@ -1741,9 +2887,34 @@ export type Database = {
         }
         Returns: Json
       }
+      transition_order_status: {
+        Args: {
+          p_collect_payment_method?: Database["public"]["Enums"]["payment_method"]
+          p_courier_name?: string
+          p_invoice_prefix?: string
+          p_next_status: Database["public"]["Enums"]["order_status"]
+          p_note?: string
+          p_order_id: string
+          p_payment_ref?: string
+          p_tracking_awb?: string
+          p_warranty_prefix?: string
+        }
+        Returns: Json
+      }
       transition_stock_transfer: {
         Args: { p_action: string; p_transfer_id: string }
         Returns: Json
+      }
+      upsert_branch_customer: {
+        Args: {
+          p_branch_id: string
+          p_email?: string
+          p_full_name: string
+          p_gstin?: string
+          p_notes?: string
+          p_phone: string
+        }
+        Returns: string
       }
     }
     Enums: {
@@ -1764,6 +2935,16 @@ export type Database = {
         | "in_transfer"
         | "quarantined"
         | "returned"
+      expense_category:
+        | "rent"
+        | "utilities"
+        | "salaries"
+        | "marketing"
+        | "parts_local"
+        | "logistics"
+        | "maintenance"
+        | "other"
+      expense_status: "recorded" | "approved" | "voided"
       inventory_movement_type:
         | "purchase_in"
         | "sale_out"
@@ -1774,6 +2955,32 @@ export type Database = {
         | "exchange_in"
         | "adjustment"
         | "return_in"
+      order_fulfillment_type: "pickup" | "delivery"
+      order_status:
+        | "pending_payment"
+        | "confirmed"
+        | "packing"
+        | "ready_for_pickup"
+        | "shipped"
+        | "delivered"
+        | "cancelled"
+        | "refunded"
+      payment_method:
+        | "cash"
+        | "upi"
+        | "card"
+        | "bank_transfer"
+        | "online_gateway"
+        | "cash_on_delivery"
+        | "pay_at_branch"
+        | "exchange_credit"
+      payment_status:
+        | "pending"
+        | "authorized"
+        | "captured"
+        | "failed"
+        | "partially_refunded"
+        | "refunded"
       permission_effect: "grant" | "revoke"
       product_type: "smartphone" | "accessory" | "tablet" | "audio" | "wearable"
       purchase_order_status:
@@ -1782,6 +2989,7 @@ export type Database = {
         | "partially_received"
         | "received"
         | "cancelled"
+      sale_status: "completed" | "partially_refunded" | "refunded" | "voided"
       stock_transfer_status:
         | "requested"
         | "approved"
@@ -1789,6 +2997,8 @@ export type Database = {
         | "received"
         | "rejected"
         | "cancelled"
+      warranty_source_type: "sale" | "order" | "repair"
+      warranty_status: "active" | "expired" | "voided" | "claimed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1935,6 +3145,17 @@ export const Constants = {
         "quarantined",
         "returned",
       ],
+      expense_category: [
+        "rent",
+        "utilities",
+        "salaries",
+        "marketing",
+        "parts_local",
+        "logistics",
+        "maintenance",
+        "other",
+      ],
+      expense_status: ["recorded", "approved", "voided"],
       inventory_movement_type: [
         "purchase_in",
         "sale_out",
@@ -1946,6 +3167,35 @@ export const Constants = {
         "adjustment",
         "return_in",
       ],
+      order_fulfillment_type: ["pickup", "delivery"],
+      order_status: [
+        "pending_payment",
+        "confirmed",
+        "packing",
+        "ready_for_pickup",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "refunded",
+      ],
+      payment_method: [
+        "cash",
+        "upi",
+        "card",
+        "bank_transfer",
+        "online_gateway",
+        "cash_on_delivery",
+        "pay_at_branch",
+        "exchange_credit",
+      ],
+      payment_status: [
+        "pending",
+        "authorized",
+        "captured",
+        "failed",
+        "partially_refunded",
+        "refunded",
+      ],
       permission_effect: ["grant", "revoke"],
       product_type: ["smartphone", "accessory", "tablet", "audio", "wearable"],
       purchase_order_status: [
@@ -1955,6 +3205,7 @@ export const Constants = {
         "received",
         "cancelled",
       ],
+      sale_status: ["completed", "partially_refunded", "refunded", "voided"],
       stock_transfer_status: [
         "requested",
         "approved",
@@ -1963,6 +3214,8 @@ export const Constants = {
         "rejected",
         "cancelled",
       ],
+      warranty_source_type: ["sale", "order", "repair"],
+      warranty_status: ["active", "expired", "voided", "claimed"],
     },
   },
 } as const
