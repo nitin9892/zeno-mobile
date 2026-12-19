@@ -19,7 +19,19 @@ This repository hosts a unified multi-branch mobile retail, refurbishment, and r
 4. **Technician Portal (`/technician/**`)**: Focused mobile-first repair bench workspace displaying only assigned jobs, diagnostics, spare parts requests, repair photo uploads, and QC submission—without exposing unrelated customer PII or financials.
 
 ## Critical Architectural Invariants
-- **Centralized Brand Configuration**: Never hardcode the tentative brand name in UI, PDFs, notifications, or metadata. Read exclusively from `@platform/config` (and runtime `organization_settings`).
+- **Centralized Brand Configuration**: Never hardcode the tentative brand name in UI, PDFs, notifications, or metadata. Server renders resolve dynamic branding via `getActiveBrandConfig()` backed by `storefront_brand_profiles` (synced automatically from `organization_settings`) with safe fallbacks from `@platform/config`.
 - **Integer Money**: All monetary values are stored in PostgreSQL `bigint` as integer **paise** (1 INR = 100 paise). Floating-point arithmetic is banned for financial math.
 - **Catalogue vs Physical Devices**: `products` and `product_variants` define catalogue specifications; `device_units` + `device_unit_identifiers` track individual physical handsets with IMEIs, grades, verified battery health, and unit photos.
 - **Defense-in-Depth Security**: RLS is enabled and forced on all `public` tables. Authorization relies solely on verified user sessions + relational `organization_memberships`, `branch_memberships`, and `branch_membership_permissions`, never editable `user_metadata`.
+- **HTTP Security Headers**: `apps/web/next.config.ts` attaches `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `Strict-Transport-Security`.
+
+## Edge Functions, Webhooks & Integrations
+- **Public Edge Portals (`supabase/functions/`)**:
+  - `commerce-checkout`: Public checkout orchestration, quote/stock validation, and customer order placement.
+  - `repair-portal`: Public repair intake (`booking_received`) and verified repair tracking + quotation decision (`waiting_for_approval` -> `repair_in_progress` / `cancelled`).
+  - `exchange-portal`: Exchange request intake with multipart photo upload to `private-operations`, signed photo retrieval, and optional verified customer JWT forwarding via `/api/exchange`.
+  - All three Edge Functions enforce shared PostgreSQL rate limiting via `public.consume_edge_rate_limit`.
+- **Server Integrations (`apps/web/src/lib/integrations/` & `apps/web/src/app/api/`)**:
+  - **Razorpay**: Server-side order creation and HMAC-SHA256 signature verification (`apps/web/src/lib/integrations/razorpay.ts`) paired with `/api/webhooks/razorpay` (fail-closed `503` when `RAZORPAY_WEBHOOK_SECRET` is unset, `401` on invalid `x-razorpay-signature`).
+  - **Outbound Messaging**: Channel adapters for Email (Resend), WhatsApp Cloud API, and SMS webhook dispatch (`apps/web/src/lib/integrations/messaging.ts`), returning `skipped_no_provider` when credentials are unconfigured.
+  - **Schedules & Health**: `/api/internal/deals/sync` (guarded by `Authorization: Bearer ${CRON_SECRET}`) backs `pg_cron` deal status synchronization; `/api/health` checks live Supabase Auth connectivity.

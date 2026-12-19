@@ -7,3 +7,8 @@
 4. **Immutable Ledgers**: `inventory_movements`, `part_movements`, `repair_status_history`, and `audit_logs` are append-only (`BEFORE UPDATE OR DELETE` trigger blocks modifications).
 5. **Mandatory RLS & Private Security Helpers**: All tables in `public` enable and force Row Level Security. Helper functions live in the non-exposed `private` schema with `SECURITY DEFINER`, `SET search_path = ''`, and `(SELECT auth.uid())` caching.
 6. **Views**: Any view exposed in `public` uses `WITH (security_invoker = true)` and never selects `device_unit_identifiers` or cost prices.
+7. **Stage 8–11 Domain & Platform Extensions**:
+   - **Exchange & Notifications**: `exchange_requests`, `exchange_valuations`, `warranty_claims`, and Realtime-enabled `notifications` (protected by column-update guards and `approve_exchange_buyback`, which enforces `'pre_owned'` unit condition upon buyback approval).
+   - **Daily Deals & Anti-Overselling**: `daily_deals`, `daily_deal_items`, `daily_deal_branches`, `daily_deal_redemptions`, and `deal_events`, synchronized by `pg_cron` (`sync-daily-deals-status`) and atomically enforced inside `private.apply_daily_deal_for_line` using `pg_advisory_xact_lock`.
+   - **Brand Profile Sync**: `storefront_brand_profiles` is kept in sync via an `AFTER INSERT OR UPDATE` trigger on `organization_settings`, allowing public storefront rendering without exposing private organization configuration.
+   - **Distributed Edge Rate Limiting**: `private.edge_rate_limits` stores fixed-window counters accessed exclusively via `public.consume_edge_rate_limit(p_bucket_key, p_max_hits, p_window_seconds)` (`service_role` execute only).

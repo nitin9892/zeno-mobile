@@ -4834,6 +4834,14 @@ export type Database = {
         }
         Returns: Json
       }
+      consume_edge_rate_limit: {
+        Args: {
+          p_bucket_key: string
+          p_max_hits?: number
+          p_window_seconds?: number
+        }
+        Returns: Json
+      }
       create_repair_quotation: {
         Args: {
           p_gst_rate_bps?: number

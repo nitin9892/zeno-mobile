@@ -1,15 +1,20 @@
 import "server-only";
 
 import type { Json } from "@platform/types";
+import {
+  sendExternalNotification,
+  type MessagingChannel,
+} from "@/lib/integrations/messaging";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export type NotificationChannel = "in_app" | "email" | "sms" | "whatsapp";
+export type NotificationChannel = "in_app" | MessagingChannel;
 
 export interface DispatchNotificationInput {
   organizationId: string;
   branchId?: string | null;
   profileId?: string | null;
   customerId?: string | null;
+  recipientContact?: string | null;
   channel?: NotificationChannel;
   eventType: string;
   title: string;
@@ -31,18 +36,34 @@ export function resolveNotificationChannelStatus(
       : "skipped_no_provider";
   }
   if (channel === "sms") {
-    return process.env.SMS_PROVIDER_API_KEY ? "queued" : "skipped_no_provider";
+    return process.env.SMS_PROVIDER_API_KEY && process.env.SMS_PROVIDER_WEBHOOK_URL
+      ? "queued"
+      : "skipped_no_provider";
   }
-  return process.env.WHATSAPP_API_TOKEN ? "queued" : "skipped_no_provider";
+  return process.env.WHATSAPP_API_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID
+    ? "queued"
+    : "skipped_no_provider";
 }
 
 export async function dispatchNotification(
   input: DispatchNotificationInput
 ): Promise<{ ok: boolean; deliveryStatus: string; error?: string }> {
   const channel = input.channel ?? "in_app";
-  const deliveryStatus = resolveNotificationChannelStatus(channel);
-  const supabase = await createSupabaseServerClient();
+  let deliveryStatus = resolveNotificationChannelStatus(channel);
 
+  if (channel !== "in_app" && input.recipientContact && deliveryStatus === "queued") {
+    const ext = await sendExternalNotification({
+      channel,
+      recipient: input.recipientContact,
+      subject: input.title,
+      body: input.body,
+    });
+    if (ext.status === "delivered") {
+      deliveryStatus = "delivered";
+    }
+  }
+
+  const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from("notifications").insert({
     organization_id: input.organizationId,
     branch_id: input.branchId ?? null,

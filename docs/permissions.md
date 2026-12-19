@@ -15,3 +15,8 @@ An employee can hold different roles and explicit capability overrides at differ
 2. `branch_memberships` links `(organization_id, branch_id, user_id, role, is_active)`.
 3. `role_permissions` maps each `role` to its default `permission_key` set.
 4. `branch_membership_permissions` stores explicit `(branch_membership_id, permission_key, effect)` overrides (`grant` or `revoke`), evaluated uniformly by `private.has_branch_permission(branch_id, permission_key)` inside PostgreSQL RLS and mirrored in TypeScript guards.
+
+## Sensitive Capability & Endpoint Controls
+- **Cost & Margin Visibility (`inventory.view_cost`)**: Supplier purchase costs (`device_unit_costs`) and P&L COGS/margin figures in analytics require explicit cost-view permission; unauthorized users cannot view supplier pricing or net unit margins.
+- **Campaign & Settings Administration (`deals.manage`, `organization_settings`)**: Campaign creation/banner management (`/admin/deals`) and brand/tax settings (`/admin/settings`) are gated to authorized admin roles and emit `audit_logs` diffs on every mutation.
+- **Service-Only Security Functions**: `public.consume_edge_rate_limit` revokes access from `PUBLIC`, `anon`, and `authenticated` and accepts calls exclusively from `service_role` inside hardened Edge Functions.

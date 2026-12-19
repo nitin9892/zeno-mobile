@@ -29,6 +29,11 @@ async function sha256Hex(input: string): Promise<string> {
     .join("");
 }
 
+function extractClientIp(req: Request): string {
+  const fwd = req.headers.get("x-forwarded-for") ?? req.headers.get("cf-connecting-ip") ?? "";
+  return (fwd.split(",")[0] ?? "unknown").trim().slice(0, 64) || "unknown";
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
@@ -52,6 +57,19 @@ Deno.serve(async (req: Request) => {
   }
 
   const action = typeof body.action === "string" ? body.action : "lookup_repair";
+  const clientIp = extractClientIp(req);
+  const maxHits = action === "lookup_repair" ? 30 : 10;
+  const { data: rl } = await adminClient.rpc("consume_edge_rate_limit", {
+    p_bucket_key: `repairs:${action}:${clientIp}`,
+    p_max_hits: maxHits,
+    p_window_seconds: 60,
+  });
+  if (rl && typeof rl === "object" && (rl as { allowed?: boolean }).allowed === false) {
+    return jsonResponse(
+      { error: "Too many requests. Please wait a minute and retry." },
+      429
+    );
+  }
 
   if (action === "book_repair") {
     let verifiedProfileId: string | null = null;

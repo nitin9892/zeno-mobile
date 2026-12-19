@@ -8,6 +8,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      "@": path.resolve(import.meta.dirname, "apps/web/src"),
       "@platform/types": path.resolve(import.meta.dirname, "packages/types/src/index.ts"),
       "@platform/config": path.resolve(import.meta.dirname, "packages/config/src/index.ts"),
       "@platform/validation": path.resolve(import.meta.dirname, "packages/validation/src/index.ts"),
