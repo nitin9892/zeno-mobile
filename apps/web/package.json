@@ -8,7 +8,7 @@
     "build": "node ../../scripts/next-run.mjs build",
     "start": "node ../../scripts/next-run.mjs start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "node ../../scripts/next-run.mjs typegen && tsc --noEmit"
   },
   "dependencies": {
     "@platform/business-logic": "*",

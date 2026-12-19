@@ -1,11 +1,18 @@
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 
 const require = createRequire(import.meta.url);
 const args = process.argv.slice(2);
 const command = args[0] ?? "dev";
 const env = { ...process.env };
+
+if (command === "typegen") {
+  for (const rel of [".next/types", ".next/dev/types"]) {
+    fs.rmSync(path.resolve(process.cwd(), rel), { recursive: true, force: true });
+  }
+}
 
 function shouldFallbackToWasmOnWindows() {
   if (process.platform !== "win32") return false;

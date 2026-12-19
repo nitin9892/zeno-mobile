@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     default: `${defaultBrandConfig.name} — ${defaultBrandConfig.tagline}`,
     template: `%s | ${defaultBrandConfig.name}`,
   },
-  description: defaultBrandConfig.tagline,
+  description: defaultBrandConfig.description,
 };
 
 export default function RootLayout({
@@ -19,9 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
-      <body className="min-h-screen bg-[#FAF9F6] font-sans text-[#15171B] antialiased">
-        {children}
-      </body>
+      <body className="min-h-screen font-sans antialiased">{children}</body>
     </html>
   );
 }

@@ -1,0 +1,108 @@
+/* ============================================================================
+ * Centralized Design System Tokens
+ * Brand Anchor Palette: Charcoal #15171B | Ivory #F4F0E8 | Champagne #C9A96E | Orange #F97316
+ * ============================================================================ */
+
+:root {
+  /* Core brand constants */
+  --brand-charcoal: #15171b;
+  --brand-ivory: #f4f0e8;
+  --brand-champagne: #c9a96e;
+  --brand-orange: #f97316;
+
+  /* Default Storefront Light Editorial Surface Tokens */
+  --surface-canvas: #faf9f6;
+  --surface-ivory: #f4f0e8;
+  --surface-card: #ffffff;
+  --surface-elevated: #f8f6f2;
+  --surface-muted: #efeae0;
+  --surface-inverse: #15171b;
+
+  --text-primary: #15171b;
+  --text-secondary: #4a505c;
+  --text-muted: #6d7380;
+  --text-inverse: #f4f0e8;
+
+  --border-subtle: #e9e4da;
+  --border-default: #dcd5c7;
+  --border-strong: #c9a96e;
+
+  --accent-primary: #15171b;
+  --accent-primary-fg: #f4f0e8;
+  --accent-champagne: #c9a96e;
+  --accent-champagne-fg: #15171b;
+  --accent-signal: #f97316;
+  --accent-signal-fg: #ffffff;
+
+  --status-success-bg: #ecfdf5;
+  --status-success-fg: #065f46;
+  --status-success-border: #a7f3d0;
+  --status-warning-bg: #fffbeb;
+  --status-warning-fg: #92400e;
+  --status-warning-border: #fde68a;
+  --status-danger-bg: #fef2f2;
+  --status-danger-fg: #991b1b;
+  --status-danger-border: #fecaca;
+}
+
+/* Dark-first Executive Admin & Night Operations Theme */
+[data-theme="dark"] {
+  --surface-canvas: #15171b;
+  --surface-ivory: #1c1f25;
+  --surface-card: #1b1e24;
+  --surface-elevated: #23272f;
+  --surface-muted: #292e38;
+  --surface-inverse: #f4f0e8;
+
+  --text-primary: #f4f0e8;
+  --text-secondary: #c4c0b8;
+  --text-muted: #8b929e;
+  --text-inverse: #15171b;
+
+  --border-subtle: #262a33;
+  --border-default: #303642;
+  --border-strong: #c9a96e;
+
+  --accent-primary: #f4f0e8;
+  --accent-primary-fg: #15171b;
+  --accent-champagne: #c9a96e;
+  --accent-champagne-fg: #15171b;
+  --accent-signal: #f97316;
+  --accent-signal-fg: #ffffff;
+
+  --status-success-bg: rgba(16, 185, 129, 0.14);
+  --status-success-fg: #6ee7b7;
+  --status-success-border: rgba(16, 185, 129, 0.3);
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-warning-fg: #fcd34d;
+  --status-warning-border: rgba(245, 158, 11, 0.3);
+  --status-danger-bg: rgba(239, 68, 68, 0.14);
+  --status-danger-fg: #fca5a5;
+  --status-danger-border: rgba(239, 68, 68, 0.3);
+}
+
+/* Optional Admin Light Mode */
+[data-theme="admin-light"] {
+  --surface-canvas: #f6f4ef;
+  --surface-ivory: #efeae0;
+  --surface-card: #ffffff;
+  --surface-elevated: #faf9f6;
+  --surface-muted: #e8e2d5;
+  --surface-inverse: #15171b;
+
+  --text-primary: #15171b;
+  --text-secondary: #4a505c;
+  --text-muted: #6b7280;
+  --text-inverse: #f4f0e8;
+
+  --border-subtle: #e5dfd2;
+  --border-default: #d6cebe;
+  --border-strong: #c9a96e;
+
+  --accent-primary: #15171b;
+  --accent-primary-fg: #f4f0e8;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
