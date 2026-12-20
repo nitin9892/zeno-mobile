@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Smartphone } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
 import { requirePortalAccess } from "@/lib/auth/dal";
+import { getMergedDeviceCatalog } from "@/features/catalogue/device-catalog";
 import { getAdminCatalogueOverview } from "@/features/catalogue/queries";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   Badge,
   Button,
@@ -23,19 +25,38 @@ export default async function AdminProductsPage() {
     viewer.isOrgOwner ||
     viewer.branchMemberships.some((b) => b.permissions.includes("catalogue.write"));
 
-  const { brands, categories, products } = await getAdminCatalogueOverview();
+  const supabase = await createSupabaseServerClient();
+  const [{ brands, categories, products }, deviceCatalog, { data: branchesRaw }] =
+    await Promise.all([
+      getAdminCatalogueOverview(),
+      getMergedDeviceCatalog(),
+      supabase
+        .from("branches")
+        .select("id, code, name, city, is_warehouse")
+        .eq("is_active", true)
+        .order("is_warehouse", { ascending: true })
+        .order("name", { ascending: true }),
+    ]);
+
+  const branches = branchesRaw ?? [];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Product Catalogue &amp; Variants</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Product Catalogue &amp; Phones</h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Manage smartphone &amp; accessory models, SKU variants in integer paise, and public storefront photos.
+            Tap Add Phone to publish photos, price, specs, stock, and remark in one step.
           </p>
         </div>
         {canWrite ? (
-          <CatalogueAdminControls brands={brands} categories={categories} products={products} />
+          <CatalogueAdminControls
+            brands={brands}
+            categories={categories}
+            products={products}
+            branches={branches}
+            deviceCatalog={deviceCatalog}
+          />
         ) : null}
       </div>
 
@@ -87,9 +108,15 @@ export default async function AdminProductsPage() {
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-1.5">
+                    <Badge
+                      variant={product.totalAvailableQty > 0 ? "success" : "outline"}
+                      className="font-mono text-[11px]"
+                    >
+                      {product.totalAvailableQty} ready
+                    </Badge>
                     {product.variants.map((v) => (
                       <Badge key={v.id} variant="neutral" className="font-mono text-[11px]">
-                        {v.sku}
+                        {v.title}
                       </Badge>
                     ))}
                     {product.variants.length === 0 ? (
@@ -127,8 +154,8 @@ export default async function AdminProductsPage() {
       ) : (
         <EmptyState
           icon={<Smartphone className="h-5 w-5" />}
-          title="No catalogue products yet"
-          description="Create your first brand, category, product model, and variant above."
+          title="No phones listed yet"
+          description="Tap '+ Add Phone' above to upload real phone photos, set price, add specs & remark, and publish directly to your Store."
         />
       )}
     </div>

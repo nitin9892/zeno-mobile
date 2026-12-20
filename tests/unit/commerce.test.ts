@@ -3,6 +3,7 @@ import {
   courierPartnerConfigSchema,
   paymentGatewayConfigSchema,
   placeOnlineOrderSchema,
+  quickAddPhoneSchema,
 } from "@platform/validation";
 import {
   calculateShippingPaise,
@@ -135,5 +136,33 @@ describe("Stage 5 commerce business logic", () => {
       surpriseGiftMinOrderRupees: 15000,
     });
     expect(courierParsed.success).toBe(true);
+  });
+
+  it("validates 1-step Quick Add Phone schema with minimal photos/price/specs/remark", () => {
+    expect(
+      quickAddPhoneSchema.safeParse({
+        organizationId: "019b0000-0000-7000-8000-000000000001",
+        brandId: "019b0000-0000-7000-8000-000000000301",
+        modelName: "iPhone 15 Pro",
+        conditionType: "pre_owned",
+        sellingPriceRupees: "72999",
+        storageLabel: "256GB",
+        colorName: "Natural Titanium",
+        batteryHealth: "92%",
+        remark: "Box & cable included, zero scratches",
+        branchId: "019b0000-0000-7000-8000-000000000101",
+        quantity: 1,
+        warrantyMonths: 6,
+      }).success
+    ).toBe(true);
+
+    expect(
+      quickAddPhoneSchema.safeParse({
+        organizationId: "019b0000-0000-7000-8000-000000000001",
+        brandId: "019b0000-0000-7000-8000-000000000301",
+        modelName: "",
+        sellingPriceRupees: "72999",
+      }).success
+    ).toBe(false);
   });
 });

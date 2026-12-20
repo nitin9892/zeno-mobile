@@ -34,7 +34,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-[1px] sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -44,7 +44,7 @@ export function Modal({
     >
       <div
         className={cn(
-          "w-full max-w-lg rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 text-[var(--text-primary)] shadow-xl",
+          "max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 text-[var(--text-primary)] shadow-xl sm:p-6",
           className
         )}
       >

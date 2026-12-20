@@ -126,6 +126,26 @@ export const createVariantSchema = z.object({
   warrantyMonths: z.number().int().min(0).max(60).default(12),
 });
 
+export const quickAddPhoneSchema = z.object({
+  organizationId: z.string().uuid(),
+  brandId: z.string().uuid(),
+  categoryId: z.string().uuid().optional().or(z.literal("")),
+  modelName: z.string().trim().min(2, "Select or enter the phone model").max(160),
+  conditionType: z.enum(["new", "refurbished", "pre_owned"]).default("pre_owned"),
+  sellingPriceRupees: z.string().trim().min(1, "Enter selling price in ₹"),
+  mrpRupees: z.string().trim().optional().or(z.literal("")),
+  storageLabel: z.string().trim().max(32).optional().or(z.literal("")),
+  ramLabel: z.string().trim().max(32).optional().or(z.literal("")),
+  colorName: z.string().trim().max(40).optional().or(z.literal("")),
+  batteryHealth: z.string().trim().max(40).optional().or(z.literal("")),
+  specsNote: z.string().trim().max(220).optional().or(z.literal("")),
+  remark: z.string().trim().max(1000).optional().or(z.literal("")),
+  branchId: z.string().uuid().optional().or(z.literal("")),
+  quantity: z.coerce.number().int().min(1).max(50).default(1),
+  warrantyMonths: z.coerce.number().int().min(0).max(60).default(6),
+  isFeatured: z.boolean().default(true),
+});
+
 export const createSupplierSchema = z.object({
   organizationId: z.string().uuid(),
   name: z.string().trim().min(2).max(120),
