@@ -42,7 +42,7 @@ export function StoreCatalogueClient({
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {products.map((product) => (
           <ProductCard
             key={product.id}
@@ -54,9 +54,9 @@ export function StoreCatalogueClient({
       </div>
 
       {compareSlugs.length > 0 ? (
-        <div className="sticky bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent-champagne)] bg-[var(--surface-inverse)] px-4 py-3 text-[var(--text-inverse)] shadow-lg">
+        <div className="sticky bottom-16 z-30 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#f97316]/50 bg-[#121928]/95 px-4 py-3 text-[var(--text-primary)] shadow-[0_12px_36px_-10px_rgba(249,115,22,0.45)] backdrop-blur-xl">
           <div className="flex items-center gap-2 text-sm">
-            <GitCompareArrows className="h-4 w-4 text-[var(--accent-champagne)]" aria-hidden="true" />
+            <GitCompareArrows className="h-4 w-4 text-[#f97316]" aria-hidden="true" />
             <span>
               <strong className="font-mono">{compareSlugs.length}</strong> / 4 selected to compare
             </span>
@@ -66,7 +66,7 @@ export function StoreCatalogueClient({
             <button
               type="button"
               onClick={() => setCompareSlugs([])}
-              className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs text-[var(--text-inverse)]/80 hover:text-white cursor-pointer"
+              className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs text-[var(--text-secondary)] hover:text-white cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               Clear

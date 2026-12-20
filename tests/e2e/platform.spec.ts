@@ -11,14 +11,19 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
     expect(res?.headers()["x-content-type-options"]).toBe("nosniff");
 
     await expect(page.getByRole("link", { name: "Explore Smartphones" })).toBeVisible();
+    await expect(page.getByText("32-Point QC Audit")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Under ₹30,000" })).toBeVisible();
+    await expect(page.locator('aside[aria-label="Sticky store contact bar"]')).toBeVisible();
+    await expect(page.getByRole("link", { name: /WhatsApp/i })).toBeVisible();
     const heroLoaded = await page
       .locator('img[src="/images/hero-flagship.jpg"]')
       .evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0);
     expect(heroLoaded).toBe(true);
     await expect(page.locator("footer").getByRole("link", { name: /Admin/i })).toHaveCount(0);
 
-    // Navigate to Store catalogue filtered by in-stock
+    // Navigate to Store catalogue filtered by in-stock and check quick filters & big product cards
     await page.goto("/store?inStock=1");
+    await expect(page.getByRole("link", { name: "Under ₹65,000" })).toBeVisible();
     await expect(page.getByText("iPhone 15").first()).toBeVisible();
     await expect(page.getByText("iPhone 14 Pro (Certified Pre-Owned)").first()).toBeVisible();
     const productImgLoaded = await page

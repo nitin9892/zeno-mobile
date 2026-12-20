@@ -325,7 +325,7 @@ export function CheckoutClient({
               <div
                 className={
                   giftQualifies
-                    ? "flex items-start gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-900 dark:text-emerald-200"
+                    ? "flex items-start gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-200"
                     : "flex items-start gap-2.5 rounded-xl border border-[var(--accent-champagne)]/40 bg-[var(--surface-ivory)] p-3 text-xs text-[var(--text-secondary)]"
                 }
               >
@@ -466,7 +466,7 @@ export function CheckoutClient({
             </Field>
 
             {paymentMethod === "bank_transfer" || paymentMethod === "upi" ? (
-              <div className="space-y-4 rounded-xl border border-[var(--accent-champagne)]/50 bg-[var(--surface-ivory)]/60 p-4">
+              <div className="space-y-4 rounded-xl border border-[var(--accent-champagne)]/40 bg-gradient-to-br from-[#182235]/80 to-[#111827] p-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex items-start gap-2.5 text-xs">
                     <Landmark className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-champagne)]" aria-hidden="true" />
@@ -570,7 +570,7 @@ export function CheckoutClient({
                           <button
                             type="button"
                             onClick={clearProofFile}
-                            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-red-600 hover:bg-red-50"
+                            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-red-400 hover:bg-red-500/10"
                             aria-label="Remove screenshot"
                           >
                             <X className="h-3.5 w-3.5" /> Remove
@@ -647,7 +647,7 @@ export function CheckoutClient({
                 </dd>
               </div>
               {giftQualifies ? (
-                <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-300">
+                <div className="flex items-center justify-between text-emerald-400">
                   <dt className="inline-flex items-center gap-1 font-medium">
                     <Gift className="h-3.5 w-3.5" aria-hidden="true" /> Store Collect Gift
                   </dt>
@@ -699,7 +699,7 @@ export function OrderConfirmationReceipt({
       <CardHeader className="border-b border-[var(--border-subtle)] pb-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-emerald-700">
+            <div className="flex items-center gap-2 text-emerald-400">
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               <span className="text-xs font-semibold tracking-wider uppercase">
                 Order Confirmed &amp; Stock Reserved
@@ -736,7 +736,7 @@ export function OrderConfirmationReceipt({
                 <p className="text-xs text-[var(--text-muted)]">
                   SKU: <span className="font-mono">{item.skuSnapshot}</span> · Qty {item.quantity}
                   {item.warrantyMonths > 0 ? (
-                    <span className="ml-2 inline-flex items-center gap-1 text-emerald-700">
+                    <span className="ml-2 inline-flex items-center gap-1 text-emerald-400">
                       <ShieldCheck className="h-3 w-3" /> {item.warrantyMonths}-mo warranty
                     </span>
                   ) : null}

@@ -10,7 +10,7 @@ export default async function DealsPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="overflow-hidden rounded-3xl border border-[var(--accent-champagne)]/40 bg-[#15171B] text-[#F4F0E8]">
+      <div className="overflow-hidden rounded-3xl border border-[#f97316]/35 bg-gradient-to-br from-[#191f32] via-[#111726] to-[#0a0e18] text-[#F4F0E8] shadow-[0_24px_60px_-28px_rgba(249,115,22,0.3)]">
         <div className="grid items-center lg:grid-cols-12">
           <div className="p-6 sm:p-8 lg:col-span-7">
             <Badge variant="signal">

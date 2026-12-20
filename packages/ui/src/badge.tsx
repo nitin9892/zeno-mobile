@@ -12,7 +12,7 @@ const badgeVariants = cva(
         champagne:
           "border-[var(--accent-champagne)]/45 bg-[var(--accent-champagne)]/15 text-[var(--text-primary)]",
         signal:
-          "border-[var(--accent-signal)]/35 bg-[var(--accent-signal)]/12 text-[#ea580c]",
+          "border-[var(--accent-signal)]/40 bg-[var(--accent-signal)]/14 text-[var(--accent-signal-text,#ea580c)]",
         success:
           "border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-fg)]",
         warning:

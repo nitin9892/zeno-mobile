@@ -11,7 +11,7 @@ export const buttonVariants = cva(
         primary:
           "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] hover:opacity-90",
         signal:
-          "bg-[var(--accent-signal)] text-[var(--accent-signal-fg)] hover:bg-[#ea580c]",
+          "bg-[var(--accent-signal)] text-[var(--accent-signal-fg)] shadow-[0_6px_22px_-6px_rgba(249,115,22,0.5)] hover:bg-[#ea580c] hover:shadow-[0_10px_28px_-6px_rgba(249,115,22,0.68)]",
         champagne:
           "bg-[var(--accent-champagne)] text-[var(--accent-champagne-fg)] hover:opacity-90",
         secondary:

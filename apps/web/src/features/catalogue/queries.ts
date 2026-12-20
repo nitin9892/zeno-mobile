@@ -205,31 +205,81 @@ async function getStockMap() {
   return map;
 }
 
+async function getUsedUnitsMap() {
+  const supabase = await createSupabaseServerClient();
+  const [{ data: usedRaw }, { data: branchesRaw }] = await Promise.all([
+    supabase.from("storefront_used_units_v").select("*"),
+    supabase.from("storefront_branches_v").select("id, name, city"),
+  ]);
+
+  const branchInfo = new Map<string, { name: string; city: string }>();
+  for (const b of branchesRaw ?? []) {
+    if (b.id && b.name) {
+      branchInfo.set(b.id, { name: b.name, city: b.city ?? "" });
+    }
+  }
+
+  const usedUnitsByVariant = new Map<string, StorefrontUsedUnitDTO[]>();
+  for (const u of usedRaw ?? []) {
+    if (!u.id || !u.variant_id || !u.branch_id || !u.unit_code || !u.condition_type) continue;
+    const bInfo = branchInfo.get(u.branch_id) ?? { name: "Branch Store", city: "" };
+    const accessories = Array.isArray(u.accessories_included)
+      ? u.accessories_included.filter((x): x is string => typeof x === "string")
+      : [];
+
+    const dto: StorefrontUsedUnitDTO = {
+      id: u.id,
+      unitCode: u.unit_code,
+      branchId: u.branch_id,
+      branchName: bInfo.name,
+      branchCity: bInfo.city,
+      variantId: u.variant_id,
+      conditionType: u.condition_type as DeviceConditionType,
+      conditionGrade: (u.condition_grade as DeviceConditionGrade | null) ?? null,
+      batteryHealthVerified: Boolean(u.battery_health_verified),
+      batteryHealthPct: u.battery_health_pct ?? null,
+      screenCondition: u.screen_condition ?? null,
+      bodyCondition: u.body_condition ?? null,
+      accessoriesIncluded: accessories,
+      warrantyMonths: u.warranty_months ?? 0,
+      sellingPricePaise: u.selling_price_paise ?? null,
+      photoUrls: [],
+    };
+    const list = usedUnitsByVariant.get(u.variant_id) ?? [];
+    list.push(dto);
+    usedUnitsByVariant.set(u.variant_id, list);
+  }
+
+  return usedUnitsByVariant;
+}
+
 export async function getStorefrontCatalogue(filters: StorefrontFilters = {}) {
   const supabase = await createSupabaseServerClient();
 
-  const [{ data: brands }, { data: categories }, { data: productsRaw }, stockMap] = await Promise.all([
-    supabase
-      .from("brands")
-      .select("id, name, slug")
-      .eq("is_active", true)
-      .order("name", { ascending: true }),
-    supabase
-      .from("categories")
-      .select("id, name, slug, sort_order")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true }),
-    supabase
-      .from("products")
-      .select(PRODUCT_SELECT)
-      .eq("is_active", true)
-      .order("is_featured", { ascending: false })
-      .order("name", { ascending: true }),
-    getStockMap(),
-  ]);
+  const [{ data: brands }, { data: categories }, { data: productsRaw }, stockMap, usedUnitsMap] =
+    await Promise.all([
+      supabase
+        .from("brands")
+        .select("id, name, slug")
+        .eq("is_active", true)
+        .order("name", { ascending: true }),
+      supabase
+        .from("categories")
+        .select("id, name, slug, sort_order")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("products")
+        .select(PRODUCT_SELECT)
+        .eq("is_active", true)
+        .order("is_featured", { ascending: false })
+        .order("name", { ascending: true }),
+      getStockMap(),
+      getUsedUnitsMap(),
+    ]);
 
   const mapped = ((productsRaw ?? []) as RawProductRow[])
-    .map((r) => mapProductRow(r, true, stockMap))
+    .map((r) => mapProductRow(r, true, stockMap, usedUnitsMap))
     .filter((p) => p.variants.length > 0);
 
   const allStorages = Array.from(
@@ -274,7 +324,7 @@ export async function getStorefrontCatalogue(filters: StorefrontFilters = {}) {
 
 export async function getFeaturedCatalogueProducts(limit = 4): Promise<CatalogueProductDTO[]> {
   const supabase = await createSupabaseServerClient();
-  const [{ data }, stockMap] = await Promise.all([
+  const [{ data }, stockMap, usedUnitsMap] = await Promise.all([
     supabase
       .from("products")
       .select(PRODUCT_SELECT)
@@ -283,16 +333,17 @@ export async function getFeaturedCatalogueProducts(limit = 4): Promise<Catalogue
       .order("name", { ascending: true })
       .limit(limit),
     getStockMap(),
+    getUsedUnitsMap(),
   ]);
 
   return ((data ?? []) as RawProductRow[])
-    .map((r) => mapProductRow(r, true, stockMap))
+    .map((r) => mapProductRow(r, true, stockMap, usedUnitsMap))
     .filter((p) => p.variants.length > 0);
 }
 
 export async function getProductDetailBySlug(slug: string): Promise<CatalogueProductDTO | null> {
   const supabase = await createSupabaseServerClient();
-  const [{ data }, stockMap, { data: usedRaw }, { data: branchesRaw }] = await Promise.all([
+  const [{ data }, stockMap, usedUnitsByVariant] = await Promise.all([
     supabase
       .from("products")
       .select(PRODUCT_SELECT)
@@ -300,49 +351,10 @@ export async function getProductDetailBySlug(slug: string): Promise<CataloguePro
       .eq("is_active", true)
       .maybeSingle(),
     getStockMap(),
-    supabase.from("storefront_used_units_v").select("*"),
-    supabase.from("storefront_branches_v").select("id, name, city"),
+    getUsedUnitsMap(),
   ]);
 
   if (!data) return null;
-
-  const branchInfo = new Map<string, { name: string; city: string }>();
-  for (const b of branchesRaw ?? []) {
-    if (b.id && b.name) {
-      branchInfo.set(b.id, { name: b.name, city: b.city ?? "" });
-    }
-  }
-
-  const usedUnitsByVariant = new Map<string, StorefrontUsedUnitDTO[]>();
-  for (const u of usedRaw ?? []) {
-    if (!u.id || !u.variant_id || !u.branch_id || !u.unit_code || !u.condition_type) continue;
-    const bInfo = branchInfo.get(u.branch_id) ?? { name: "Branch Store", city: "" };
-    const accessories = Array.isArray(u.accessories_included)
-      ? u.accessories_included.filter((x): x is string => typeof x === "string")
-      : [];
-
-    const dto: StorefrontUsedUnitDTO = {
-      id: u.id,
-      unitCode: u.unit_code,
-      branchId: u.branch_id,
-      branchName: bInfo.name,
-      branchCity: bInfo.city,
-      variantId: u.variant_id,
-      conditionType: u.condition_type as DeviceConditionType,
-      conditionGrade: (u.condition_grade as DeviceConditionGrade | null) ?? null,
-      batteryHealthVerified: Boolean(u.battery_health_verified),
-      batteryHealthPct: u.battery_health_pct ?? null,
-      screenCondition: u.screen_condition ?? null,
-      bodyCondition: u.body_condition ?? null,
-      accessoriesIncluded: accessories,
-      warrantyMonths: u.warranty_months ?? 0,
-      sellingPricePaise: u.selling_price_paise ?? null,
-      photoUrls: [],
-    };
-    const list = usedUnitsByVariant.get(u.variant_id) ?? [];
-    list.push(dto);
-    usedUnitsByVariant.set(u.variant_id, list);
-  }
 
   return mapProductRow(data as RawProductRow, true, stockMap, usedUnitsByVariant);
 }

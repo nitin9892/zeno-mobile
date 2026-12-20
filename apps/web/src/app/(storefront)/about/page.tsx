@@ -9,7 +9,7 @@ export default async function AboutPage() {
   const brand = await getActiveBrandConfig();
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-ivory)]">
+      <div className="atelier-hero-glow overflow-hidden rounded-3xl border border-white/[0.1]">
         <div className="grid items-center lg:grid-cols-12">
           <div className="space-y-4 p-6 sm:p-10 lg:col-span-7">
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -63,7 +63,7 @@ export default async function AboutPage() {
 
         <Card>
           <CardHeader>
-            <ShieldCheck className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+            <ShieldCheck className="h-5 w-5 text-emerald-400" aria-hidden="true" />
             <CardTitle className="mt-2">Warranty &amp; Audit Trail</CardTitle>
             <CardDescription>
               Orders, exchanges, stock transfers, and warranties are tracked in real time across branches with documented custody at every step.

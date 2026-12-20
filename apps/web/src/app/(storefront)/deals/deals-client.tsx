@@ -296,7 +296,7 @@ export function DealsClient({ deals }: { deals: PublicDealDTO[] }) {
               </div>
 
               <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
                 Deal stock allocation, schedule windows, and per-customer limits are atomically validated on checkout.
               </p>
             </CardContent>

@@ -15,7 +15,7 @@ export default async function RepairBookingPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-ivory)]">
+      <div className="atelier-hero-glow overflow-hidden rounded-3xl border border-white/[0.1]">
         <div className="grid items-center lg:grid-cols-12">
           <div className="p-6 sm:p-8 lg:col-span-7">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-card)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
@@ -37,7 +37,7 @@ export default async function RepairBookingPage() {
                 3. Quote Approval
               </span>
               <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface-card)] px-2.5 py-1 font-medium">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
                 4. QC &amp; Warranty
               </span>
             </div>

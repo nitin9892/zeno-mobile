@@ -33,6 +33,7 @@
   --accent-champagne-fg: #15171b;
   --accent-signal: #f97316;
   --accent-signal-fg: #ffffff;
+  --accent-signal-text: #ea580c;
 
   --status-success-bg: #ecfdf5;
   --status-success-fg: #065f46;
@@ -69,6 +70,7 @@
   --accent-champagne-fg: #15171b;
   --accent-signal: #f97316;
   --accent-signal-fg: #ffffff;
+  --accent-signal-text: #fb923c;
 
   --status-success-bg: rgba(16, 185, 129, 0.14);
   --status-success-fg: #6ee7b7;
@@ -101,6 +103,78 @@
 
   --accent-primary: #15171b;
   --accent-primary-fg: #f4f0e8;
+  --accent-signal-text: #ea580c;
+}
+
+/* Deep Navy / Charcoal Nocturnal Storefront with Warm Orange Glows */
+[data-theme="storefront"] {
+  color-scheme: dark;
+
+  --surface-canvas: #090d16;
+  --surface-ivory: #111827;
+  --surface-card: #121928;
+  --surface-elevated: #182235;
+  --surface-muted: #1e293d;
+  --surface-inverse: #f8f5ee;
+
+  --text-primary: #f8f5ee;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-inverse: #090d16;
+
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-default: rgba(148, 163, 184, 0.24);
+  --border-strong: rgba(249, 115, 22, 0.45);
+
+  --accent-primary: #f8f5ee;
+  --accent-primary-fg: #090d16;
+  --accent-champagne: #e2b872;
+  --accent-champagne-fg: #090d16;
+  --accent-signal: #f97316;
+  --accent-signal-fg: #ffffff;
+  --accent-signal-text: #fb923c;
+
+  --status-success-bg: rgba(16, 185, 129, 0.14);
+  --status-success-fg: #6ee7b7;
+  --status-success-border: rgba(16, 185, 129, 0.32);
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-warning-fg: #fcd34d;
+  --status-warning-border: rgba(245, 158, 11, 0.32);
+  --status-danger-bg: rgba(239, 68, 68, 0.14);
+  --status-danger-fg: #fca5a5;
+  --status-danger-border: rgba(239, 68, 68, 0.32);
+}
+
+[data-theme="storefront"] .atelier-backdrop {
+  background-color: #090d16;
+  background-image:
+    radial-gradient(64rem 34rem at 88% -6%, rgba(249, 115, 22, 0.15), transparent 60%),
+    radial-gradient(48rem 28rem at 8% 12%, rgba(56, 189, 248, 0.08), transparent 62%),
+    radial-gradient(42rem 26rem at 50% 62%, rgba(226, 184, 114, 0.06), transparent 65%);
+}
+
+[data-theme="storefront"] .atelier-hero-glow {
+  background:
+    radial-gradient(36rem 22rem at 84% 18%, rgba(249, 115, 22, 0.22), transparent 65%),
+    radial-gradient(28rem 20rem at 16% 88%, rgba(226, 184, 114, 0.12), transparent 65%),
+    linear-gradient(145deg, #131b2e 0%, #0d1322 54%, #0a0f1b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 28px 70px -24px rgba(0, 0, 0, 0.8),
+    0 0 60px -26px rgba(249, 115, 22, 0.24);
+}
+
+[data-theme="storefront"] .atelier-surface,
+[data-theme="storefront"] [data-slot="card"] {
+  background-image: linear-gradient(
+    165deg,
+    rgba(25, 35, 56, 0.88) 0%,
+    rgba(17, 24, 39, 0.94) 55%,
+    rgba(12, 18, 30, 0.98) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 42px -26px rgba(0, 0, 0, 0.75);
 }
 
 .tabular-nums {

@@ -186,7 +186,7 @@ export function CartClient({
                 <div
                   className={
                     giftQualifies
-                      ? "flex items-start gap-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-900 dark:text-emerald-200"
+                      ? "flex items-start gap-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-200"
                       : "flex items-start gap-2.5 rounded-lg border border-[var(--accent-champagne)]/40 bg-[var(--surface-ivory)] p-3 text-xs text-[var(--text-secondary)]"
                   }
                 >
@@ -269,7 +269,7 @@ export function CartClient({
                     </p>
                     <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[var(--text-muted)]">
                       {line.warrantyMonths > 0 ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-700">
+                        <span className="inline-flex items-center gap-1 text-emerald-400">
                           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                           {line.warrantyMonths}-mo warranty
                         </span>
@@ -277,7 +277,7 @@ export function CartClient({
                       <span>Branch stock: {line.availableAtSelectedBranch} ready</span>
                     </div>
                     {line.stockMessage ? (
-                      <p className="text-xs font-medium text-red-600">{line.stockMessage}</p>
+                      <p className="text-xs font-medium text-red-400">{line.stockMessage}</p>
                     ) : null}
                   </div>
                 </div>

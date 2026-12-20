@@ -161,7 +161,7 @@ export function TrackRepairClient({ initialCode = "" }: { initialCode?: string }
                         className={cn(
                           "rounded-lg border px-3 py-2 text-xs",
                           completed
-                            ? "border-emerald-300 bg-emerald-50/70 text-emerald-900"
+                            ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
                             : "border-[var(--border-subtle)] text-[var(--text-muted)]"
                         )}
                       >
