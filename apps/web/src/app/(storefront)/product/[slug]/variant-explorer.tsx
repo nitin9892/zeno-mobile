@@ -354,30 +354,41 @@ export function VariantExplorer({
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <Button
               variant="signal"
-              size="md"
+              size="lg"
+              className="w-full sm:w-auto"
               disabled={isPending || selectedBranchQty <= 0}
               onClick={() => handleAddToCart()}
             >
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               {selectedBranchQty > 0 ? "Add to Cart" : "Out of Stock at Branch"}
             </Button>
-            <Link
-              href="/exchange"
-              className={buttonVariants({ variant: "outline", size: "md" })}
-            >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              Exchange Old Phone
-            </Link>
-            <Link
-              href={`/compare?items=${encodeURIComponent(product.slug)}`}
-              className={buttonVariants({ variant: "ghost", size: "md" })}
-            >
-              <GitCompareArrows className="h-4 w-4" aria-hidden="true" />
-              Compare
-            </Link>
+            <div className="flex gap-2">
+              <Link
+                href="/exchange"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "md",
+                  className: "min-h-[44px] flex-1 sm:flex-initial",
+                })}
+              >
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                Exchange Old Phone
+              </Link>
+              <Link
+                href={`/compare?items=${encodeURIComponent(product.slug)}`}
+                className={buttonVariants({
+                  variant: "ghost",
+                  size: "md",
+                  className: "min-h-[44px]",
+                })}
+              >
+                <GitCompareArrows className="h-4 w-4" aria-hidden="true" />
+                Compare
+              </Link>
+            </div>
           </div>
         </CardContent>
       </Card>

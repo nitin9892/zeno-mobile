@@ -52,7 +52,7 @@ export const Input = React.forwardRef<
       ref={ref}
       aria-invalid={hasError || undefined}
       className={cn(
-        "h-10 w-full rounded-lg border bg-[var(--surface-card)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent-champagne)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 min-h-[40px]",
+        "h-11 w-full rounded-lg border bg-[var(--surface-card)] px-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent-champagne)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px] sm:h-10 sm:text-sm sm:min-h-[40px]",
         hasError ? "border-[#dc2626]" : "border-[var(--border-default)]",
         className
       )}
@@ -70,7 +70,7 @@ export const Textarea = React.forwardRef<
       ref={ref}
       aria-invalid={hasError || undefined}
       className={cn(
-        "min-h-[96px] w-full rounded-lg border bg-[var(--surface-card)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent-champagne)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+        "min-h-[96px] w-full rounded-lg border bg-[var(--surface-card)] px-3 py-2.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent-champagne)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:py-2 sm:text-sm",
         hasError ? "border-[#dc2626]" : "border-[var(--border-default)]",
         className
       )}
@@ -88,7 +88,7 @@ export const Select = React.forwardRef<
       ref={ref}
       aria-invalid={hasError || undefined}
       className={cn(
-        "h-10 w-full rounded-lg border bg-[var(--surface-card)] px-3 text-sm text-[var(--text-primary)] transition-colors focus:border-[var(--accent-champagne)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 min-h-[40px]",
+        "h-11 w-full rounded-lg border bg-[var(--surface-card)] px-3 text-base text-[var(--text-primary)] transition-colors focus:border-[var(--accent-champagne)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px] sm:h-10 sm:text-sm sm:min-h-[40px]",
         hasError ? "border-[#dc2626]" : "border-[var(--border-default)]",
         className
       )}

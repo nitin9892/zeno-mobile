@@ -1,27 +1,34 @@
 import { MapPin, Phone, Wrench, ShoppingBag, RefreshCw, Truck } from "lucide-react";
-import { defaultBrandConfig } from "@platform/config";
+import { getActiveBrandConfig } from "@/lib/settings/brand";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from "@platform/ui";
+import { Alert, Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from "@platform/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function ContactPage() {
-  const supabase = await createSupabaseServerClient();
+  const [supabase, brand] = await Promise.all([
+    createSupabaseServerClient(),
+    getActiveBrandConfig(),
+  ]);
   const { data: branches } = await supabase
     .from("storefront_branches_v")
     .select("*")
     .order("name", { ascending: true });
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {defaultBrandConfig.name} Branches &amp; Care Centres
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          {brand.name} Branches &amp; Care Centres
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-          Visit any active retail and service branch below. Each location lists its live supported services.
+          Visit our active Mumbai retail and service lounges below. Call or WhatsApp {brand.contact.supportPhone} anytime.
         </p>
       </div>
+
+      <Alert variant="info" className="text-xs sm:text-sm">
+        <strong>Branch Notice:</strong> Our <strong>Goa</strong> showroom is currently under maintenance (reopening soon). Our <strong>Vile Parle</strong> hub operates as our central backoffice for dispatch &amp; inventory.
+      </Alert>
 
       {branches && branches.length > 0 ? (
         <div className="grid gap-5 md:grid-cols-2">

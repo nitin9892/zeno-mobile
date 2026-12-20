@@ -3,7 +3,18 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, MapPin, MessageCircle, Phone, ShoppingBag, User, Wrench, X } from "lucide-react";
+import {
+  Home,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+  ShoppingBag,
+  Smartphone,
+  User,
+  Wrench,
+  X,
+} from "lucide-react";
 import { defaultBrandConfig, storefrontNavItems, type BrandConfig } from "@platform/config";
 import { Badge, BrandLogo, cn } from "@platform/ui";
 
@@ -45,12 +56,12 @@ export function StorefrontShell({
     <div
       data-theme="storefront"
       className={cn(
-        "atelier-backdrop flex min-h-screen flex-col text-[var(--text-primary)]",
-        contactMinimized ? "pb-4" : "pb-20 sm:pb-16"
+        "atelier-backdrop flex min-h-screen flex-col text-[var(--text-primary)] pb-20 md:pb-16",
+        contactMinimized && "md:pb-4"
       )}
     >
       <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#090d16]/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:h-16 sm:gap-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <Link href="/" className="focus-visible:outline-2 focus-visible:outline-[var(--accent-champagne)]">
               <BrandLogo
@@ -211,86 +222,137 @@ export function StorefrontShell({
         </div>
       </footer>
 
-      {/* Sticky Bottom Contact & Concierge Bar */}
+      {/* Sticky Bottom Navigation (Mobile App Thumb Bar) + Specialist Contact Bar (Desktop) */}
+      <aside
+        aria-label="Sticky store contact bar"
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.1] bg-[#0b101d]/95 shadow-[0_-12px_36px_-12px_rgba(0,0,0,0.85)] backdrop-blur-xl",
+          contactMinimized && "md:hidden"
+        )}
+      >
+        {/* Mobile 5-Tab Thumb Navigation + Instant Call & WhatsApp */}
+        <div className="grid grid-cols-5 items-center gap-1 px-2 py-1.5 md:hidden">
+          {[
+            { label: "Home", href: "/", icon: Home },
+            { label: "Store", href: "/store", icon: Smartphone },
+            { label: "Repair", href: "/repair", icon: Wrench },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active =
+              tab.href === "/"
+                ? pathname === "/"
+                : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+            return (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                className={cn(
+                  "flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] font-medium transition-colors",
+                  active
+                    ? "bg-white/[0.08] text-[#fb923c]"
+                    : "text-[var(--text-secondary)] hover:text-white"
+                )}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                <span>{tab.label}</span>
+              </Link>
+            );
+          })}
+
+          <a
+            href={telHref}
+            className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-white/[0.06] hover:text-white"
+          >
+            <Phone className="h-4 w-4 text-[var(--accent-champagne)]" aria-hidden="true" />
+            <span>Call</span>
+          </a>
+
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl bg-gradient-to-r from-[#f97316] to-[#ea580c] px-1 text-[11px] font-semibold text-white shadow-[0_4px_14px_-4px_rgba(249,115,22,0.65)]"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            <span>WhatsApp</span>
+          </a>
+        </div>
+
+        {/* Desktop Concierge Contact Bar */}
+        <div className="mx-auto hidden max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 md:flex lg:px-8">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 shrink-0 rounded-full bg-[#f97316] shadow-[0_0_10px_#f97316]"
+            />
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                Speak with a {brand.name} Specialist
+              </p>
+              <p className="truncate text-[11px] text-[var(--text-muted)]">
+                Borivali &amp; Dahisar stock check, repair estimates &amp; branch pickup help
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              href={telHref}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.04] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[#f97316]/50 hover:bg-white/[0.08]"
+            >
+              <Phone className="h-3.5 w-3.5 text-[#f97316]" aria-hidden="true" />
+              <span className="font-mono">{brand.contact.supportPhone}</span>
+            </a>
+
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#f97316] to-[#ea580c] px-3 text-xs font-semibold text-white shadow-[0_4px_16px_-4px_rgba(249,115,22,0.55)] transition-all hover:brightness-110"
+            >
+              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>WhatsApp</span>
+            </a>
+
+            <Link
+              href="/contact"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.04] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-champagne)]/50 hover:text-[var(--text-primary)]"
+            >
+              <MapPin className="h-3.5 w-3.5 text-[var(--accent-champagne)]" aria-hidden="true" />
+              <span>Branches</span>
+            </Link>
+
+            <Link
+              href="/repair"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.04] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[#f97316]/50 hover:text-[var(--text-primary)]"
+            >
+              <Wrench className="h-3.5 w-3.5 text-[#fb923c]" aria-hidden="true" />
+              <span>Book Repair</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setContactMinimized(true)}
+              aria-label="Minimize contact bar"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-white/[0.08] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
       {contactMinimized ? (
         <button
           type="button"
           onClick={() => setContactMinimized(false)}
           aria-label="Open sticky contact bar"
-          className="fixed right-4 bottom-4 z-30 inline-flex items-center gap-2 rounded-full border border-[#f97316]/50 bg-[#121928]/95 px-4 py-2.5 text-xs font-semibold text-[#f8f5ee] shadow-[0_8px_30px_-6px_rgba(249,115,22,0.45)] backdrop-blur-xl transition-transform hover:scale-[1.02] cursor-pointer"
+          className="fixed right-4 bottom-4 z-30 hidden items-center gap-2 rounded-full border border-[#f97316]/50 bg-[#121928]/95 px-4 py-2.5 text-xs font-semibold text-[#f8f5ee] shadow-[0_8px_30px_-6px_rgba(249,115,22,0.45)] backdrop-blur-xl transition-transform hover:scale-[1.02] cursor-pointer md:inline-flex"
         >
           <span className="h-2 w-2 rounded-full bg-[#f97316] shadow-[0_0_8px_#f97316]" aria-hidden="true" />
           Need Help? Contact {brand.name}
         </button>
-      ) : (
-        <aside
-          aria-label="Sticky store contact bar"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.1] bg-[#0b101d]/92 shadow-[0_-12px_36px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl"
-        >
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 shrink-0 rounded-full bg-[#f97316] shadow-[0_0_10px_#f97316]"
-              />
-              <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                  Speak with a {brand.name} Specialist
-                </p>
-                <p className="hidden truncate text-[11px] text-[var(--text-muted)] sm:block">
-                  Stock check, grade photos, repair estimates &amp; branch pickup help
-                </p>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <a
-                href={telHref}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.04] px-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[#f97316]/50 hover:bg-white/[0.08] sm:px-3"
-              >
-                <Phone className="h-3.5 w-3.5 text-[#f97316]" aria-hidden="true" />
-                <span className="hidden md:inline font-mono">{brand.contact.supportPhone}</span>
-                <span className="md:hidden">Call</span>
-              </a>
-
-              <a
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#f97316] to-[#ea580c] px-3 text-xs font-semibold text-white shadow-[0_4px_16px_-4px_rgba(249,115,22,0.55)] transition-all hover:brightness-110"
-              >
-                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>WhatsApp</span>
-              </a>
-
-              <Link
-                href="/contact"
-                className="hidden h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.04] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-champagne)]/50 hover:text-[var(--text-primary)] sm:inline-flex"
-              >
-                <MapPin className="h-3.5 w-3.5 text-[var(--accent-champagne)]" aria-hidden="true" />
-                <span>Branches</span>
-              </Link>
-
-              <Link
-                href="/repair"
-                className="hidden h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.04] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[#f97316]/50 hover:text-[var(--text-primary)] md:inline-flex"
-              >
-                <Wrench className="h-3.5 w-3.5 text-[#fb923c]" aria-hidden="true" />
-                <span>Book Repair</span>
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => setContactMinimized(true)}
-                aria-label="Minimize contact bar"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-white/[0.08] hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </aside>
-      )}
+      ) : null}
     </div>
   );
 }

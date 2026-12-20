@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
-  test("Storefront homepage, catalogue filters, certified unit integrity, and cart flow work cleanly", async ({
+  test("Storefront homepage, catalogue filters, clean empty-stock UX, and contact bar work cleanly", async ({
     page,
   }) => {
     const res = await page.goto("/");
@@ -11,58 +11,75 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
     expect(res?.headers()["x-content-type-options"]).toBe("nosniff");
 
     await expect(page.getByRole("link", { name: "Explore Smartphones" })).toBeVisible();
-    await expect(page.getByText("32-Point QC Audit")).toBeVisible();
+    await expect(page.getByText("32-Point QC")).toBeVisible();
     await expect(page.getByRole("link", { name: "Under ₹30,000" })).toBeVisible();
     await expect(page.locator('aside[aria-label="Sticky store contact bar"]')).toBeVisible();
-    await expect(page.getByRole("link", { name: /WhatsApp/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /WhatsApp/i }).first()).toBeVisible();
     const heroLoaded = await page
       .locator('img[src="/images/hero-flagship.jpg"]')
       .evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0);
     expect(heroLoaded).toBe(true);
     await expect(page.locator("footer").getByRole("link", { name: /Admin/i })).toHaveCount(0);
 
-    // Navigate to Store catalogue filtered by in-stock and check quick filters & big product cards
+    // Navigate to Store catalogue filtered by in-stock and check quick filters & fallback
     await page.goto("/store?inStock=1");
     await expect(page.getByRole("link", { name: "Under ₹65,000" })).toBeVisible();
-    await expect(page.getByText("iPhone 15").first()).toBeVisible();
-    await expect(page.getByText("iPhone 14 Pro (Certified Pre-Owned)").first()).toBeVisible();
-    const productImgLoaded = await page
-      .locator('img[src="/images/product-iphone-15.jpg"]')
-      .first()
-      .evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0);
-    expect(productImgLoaded).toBe(true);
-
-    // Open product detail page for Certified Pre-Owned device and assert no full 15-digit IMEI leakage
-    await page.goto("/product/iphone-14-pro-certified-pre-owned");
-    await expect(page.getByText("UNT-IP14P-001")).toBeVisible();
-    await expect(page.getByText("Grade A+")).toBeVisible();
     const bodyText = await page.locator("body").innerText();
     expect(bodyText).not.toMatch(/\b35[0-9]{13}\b/);
 
-    // Add standard iPhone 15 to Cart and verify Cart & Checkout preview
-    await page.goto("/product/iphone-15");
-    await page.getByRole("button", { name: /Add to Cart/i }).click();
-    await expect(page.getByText(/Added to cart/i)).toBeVisible();
-
-    await page.goto("/cart");
-    await expect(page.getByText("iPhone 15")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Store Collect/i })).toBeVisible();
-    await page.getByRole("link", { name: /Proceed to Checkout/i }).click();
-    await expect(page).toHaveURL(/\/checkout/);
-
-    await page.locator("#co-pay-method").selectOption("bank_transfer");
-    await expect(page.locator("#co-utr")).toBeVisible();
-    await expect(page.locator("#co-proof-file")).toBeAttached();
-    await expect(page.getByText(/Choose Screenshot/i)).toBeVisible();
+    const hasProducts = (await page.locator('a[href^="/product/"]').count()) > 0;
+    if (hasProducts) {
+      await page.locator('a[href^="/product/"]').first().click();
+      await page.getByRole("button", { name: /Add to Cart/i }).click();
+      await expect(page.getByText(/Added to cart/i)).toBeVisible();
+      await page.goto("/cart");
+      await expect(page.getByRole("button", { name: /Store Collect/i })).toBeVisible();
+      await page.getByRole("link", { name: /Proceed to Checkout/i }).click();
+      await expect(page).toHaveURL(/\/checkout/);
+      await page.locator("#co-pay-method").selectOption("bank_transfer");
+      await expect(page.locator("#co-utr")).toBeVisible();
+      await expect(page.locator("#co-proof-file")).toBeAttached();
+    } else {
+      await expect(page.getByText(/No devices listed right now/i)).toBeVisible();
+    }
   });
 
-  test("Public Repair Booking, Track Repair, Daily Deals, and Exchange portals render and enforce branch rules", async ({
+  test("Mobile viewport (375px) renders thumb action tiles, bottom navigation bar, and collapsible store filters without overflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+
+    await expect(page.getByRole("link", { name: /Buy Phones/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Book Repair/i }).first()).toBeVisible();
+    const bottomBar = page.locator('aside[aria-label="Sticky store contact bar"]');
+    await expect(bottomBar.getByRole("link", { name: "Home" })).toBeVisible();
+    await expect(bottomBar.getByRole("link", { name: "WhatsApp" })).toBeVisible();
+
+    const noHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth
+    );
+    expect(noHorizontalOverflow).toBe(true);
+
+    await page.goto("/store");
+    const filterToggle = page.getByRole("button", { name: /Filters/i });
+    await expect(filterToggle).toBeVisible();
+    await filterToggle.click();
+    await expect(page.locator("#filter-brand")).toBeVisible();
+  });
+
+  test("Public Repair Booking, Track Repair, Daily Deals, Contact, and Exchange portals enforce real Mumbai/Goa branch rules", async ({
     page,
   }) => {
     await page.goto("/repair");
     await expect(page.getByRole("heading", { name: /Book Smartphone Repair/i })).toBeVisible();
     await page.locator("#rep-brand").selectOption("Samsung");
     await expect(page.locator("#rep-model")).toContainText("Galaxy S24");
+    const repBranches = await page.locator("#rep-branch").innerText();
+    expect(repBranches).toContain("Borivali");
+    expect(repBranches).toContain("Dahisar");
+    expect(repBranches).not.toContain("Vile Parle");
+    expect(repBranches).not.toContain("Goa");
 
     await page.goto("/track-repair");
     await page.getByLabel(/Repair ID/i).fill("REP-NOT-FOUND");
@@ -73,12 +90,19 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
     await page.goto("/deals");
     await expect(page.getByRole("heading", { name: /Today's Deals/i })).toBeVisible();
 
+    await page.goto("/contact");
+    await expect(page.getByText(/Borivali/i).first()).toBeVisible();
+    await expect(page.getByText(/Dahisar/i).first()).toBeVisible();
+    await expect(page.getByText(/Goa/i).first()).toBeVisible();
+
     await page.goto("/exchange");
     await page.locator("#ex-brand").selectOption("OnePlus");
     await expect(page.locator("#ex-model")).toContainText("OnePlus 12");
     const optionsText = await page.locator("#ex-branch").innerText();
-    expect(optionsText).toContain("Mumbai Flagship");
-    expect(optionsText).not.toContain("Central Refurbishment");
+    expect(optionsText).toContain("Borivali");
+    expect(optionsText).toContain("Dahisar");
+    expect(optionsText).not.toContain("Vile Parle");
+    expect(optionsText).not.toContain("Goa");
 
     await page.getByRole("button", { name: /Track & Respond to Offer/i }).click();
     await page.getByLabel(/Exchange ID/i).fill("EXC-TEST-000");

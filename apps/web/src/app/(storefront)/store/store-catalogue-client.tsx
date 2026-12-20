@@ -2,17 +2,27 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { GitCompareArrows, X } from "lucide-react";
+import { GitCompareArrows, MessageCircle, Wrench, X } from "lucide-react";
 import { EmptyState, buttonVariants } from "@platform/ui";
 import { ProductCard } from "@/components/catalogue/product-card";
 import type { CatalogueProductDTO } from "@/features/catalogue/types";
 
 export function StoreCatalogueClient({
   products,
+  supportPhone = "",
+  brandName = "ZENO",
 }: {
   products: CatalogueProductDTO[];
+  supportPhone?: string;
+  brandName?: string;
 }) {
   const [compareSlugs, setCompareSlugs] = React.useState<string[]>([]);
+  const waDigits = supportPhone.replace(/\D/g, "");
+  const waHref = waDigits
+    ? `https://wa.me/${waDigits.length === 10 ? `91${waDigits}` : waDigits}?text=${encodeURIComponent(
+        `Hi ${brandName} team, I am looking for a smartphone in stock.`
+      )}`
+    : null;
 
   function toggleCompare(slug: string) {
     setCompareSlugs((prev) => {
@@ -29,12 +39,29 @@ export function StoreCatalogueClient({
   if (products.length === 0) {
     return (
       <EmptyState
-        title="No matching devices found"
-        description="Try clearing one or more brand, condition, storage, or price filters."
+        title="No devices listed right now"
+        description="Fresh phones and accessories from Borivali & Dahisar are updating. Clear filters or ask us directly on WhatsApp for today's ready stock."
         action={
-          <Link href="/store" className={buttonVariants({ variant: "outline", size: "md" })}>
-            Reset All Filters
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            {waHref ? (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: "signal", size: "md" })}
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                Ask Stock on WhatsApp
+              </a>
+            ) : null}
+            <Link href="/repair" className={buttonVariants({ variant: "outline", size: "md" })}>
+              <Wrench className="h-4 w-4" aria-hidden="true" />
+              Book Repair
+            </Link>
+            <Link href="/store" className={buttonVariants({ variant: "ghost", size: "md" })}>
+              Reset Filters
+            </Link>
+          </div>
         }
       />
     );
