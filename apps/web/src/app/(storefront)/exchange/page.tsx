@@ -1,4 +1,5 @@
 import { getViewerContext } from "@/lib/auth/dal";
+import { getMergedDeviceCatalog } from "@/features/catalogue/device-catalog";
 import { getBuybackBranches } from "@/features/exchange/queries";
 import { ExchangeClient } from "./exchange-client";
 
@@ -10,8 +11,9 @@ export default async function ExchangePage({
   searchParams: Promise<{ code?: string }>;
 }) {
   const sp = await searchParams;
-  const [branches, viewer] = await Promise.all([
+  const [branches, deviceCatalog, viewer] = await Promise.all([
     getBuybackBranches(),
+    getMergedDeviceCatalog(),
     getViewerContext(),
   ]);
 
@@ -49,6 +51,7 @@ export default async function ExchangePage({
 
       <ExchangeClient
         branches={branches}
+        deviceCatalog={deviceCatalog}
         initialCode={sp.code?.trim().toUpperCase() ?? ""}
         defaultName={viewer?.fullName}
         defaultEmail={viewer?.email}

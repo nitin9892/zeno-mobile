@@ -1,13 +1,15 @@
 import { ShieldCheck, Wrench } from "lucide-react";
 import { getViewerContext } from "@/lib/auth/dal";
+import { getMergedDeviceCatalog } from "@/features/catalogue/device-catalog";
 import { getRepairBookingPageData } from "@/features/repairs/queries";
 import { RepairBookingForm } from "./booking-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function RepairBookingPage() {
-  const [{ issues, branches, brands }, viewer] = await Promise.all([
+  const [{ issues, branches }, deviceCatalog, viewer] = await Promise.all([
     getRepairBookingPageData(),
+    getMergedDeviceCatalog(),
     getViewerContext(),
   ]);
 
@@ -54,7 +56,7 @@ export default async function RepairBookingPage() {
       <RepairBookingForm
         issues={issues}
         branches={branches}
-        brands={brands}
+        deviceCatalog={deviceCatalog}
         defaultName={viewer?.fullName}
         defaultEmail={viewer?.email}
       />

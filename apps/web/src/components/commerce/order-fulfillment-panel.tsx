@@ -25,6 +25,7 @@ import {
   TableRow,
 } from "@platform/ui";
 import { transitionOrderStatusAction } from "@/features/commerce/actions";
+import type { ActiveCourierOptionDTO } from "@/features/settings/queries";
 
 export interface OrderListRow {
   id: string;
@@ -61,9 +62,11 @@ const STATUS_BADGE_MAP: Record<OrderStatus, "neutral" | "champagne" | "signal" |
 export function OrderFulfillmentPanel({
   orders,
   canManage,
+  courierOptions = [],
 }: {
   orders: OrderListRow[];
   canManage: boolean;
+  courierOptions?: ActiveCourierOptionDTO[];
 }) {
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
   const [feedback, setFeedback] = React.useState<{ error?: string; success?: string }>({});
@@ -74,7 +77,9 @@ export function OrderFulfillmentPanel({
     nextStatus: "shipped" | "delivered" | "cancelled";
   } | null>(null);
 
-  const [courierName, setCourierName] = React.useState("BlueDart Insured Air");
+  const [courierName, setCourierName] = React.useState(
+    courierOptions[0]?.displayName ?? "BlueDart Insured Air"
+  );
   const [trackingAwb, setTrackingAwb] = React.useState("");
   const [collectMethod, setCollectMethod] = React.useState<"upi" | "card" | "cash" | "bank_transfer" | "">("upi");
   const [paymentRef, setPaymentRef] = React.useState("");
@@ -316,6 +321,30 @@ export function OrderFulfillmentPanel({
           <form onSubmit={submitModalTransition} className="space-y-4">
             {activeOrder.nextStatus === "shipped" ? (
               <>
+                {courierOptions.length > 0 ? (
+                  <div className="space-y-1.5">
+                    <span className="block text-xs font-medium text-[var(--text-secondary)]">
+                      Configured Courier Partners
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {courierOptions.map((c) => (
+                        <label
+                          key={c.provider}
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs font-medium"
+                        >
+                          <input
+                            type="radio"
+                            name="ship-courier-choice"
+                            checked={courierName === c.displayName}
+                            onChange={() => setCourierName(c.displayName)}
+                            className="h-3 w-3 accent-[var(--accent-signal)]"
+                          />
+                          <span>{c.displayName}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
                 <Field label="Courier Partner" htmlFor="ship-courier">
                   <Input
                     id="ship-courier"

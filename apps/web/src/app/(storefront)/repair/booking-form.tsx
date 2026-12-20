@@ -3,7 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { CheckCircle2, Clock, ShieldCheck, Wrench } from "lucide-react";
+import type { BrandModelGroup } from "@platform/config";
 import { formatInrFromPaise } from "@platform/business-logic";
+import { DeviceBrandModelPicker } from "@/components/device-brand-model-picker";
 import {
   Alert,
   Badge,
@@ -41,13 +43,13 @@ export interface RepairBranchOption {
 export function RepairBookingForm({
   issues,
   branches,
-  brands,
+  deviceCatalog,
   defaultName,
   defaultEmail,
 }: {
   issues: RepairCatalogIssue[];
   branches: RepairBranchOption[];
-  brands: { id: string; name: string }[];
+  deviceCatalog: BrandModelGroup[];
   defaultName?: string | null;
   defaultEmail?: string | null;
 }) {
@@ -55,8 +57,8 @@ export function RepairBookingForm({
   const [issueCategory, setIssueCategory] = React.useState(
     issues[0]?.title ?? "Display & Touch Glass Replacement"
   );
-  const [deviceBrand, setDeviceBrand] = React.useState(brands[0]?.name ?? "Apple");
-  const [deviceModel, setDeviceModel] = React.useState("");
+  const [deviceBrand, setDeviceBrand] = React.useState(deviceCatalog[0]?.brandName ?? "Apple");
+  const [deviceModel, setDeviceModel] = React.useState(deviceCatalog[0]?.models[0] ?? "");
   const [deviceColor, setDeviceColor] = React.useState("");
   const [imeiLast4, setImeiLast4] = React.useState("");
   const [reportedIssue, setReportedIssue] = React.useState("");
@@ -157,30 +159,16 @@ export function RepairBookingForm({
             <CardTitle>1. Device &amp; Issue Information</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <DeviceBrandModelPicker
+              catalog={deviceCatalog}
+              idPrefix="rep"
+              brand={deviceBrand}
+              model={deviceModel}
+              onBrandChange={setDeviceBrand}
+              onModelChange={setDeviceModel}
+            />
+
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Brand" htmlFor="rep-brand" required>
-                <Select
-                  id="rep-brand"
-                  value={deviceBrand}
-                  onChange={(e) => setDeviceBrand(e.target.value)}
-                >
-                  {brands.map((b) => (
-                    <option key={b.id} value={b.name}>
-                      {b.name}
-                    </option>
-                  ))}
-                  <option value="Other">Other Smartphone</option>
-                </Select>
-              </Field>
-              <Field label="Device Model" htmlFor="rep-model" required>
-                <Input
-                  id="rep-model"
-                  value={deviceModel}
-                  onChange={(e) => setDeviceModel(e.target.value)}
-                  placeholder="e.g. iPhone 15 Pro, Galaxy S24"
-                  required
-                />
-              </Field>
               <Field label="Color (Optional)" htmlFor="rep-color">
                 <Input
                   id="rep-color"

@@ -1,6 +1,7 @@
 import type { FulfillmentType, OrderStatus, PaymentStatus } from "@platform/types";
 import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getOrdersDirectory } from "@/features/commerce/queries";
+import { getActiveCourierDirectoryOptions } from "@/features/settings/queries";
 import {
   OrderFulfillmentPanel,
   type OrderListRow,
@@ -11,7 +12,10 @@ export const dynamic = "force-dynamic";
 export default async function StaffOrdersPage() {
   const viewer = await requirePortalAccess("staff");
   const activeBranchId = viewer.activeBranch?.branchId ?? null;
-  const { orders } = await getOrdersDirectory(activeBranchId);
+  const [{ orders }, courierOptions] = await Promise.all([
+    getOrdersDirectory(activeBranchId),
+    getActiveCourierDirectoryOptions(),
+  ]);
 
   const canManage = activeBranchId
     ? viewerHasBranchPermission(viewer, activeBranchId, "orders.manage")
@@ -56,7 +60,7 @@ export default async function StaffOrdersPage() {
         </p>
       </div>
 
-      <OrderFulfillmentPanel orders={rows} canManage={canManage} />
+      <OrderFulfillmentPanel orders={rows} canManage={canManage} courierOptions={courierOptions} />
     </div>
   );
 }

@@ -19,6 +19,33 @@ export interface OrganizationSettingsDTO {
   updatedAt: string;
 }
 
+export type IntegrationCategory = "payment_gateway" | "courier_partner";
+
+export interface OrganizationIntegrationDTO {
+  id: string;
+  organizationId: string;
+  category: IntegrationCategory;
+  provider: string;
+  displayName: string;
+  isEnabled: boolean;
+  isDefault: boolean;
+  mode: "sandbox" | "live";
+  publicConfig: Record<string, unknown>;
+  secretHints: Record<string, string>;
+  lastVerifiedAt: string | null;
+  lastVerificationStatus: "untested" | "valid" | "configured" | "failed";
+  lastVerificationMessage: string | null;
+  updatedAt: string;
+}
+
+export interface ActiveCourierOptionDTO {
+  provider: string;
+  displayName: string;
+  isDefault: boolean;
+  pickupLocationCode: string;
+  trackingUrlTemplate: string;
+}
+
 export async function getOrganizationSettings(): Promise<OrganizationSettingsDTO | null> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
@@ -53,4 +80,79 @@ export async function getOrganizationSettings(): Promise<OrganizationSettingsDTO
     },
     updatedAt: data.updated_at,
   };
+}
+
+/**
+ * Loads non-secret public metadata and masked secret hints for owner settings UI.
+ * Deliberately excludes `encrypted_secrets` so raw/cipher keys never leave the server.
+ */
+export async function getOrganizationIntegrations(
+  category: IntegrationCategory
+): Promise<OrganizationIntegrationDTO[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("organization_integrations")
+    .select(
+      `
+      id, organization_id, category, provider, display_name,
+      is_enabled, is_default, mode, public_config, secret_hints,
+      last_verified_at, last_verification_status, last_verification_message, updated_at
+    `
+    )
+    .eq("category", category)
+    .order("is_default", { ascending: false })
+    .order("display_name", { ascending: true });
+
+  return (data ?? []).map((row) => {
+    const rawHints =
+      row.secret_hints && typeof row.secret_hints === "object" && !Array.isArray(row.secret_hints)
+        ? (row.secret_hints as Record<string, unknown>)
+        : {};
+    const secretHints: Record<string, string> = {};
+    for (const [k, v] of Object.entries(rawHints)) {
+      if (typeof v === "string" && v) secretHints[k] = v;
+    }
+
+    return {
+      id: row.id,
+      organizationId: row.organization_id,
+      category: row.category as IntegrationCategory,
+      provider: row.provider,
+      displayName: row.display_name,
+      isEnabled: row.is_enabled,
+      isDefault: row.is_default,
+      mode: row.mode === "live" ? "live" : "sandbox",
+      publicConfig:
+        row.public_config && typeof row.public_config === "object" && !Array.isArray(row.public_config)
+          ? (row.public_config as Record<string, unknown>)
+          : {},
+      secretHints,
+      lastVerifiedAt: row.last_verified_at,
+      lastVerificationStatus: row.last_verification_status as
+        | "untested"
+        | "valid"
+        | "configured"
+        | "failed",
+      lastVerificationMessage: row.last_verification_message,
+      updatedAt: row.updated_at,
+    };
+  });
+}
+
+export async function getActiveCourierDirectoryOptions(): Promise<ActiveCourierOptionDTO[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("organization_courier_directory")
+    .select("provider, display_name, is_default, pickup_location_code, tracking_url_template")
+    .eq("is_enabled", true)
+    .order("is_default", { ascending: false })
+    .order("display_name", { ascending: true });
+
+  return (data ?? []).map((c) => ({
+    provider: c.provider,
+    displayName: c.display_name,
+    isDefault: c.is_default,
+    pickupLocationCode: c.pickup_location_code,
+    trackingUrlTemplate: c.tracking_url_template,
+  }));
 }

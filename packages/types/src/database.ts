@@ -2080,6 +2080,124 @@ export type Database = {
           },
         ]
       }
+      organization_courier_directory: {
+        Row: {
+          display_name: string
+          is_default: boolean
+          is_enabled: boolean
+          organization_id: string
+          pickup_location_code: string
+          provider: string
+          tracking_url_template: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          display_name: string
+          is_default?: boolean
+          is_enabled?: boolean
+          organization_id: string
+          pickup_location_code?: string
+          provider: string
+          tracking_url_template?: string
+          updated_at?: string
+        }
+        Update: {
+          display_name?: string
+          is_default?: boolean
+          is_enabled?: boolean
+          organization_id?: string
+          pickup_location_code?: string
+          provider?: string
+          tracking_url_template?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_courier_directory_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_integrations: {
+        Row: {
+          category: string
+          created_at: string
+          display_name: string
+          encrypted_secrets: string | null
+          id: string
+          is_default: boolean
+          is_enabled: boolean
+          last_verification_message: string | null
+          last_verification_status: string
+          last_verified_at: string | null
+          mode: string
+          organization_id: string
+          provider: string
+          public_config: NonNullable<Json>
+          secret_hints: NonNullable<Json>
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          display_name: string
+          encrypted_secrets?: string | null
+          id?: string
+          is_default?: boolean
+          is_enabled?: boolean
+          last_verification_message?: string | null
+          last_verification_status?: string
+          last_verified_at?: string | null
+          mode?: string
+          organization_id: string
+          provider: string
+          public_config?: NonNullable<Json>
+          secret_hints?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          display_name?: string
+          encrypted_secrets?: string | null
+          id?: string
+          is_default?: boolean
+          is_enabled?: boolean
+          last_verification_message?: string | null
+          last_verification_status?: string
+          last_verified_at?: string | null
+          mode?: string
+          organization_id?: string
+          provider?: string
+          public_config?: NonNullable<Json>
+          secret_hints?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_integrations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_integrations_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_memberships: {
         Row: {
           created_at: string

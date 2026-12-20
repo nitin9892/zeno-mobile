@@ -3,6 +3,7 @@ import { formatInrFromPaise } from "@platform/business-logic";
 import type { FulfillmentType, OrderStatus, PaymentStatus } from "@platform/types";
 import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getOrdersDirectory } from "@/features/commerce/queries";
+import { getActiveCourierDirectoryOptions } from "@/features/settings/queries";
 import { Card, StatCard, cn } from "@platform/ui";
 import {
   OrderFulfillmentPanel,
@@ -20,7 +21,10 @@ export default async function AdminOrdersPage({
   const sp = await searchParams;
   const branchFilterId = sp.branchId || null;
 
-  const { orders, branches } = await getOrdersDirectory(branchFilterId);
+  const [{ orders, branches }, courierOptions] = await Promise.all([
+    getOrdersDirectory(branchFilterId),
+    getActiveCourierDirectoryOptions(),
+  ]);
 
   const canManage = branchFilterId
     ? viewerHasBranchPermission(viewer, branchFilterId, "orders.manage")
@@ -107,7 +111,7 @@ export default async function AdminOrdersPage({
         <StatCard label="Gross Order Value" value={formatInrFromPaise(orderValuePaise)} />
       </div>
 
-      <OrderFulfillmentPanel orders={rows} canManage={canManage} />
+      <OrderFulfillmentPanel orders={rows} canManage={canManage} courierOptions={courierOptions} />
     </div>
   );
 }

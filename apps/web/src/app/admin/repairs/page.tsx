@@ -3,6 +3,7 @@ import { Wrench } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
 import type { RepairStatus } from "@platform/types";
 import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { getMergedDeviceCatalog } from "@/features/catalogue/device-catalog";
 import { getRepairsManagementData } from "@/features/repairs/queries";
 import {
   Badge,
@@ -36,7 +37,10 @@ export default async function AdminRepairsPage({
   const sp = await searchParams;
   const branchFilterId = sp.branchId || null;
 
-  const data = await getRepairsManagementData(branchFilterId);
+  const [data, deviceCatalog] = await Promise.all([
+    getRepairsManagementData(branchFilterId),
+    getMergedDeviceCatalog(),
+  ]);
 
   const tickets: RepairTicketManagementRow[] = data.tickets.map((t) => {
     const branch = Array.isArray(t.branches) ? t.branches[0] : t.branches;
@@ -182,6 +186,7 @@ export default async function AdminRepairsPage({
           unitSellingPaise: p.unit_selling_paise,
         }))}
         issues={data.issues}
+        deviceCatalog={deviceCatalog}
         defaultBranchId={branchFilterId}
         permissions={permissions}
       />

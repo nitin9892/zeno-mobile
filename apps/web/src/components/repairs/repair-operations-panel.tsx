@@ -13,7 +13,12 @@ import {
   Wrench,
   XCircle,
 } from "lucide-react";
+import {
+  DEVICE_BRAND_MODEL_CATALOG,
+  type BrandModelGroup,
+} from "@platform/config";
 import { computeRepairQuoteTotals, formatInrFromPaise, rupeesToPaise } from "@platform/business-logic";
+import { DeviceBrandModelPicker } from "@/components/device-brand-model-picker";
 import type { RepairStatus } from "@platform/types";
 import {
   Alert,
@@ -114,6 +119,7 @@ export function RepairOperationsPanel({
   technicians,
   spareParts,
   issues,
+  deviceCatalog = DEVICE_BRAND_MODEL_CATALOG,
   defaultBranchId,
   permissions,
 }: {
@@ -122,6 +128,7 @@ export function RepairOperationsPanel({
   technicians: TechOption[];
   spareParts: BranchSparePartOption[];
   issues: { id: string; title: string }[];
+  deviceCatalog?: BrandModelGroup[];
   defaultBranchId?: string | null;
   permissions: {
     canIntake: boolean;
@@ -559,13 +566,16 @@ export function RepairOperationsPanel({
                 <Field label="Customer Mobile" htmlFor="in-cphone" required>
                   <Input id="in-cphone" name="customerPhone" placeholder="9820012345" required />
                 </Field>
-                <Field label="Brand" htmlFor="in-brand" required>
-                  <Input id="in-brand" name="deviceBrand" placeholder="Apple / Samsung" required />
-                </Field>
-                <Field label="Model" htmlFor="in-model" required>
-                  <Input id="in-model" name="deviceModel" placeholder="iPhone 15 Pro" required />
-                </Field>
               </div>
+              <DeviceBrandModelPicker
+                catalog={deviceCatalog}
+                idPrefix="in"
+                compact
+                defaultBrand={deviceCatalog[0]?.brandName ?? "Apple"}
+                defaultModel={deviceCatalog[0]?.models[0] ?? "iPhone 15"}
+                brandInputName="deviceBrand"
+                modelInputName="deviceModel"
+              />
               <Field label="Reported Issue" htmlFor="in-issue" required>
                 <Input id="in-issue" name="reportedIssue" placeholder="Symptom description" required />
               </Field>

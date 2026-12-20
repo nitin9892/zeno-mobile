@@ -4,6 +4,7 @@ import {
   defaultBrandConfig,
   formatBrandTitle,
   mergeBrandConfig,
+  mergeDeviceBrandCatalog,
   staffNavItems,
   storefrontNavItems,
   technicianNavItems,
@@ -34,5 +35,24 @@ describe("Stage 1 brand configuration & navigation", () => {
     expect(technicianNavItems).toHaveLength(2);
     expect(storefrontNavItems.map((i) => i.href)).toContain("/track-repair");
     expect(storefrontNavItems.map((i) => i.href)).toContain("/exchange");
+  });
+
+  it("merges DB smartphone products and brands cleanly into radio catalog without duplicates", () => {
+    const merged = mergeDeviceBrandCatalog(
+      [
+        { id: "b1", name: "Apple", slug: "apple" },
+        { id: "b2", name: "Motorola", slug: "motorola" },
+      ],
+      [
+        { brandId: "b1", name: "iPhone 14 Pro (Certified Pre-Owned)" },
+        { brandId: "b2", name: "Motorola Edge 50 Pro" },
+      ]
+    );
+
+    const apple = merged.find((g) => g.brandName === "Apple");
+    expect(apple?.models.filter((m) => m === "iPhone 14 Pro")).toHaveLength(1);
+
+    const moto = merged.find((g) => g.brandName === "Motorola");
+    expect(moto?.models).toContain("Motorola Edge 50 Pro");
   });
 });

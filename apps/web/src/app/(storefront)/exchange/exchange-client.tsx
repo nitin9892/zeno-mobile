@@ -12,7 +12,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { formatInrFromPaise, rupeesToPaise } from "@platform/business-logic";
-import { defaultBrandConfig } from "@platform/config";
+import { defaultBrandConfig, type BrandModelGroup } from "@platform/config";
+import { DeviceBrandModelPicker } from "@/components/device-brand-model-picker";
 import {
   Alert,
   Badge,
@@ -45,11 +46,13 @@ const STATUS_LABEL: Record<string, string> = {
 
 export function ExchangeClient({
   branches,
+  deviceCatalog,
   initialCode,
   defaultName,
   defaultEmail,
 }: {
   branches: ExchangeBranchOption[];
+  deviceCatalog: BrandModelGroup[];
   initialCode: string;
   defaultName?: string | null;
   defaultEmail?: string | null;
@@ -63,8 +66,8 @@ export function ExchangeClient({
   const [customerName, setCustomerName] = useState(defaultName ?? "");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState(defaultEmail ?? "");
-  const [deviceBrand, setDeviceBrand] = useState("Apple");
-  const [deviceModel, setDeviceModel] = useState("");
+  const [deviceBrand, setDeviceBrand] = useState(deviceCatalog[0]?.brandName ?? "Apple");
+  const [deviceModel, setDeviceModel] = useState(deviceCatalog[0]?.models[0] ?? "");
   const [storageLabel, setStorageLabel] = useState("128GB");
   const [deviceAgeMonths, setDeviceAgeMonths] = useState("12");
   const [declaredCondition, setDeclaredCondition] = useState<
@@ -356,7 +359,7 @@ export function ExchangeClient({
                     </Field>
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Inspection Branch" htmlFor="ex-branch" required>
                       <Select
                         id="ex-branch"
@@ -370,24 +373,6 @@ export function ExchangeClient({
                         ))}
                       </Select>
                     </Field>
-                    <Field label="Device Brand" htmlFor="ex-brand" required>
-                      <Input
-                        id="ex-brand"
-                        required
-                        value={deviceBrand}
-                        onChange={(e) => setDeviceBrand(e.target.value)}
-                        placeholder="Apple / Samsung / OnePlus"
-                      />
-                    </Field>
-                    <Field label="Device Model" htmlFor="ex-model" required>
-                      <Input
-                        id="ex-model"
-                        required
-                        value={deviceModel}
-                        onChange={(e) => setDeviceModel(e.target.value)}
-                        placeholder="iPhone 14 Pro"
-                      />
-                    </Field>
                     <Field label="Storage Capacity" htmlFor="ex-storage" required>
                       <Input
                         id="ex-storage"
@@ -398,6 +383,15 @@ export function ExchangeClient({
                       />
                     </Field>
                   </div>
+
+                  <DeviceBrandModelPicker
+                    catalog={deviceCatalog}
+                    idPrefix="ex"
+                    brand={deviceBrand}
+                    model={deviceModel}
+                    onBrandChange={setDeviceBrand}
+                    onModelChange={setDeviceModel}
+                  />
 
                   <div className="grid gap-4 sm:grid-cols-3">
                     <Field label="Device Age (Months)" htmlFor="ex-age" required>

@@ -113,3 +113,46 @@ export async function createRazorpayOrder(input: {
     };
   }
 }
+
+export async function testRazorpayCredentials(input: {
+  keyId: string;
+  keySecret: string;
+}): Promise<{ ok: boolean; status: "valid" | "failed"; message: string }> {
+  const keyId = input.keyId.trim();
+  const keySecret = input.keySecret.trim();
+  if (!keyId || !keySecret) {
+    return {
+      ok: false,
+      status: "failed",
+      message: "Provide both Razorpay Key ID and Key Secret.",
+    };
+  }
+
+  try {
+    const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+    const res = await fetch("https://api.razorpay.com/v1/orders?count=1", {
+      method: "GET",
+      headers: { Authorization: `Basic ${auth}` },
+      cache: "no-store",
+    });
+    if (res.ok) {
+      return {
+        ok: true,
+        status: "valid",
+        message: "Razorpay Key ID and Key Secret verified against Razorpay Orders API.",
+      };
+    }
+    const json = (await res.json().catch(() => ({}))) as { error?: { description?: string } };
+    return {
+      ok: false,
+      status: "failed",
+      message: json.error?.description ?? `Razorpay authentication rejected (HTTP ${res.status}).`,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: "failed",
+      message: err instanceof Error ? `Network error: ${err.message}` : "Failed calling Razorpay API.",
+    };
+  }
+}

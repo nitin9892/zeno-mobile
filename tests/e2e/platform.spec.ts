@@ -49,6 +49,8 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
   }) => {
     await page.goto("/repair");
     await expect(page.getByRole("heading", { name: /Book Smartphone Repair/i })).toBeVisible();
+    await page.locator("#rep-brand-samsung").check();
+    await expect(page.locator("#rep-model-galaxy-s24")).toBeVisible();
 
     await page.goto("/track-repair");
     await page.getByLabel(/Repair ID/i).fill("REP-NOT-FOUND");
@@ -60,6 +62,8 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
     await expect(page.getByRole("heading", { name: /Today's Deals/i })).toBeVisible();
 
     await page.goto("/exchange");
+    await page.locator("#ex-brand-oneplus").check();
+    await expect(page.locator("#ex-model-oneplus-12")).toBeVisible();
     const optionsText = await page.locator("#ex-branch").innerText();
     expect(optionsText).toContain("Mumbai Flagship");
     expect(optionsText).not.toContain("Central Refurbishment");
@@ -109,6 +113,8 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
       "/admin/repairs",
       "/admin/sales",
       "/admin/settings",
+      "/admin/settings/payments",
+      "/admin/settings/couriers",
       "/admin/staff",
       "/admin/transfers",
       "/staff",

@@ -560,3 +560,56 @@ export const updateOrganizationSettingsSchema = z.object({
   defaultRepairGstBps: z.coerce.number().int().min(0).max(2800),
   requireOtpForQuoteApproval: z.boolean(),
 });
+
+export const PAYMENT_GATEWAY_PROVIDERS = [
+  "razorpay",
+  "cashfree",
+  "payu",
+  "phonepe",
+  "stripe",
+  "cod_offline",
+] as const;
+
+export const COURIER_PARTNER_PROVIDERS = [
+  "shiprocket",
+  "delhivery",
+  "bluedart",
+  "dtdc",
+  "xpressbees",
+  "manual_dispatch",
+] as const;
+
+export const paymentGatewayConfigSchema = z.object({
+  organizationId: z.string().uuid(),
+  provider: z.enum(PAYMENT_GATEWAY_PROVIDERS),
+  displayName: z.string().trim().min(2, "Display name required").max(80),
+  isEnabled: z.boolean(),
+  isDefault: z.boolean(),
+  mode: z.enum(["sandbox", "live"]),
+  publicKey: z.string().trim().max(180).optional().or(z.literal("")),
+  merchantId: z.string().trim().max(180).optional().or(z.literal("")),
+  apiSecret: z.string().trim().max(300).optional().or(z.literal("")),
+  webhookSecret: z.string().trim().max(300).optional().or(z.literal("")),
+  acceptUpi: z.boolean().default(true),
+  acceptCards: z.boolean().default(true),
+  acceptNetbanking: z.boolean().default(true),
+  codMaxOrderRupees: z.coerce.number().int().min(0).max(1000000).optional(),
+});
+
+export const courierPartnerConfigSchema = z.object({
+  organizationId: z.string().uuid(),
+  provider: z.enum(COURIER_PARTNER_PROVIDERS),
+  displayName: z.string().trim().min(2, "Courier display name required").max(80),
+  isEnabled: z.boolean(),
+  isDefault: z.boolean(),
+  mode: z.enum(["sandbox", "live"]),
+  apiEmailOrUser: z.string().trim().max(160).optional().or(z.literal("")),
+  pickupLocationCode: z.string().trim().max(120).optional().or(z.literal("")),
+  channelId: z.string().trim().max(80).optional().or(z.literal("")),
+  accountCode: z.string().trim().max(120).optional().or(z.literal("")),
+  trackingUrlTemplate: z.string().trim().max(240).optional().or(z.literal("")),
+  apiTokenOrPassword: z.string().trim().max(400).optional().or(z.literal("")),
+  apiSecretKey: z.string().trim().max(400).optional().or(z.literal("")),
+  codSupported: z.boolean().default(false),
+  insuredAirDefault: z.boolean().default(true),
+});
