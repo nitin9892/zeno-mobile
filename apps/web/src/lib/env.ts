@@ -8,11 +8,23 @@ const publicEnvSchema = z.object({
 });
 
 export function getPublicEnv() {
+  const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  const resolvedSiteUrl = rawSiteUrl
+    ? rawSiteUrl.startsWith("http://") || rawSiteUrl.startsWith("https://")
+      ? rawSiteUrl
+      : `https://${rawSiteUrl}`
+    : vercelUrl
+      ? `https://${vercelUrl}`
+      : "http://localhost:3000";
+
   const parsed = publicEnvSchema.safeParse({
-    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_SITE_URL: resolvedSiteUrl,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL?.trim(),
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || undefined,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || undefined,
   });
 
   if (!parsed.success) {

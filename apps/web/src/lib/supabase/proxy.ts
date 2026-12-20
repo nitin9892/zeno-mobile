@@ -28,7 +28,7 @@ export async function updateSession(request: NextRequest) {
         for (const { name, value, options } of cookiesToSet) {
           supabaseResponse.cookies.set(name, value, options);
         }
-        for (const [key, value] of Object.entries(headers)) {
+        for (const [key, value] of Object.entries(headers ?? {})) {
           supabaseResponse.headers.set(key, value);
         }
       },
@@ -37,9 +37,14 @@ export async function updateSession(request: NextRequest) {
 
   // Always call getClaims() immediately after creating the server client
   // so expired tokens are refreshed cleanly into cookies.
-  const { data } = await supabase.auth.getClaims();
-  const hasClaims = Boolean(data?.claims?.sub);
   const protectedPath = isProtectedPath(request.nextUrl.pathname);
+  let hasClaims = false;
+  try {
+    const { data } = await supabase.auth.getClaims();
+    hasClaims = Boolean(data?.claims?.sub);
+  } catch (err) {
+    console.error("[proxy.updateSession] auth check failed:", err);
+  }
 
   if (!hasClaims && protectedPath) {
     const loginUrl = request.nextUrl.clone();

@@ -27,6 +27,15 @@ export async function GET() {
     return NextResponse.json(
       {
         ok: false,
+        environment: process.env.APP_ENV ?? "unknown",
+        envPresence: {
+          hasSiteUrl: Boolean(process.env.NEXT_PUBLIC_SITE_URL?.trim()),
+          hasSupabaseUrl: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()),
+          hasPublishableKey: Boolean(
+            process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+              process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
+          ),
+        },
         error: err instanceof Error ? err.message : "Health check failed",
       },
       { status: 500 }
