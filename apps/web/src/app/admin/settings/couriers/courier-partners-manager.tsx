@@ -20,6 +20,7 @@ import {
   CardTitle,
   Field,
   Input,
+  Select,
   cn,
 } from "@platform/ui";
 import {
@@ -321,37 +322,22 @@ export function CourierPartnersManager({
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSave} className="space-y-5">
-              {/* Mode Radio Toggle */}
-              <fieldset className="space-y-2">
-                <legend className="text-xs font-medium text-[var(--text-secondary)]">
-                  API Mode
-                </legend>
-                <div className="flex flex-wrap gap-3">
-                  {(["live", "sandbox"] as const).map((modeOption) => (
-                    <label
-                      key={modeOption}
-                      className={cn(
-                        "inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium",
-                        form.mode === modeOption
-                          ? "border-[var(--accent-signal)] bg-[var(--surface-ivory)]"
-                          : "border-[var(--border-default)] bg-[var(--surface-elevated)]"
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="courier-mode"
-                        disabled={!canManage}
-                        checked={form.mode === modeOption}
-                        onChange={() => setForm((p) => ({ ...p, mode: modeOption }))}
-                        className="h-3.5 w-3.5 accent-[var(--accent-signal)]"
-                      />
-                      <span>
-                        {modeOption === "live" ? "Live Dispatch" : "Staging / Sandbox"}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              <Field label="API Mode" htmlFor="cr-mode">
+                <Select
+                  id="cr-mode"
+                  disabled={!canManage}
+                  value={form.mode}
+                  onChange={(e) =>
+                    setForm((p) => ({
+                      ...p,
+                      mode: e.target.value === "sandbox" ? "sandbox" : "live",
+                    }))
+                  }
+                >
+                  <option value="live">Live Dispatch</option>
+                  <option value="sandbox">Staging / Sandbox</option>
+                </Select>
+              </Field>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Display Name (Dispatch UI)" htmlFor="cr-display" required>

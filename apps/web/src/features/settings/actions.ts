@@ -226,6 +226,13 @@ export async function savePaymentGatewayAction(
       acceptCards: d.acceptCards,
       acceptNetbanking: d.acceptNetbanking,
       codMaxOrderRupees: d.codMaxOrderRupees ?? 25000,
+      upiId: d.upiId ?? "",
+      payeeName: d.payeeName ?? "",
+      bankName: d.bankName ?? "",
+      accountNumberPublic: d.accountNumberPublic ?? "",
+      ifscCode: d.ifscCode ?? "",
+      instructions: d.instructions ?? "",
+      requireUtrNumber: d.requireUtrNumber,
     },
     newSecrets: {
       apiSecret: d.apiSecret,
@@ -237,6 +244,7 @@ export async function savePaymentGatewayAction(
 
   revalidatePath("/admin/settings");
   revalidatePath("/admin/settings/payments");
+  revalidatePath("/checkout");
   revalidatePath("/admin/audit-logs");
   return result;
 }
@@ -333,6 +341,16 @@ export async function testPaymentGatewayConnectionAction(input: {
   if (input.provider === "cod_offline") {
     status = "valid";
     message = "Cash on Delivery & Pay-at-Branch settlement active without API keys.";
+  } else if (input.provider === "manual_upi_bank") {
+    const upi = String(existingPublic.upiId ?? "").trim();
+    const acct = String(existingPublic.accountNumberPublic ?? "").trim();
+    if (!upi && !acct) {
+      status = "failed";
+      message = "Save a UPI ID or Bank Account Number before verifying manual transfer instructions.";
+    } else {
+      status = "valid";
+      message = "Manual UPI / Bank Transfer details verified and ready on customer checkout.";
+    }
   } else if (input.provider === "razorpay") {
     const res = await testRazorpayCredentials({ keyId: publicKey, keySecret: apiSecret });
     status = res.status;

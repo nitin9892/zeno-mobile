@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getViewerContext } from "@/lib/auth/dal";
 import { getHydratedCart, lookupPublicOrderReceipt } from "@/features/commerce/queries";
+import { getStorefrontPaymentOptions } from "@/features/settings/queries";
 import { Alert, buttonVariants } from "@platform/ui";
 import { CheckoutClient, OrderConfirmationReceipt } from "./checkout-client";
 
@@ -40,7 +41,11 @@ export default async function CheckoutPage({
     );
   }
 
-  const [cart, viewer] = await Promise.all([getHydratedCart(), getViewerContext()]);
+  const [cart, viewer, paymentOptions] = await Promise.all([
+    getHydratedCart(),
+    getViewerContext(),
+    getStorefrontPaymentOptions(),
+  ]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
@@ -61,6 +66,7 @@ export default async function CheckoutPage({
       ) : (
         <CheckoutClient
           cart={cart}
+          paymentOptions={paymentOptions}
           defaultName={viewer?.fullName}
           defaultEmail={viewer?.email}
         />

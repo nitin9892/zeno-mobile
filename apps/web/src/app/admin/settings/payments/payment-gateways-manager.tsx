@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   CreditCard,
   KeyRound,
+  Landmark,
   PlugZap,
   ShieldCheck,
   XCircle,
@@ -20,6 +21,8 @@ import {
   CardTitle,
   Field,
   Input,
+  Select,
+  Textarea,
   cn,
 } from "@platform/ui";
 import {
@@ -29,10 +32,17 @@ import {
 import type { OrganizationIntegrationDTO } from "@/features/settings/queries";
 
 interface GatewayPreset {
-  provider: "razorpay" | "cashfree" | "payu" | "phonepe" | "stripe" | "cod_offline";
+  provider:
+    | "manual_upi_bank"
+    | "razorpay"
+    | "cashfree"
+    | "payu"
+    | "phonepe"
+    | "stripe"
+    | "cod_offline";
   title: string;
   subtitle: string;
-  requiresApiKeys: boolean;
+  kind: "manual" | "gateway" | "cod";
   publicKeyLabel: string;
   publicKeyPlaceholder: string;
   merchantIdLabel?: string;
@@ -42,10 +52,20 @@ interface GatewayPreset {
 
 const GATEWAY_PRESETS: GatewayPreset[] = [
   {
+    provider: "manual_upi_bank",
+    title: "Manual UPI / Bank Transfer (UTR Verification)",
+    subtitle:
+      "Display store UPI ID or Bank NEFT/IMPS details at checkout and collect customer UTR / Transaction Ref No. for admin verification",
+    kind: "manual",
+    publicKeyLabel: "Reference Label",
+    publicKeyPlaceholder: "Direct Store UPI / Bank Transfer",
+    secretLabel: "Unused",
+  },
+  {
     provider: "razorpay",
     title: "Razorpay",
     subtitle: "UPI, Cards, Netbanking & EMI for Pan-India retail checkout + repair payments",
-    requiresApiKeys: true,
+    kind: "gateway",
     publicKeyLabel: "Key ID",
     publicKeyPlaceholder: "rzp_live_... or rzp_test_...",
     merchantIdLabel: "Merchant Account ID (Optional)",
@@ -56,7 +76,7 @@ const GATEWAY_PRESETS: GatewayPreset[] = [
     provider: "cashfree",
     title: "Cashfree Payments",
     subtitle: "Instant UPI Intent, Cards & Easy Split settlements",
-    requiresApiKeys: true,
+    kind: "gateway",
     publicKeyLabel: "App ID / Client ID",
     publicKeyPlaceholder: "CF_APP_...",
     merchantIdLabel: "Merchant ID (Optional)",
@@ -66,7 +86,7 @@ const GATEWAY_PRESETS: GatewayPreset[] = [
     provider: "payu",
     title: "PayU India",
     subtitle: "Cards, EMI & Netbanking gateway with GST invoice reconciliation",
-    requiresApiKeys: true,
+    kind: "gateway",
     publicKeyLabel: "Merchant Key",
     publicKeyPlaceholder: "gtKFFx...",
     merchantIdLabel: "Merchant ID",
@@ -76,7 +96,7 @@ const GATEWAY_PRESETS: GatewayPreset[] = [
     provider: "phonepe",
     title: "PhonePe Business",
     subtitle: "Direct UPI PG Switch for zero-friction mobile checkouts",
-    requiresApiKeys: true,
+    kind: "gateway",
     publicKeyLabel: "Salt Index",
     publicKeyPlaceholder: "1",
     merchantIdLabel: "Merchant ID (MID)",
@@ -86,7 +106,7 @@ const GATEWAY_PRESETS: GatewayPreset[] = [
     provider: "stripe",
     title: "Stripe",
     subtitle: "International & corporate card settlement gateway",
-    requiresApiKeys: true,
+    kind: "gateway",
     publicKeyLabel: "Publishable Key",
     publicKeyPlaceholder: "pk_live_... or pk_test_...",
     secretLabel: "Secret Key",
@@ -95,7 +115,7 @@ const GATEWAY_PRESETS: GatewayPreset[] = [
     provider: "cod_offline",
     title: "COD & Pay at Branch",
     subtitle: "Cash on Delivery for eligible PINs and UPI/Card settlement at pickup counters",
-    requiresApiKeys: false,
+    kind: "cod",
     publicKeyLabel: "Settlement Policy Label",
     publicKeyPlaceholder: "Standard Branch Settlement",
     secretLabel: "Unused",
@@ -112,7 +132,7 @@ export function PaymentGatewaysManager({
   canManage: boolean;
 }) {
   const [selectedProvider, setSelectedProvider] =
-    useState<GatewayPreset["provider"]>("razorpay");
+    useState<GatewayPreset["provider"]>("manual_upi_bank");
   const [feedback, setFeedback] = useState<{ error?: string; success?: string } | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -126,21 +146,32 @@ export function PaymentGatewaysManager({
     const pub = row?.publicConfig ?? {};
     return {
       displayName: row?.displayName ?? p.title,
-      isEnabled: row?.isEnabled ?? provider === "cod_offline",
+      isEnabled:
+        row?.isEnabled ?? (provider === "cod_offline" || provider === "manual_upi_bank"),
       isDefault: row?.isDefault ?? false,
-      mode: row?.mode ?? ("sandbox" as const),
+      mode: row?.mode ?? (provider === "manual_upi_bank" ? ("live" as const) : ("sandbox" as const)),
       publicKey: String(pub.publicKey ?? ""),
       merchantId: String(pub.merchantId ?? ""),
       acceptUpi: pub.acceptUpi !== false,
       acceptCards: pub.acceptCards !== false,
       acceptNetbanking: pub.acceptNetbanking !== false,
       codMaxOrderRupees: String(pub.codMaxOrderRupees ?? 25000),
+      upiId: String(pub.upiId ?? ""),
+      payeeName: String(pub.payeeName ?? ""),
+      bankName: String(pub.bankName ?? ""),
+      accountNumberPublic: String(pub.accountNumberPublic ?? ""),
+      ifscCode: String(pub.ifscCode ?? ""),
+      instructions: String(
+        pub.instructions ??
+          "Transfer the exact order total via UPI / IMPS / NEFT and submit the 12-digit UTR or Transaction Number below for fast verification."
+      ),
+      requireUtrNumber: pub.requireUtrNumber !== false,
       apiSecret: "",
       webhookSecret: "",
     };
   }
 
-  const [form, setForm] = useState(() => buildFormState("razorpay"));
+  const [form, setForm] = useState(() => buildFormState("manual_upi_bank"));
 
   function selectProvider(provider: GatewayPreset["provider"]) {
     setSelectedProvider(provider);
@@ -169,6 +200,13 @@ export function PaymentGatewaysManager({
         acceptCards: form.acceptCards,
         acceptNetbanking: form.acceptNetbanking,
         codMaxOrderRupees: Number(form.codMaxOrderRupees || 25000),
+        upiId: form.upiId,
+        payeeName: form.payeeName,
+        bankName: form.bankName,
+        accountNumberPublic: form.accountNumberPublic,
+        ifscCode: form.ifscCode,
+        instructions: form.instructions,
+        requireUtrNumber: form.requireUtrNumber,
       });
       setFeedback(res);
       if (res.success) {
@@ -195,9 +233,9 @@ export function PaymentGatewaysManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Payment Gateway Setup</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Payment Gateway &amp; Manual UTR Setup</h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Configure payment processors, merchant credentials, test/live modes, and webhook secrets. Keys are AES-256-GCM encrypted server-side and restricted to Owner role.
+            Configure automated payment gateways, Cash on Delivery rules, or Direct Manual UPI / Bank Transfer with customer UTR verification.
           </p>
         </div>
         {!canManage ? (
@@ -214,11 +252,12 @@ export function PaymentGatewaysManager({
       {feedback?.success ? <Alert variant="success">{feedback.success}</Alert> : null}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Gateway Provider Selector Cards */}
+        {/* Gateway Provider Cards */}
         <div className="space-y-3 lg:col-span-5">
           {GATEWAY_PRESETS.map((item) => {
             const saved = existingMap.get(item.provider);
             const active = selectedProvider === item.provider;
+            const Icon = item.kind === "manual" ? Landmark : CreditCard;
 
             return (
               <button
@@ -235,7 +274,7 @@ export function PaymentGatewaysManager({
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <CreditCard className="h-4 w-4 text-[var(--accent-champagne)]" />
+                      <Icon className="h-4 w-4 text-[var(--accent-champagne)]" />
                       <span className="font-semibold text-[var(--text-primary)]">{item.title}</span>
                     </div>
                     <p className="mt-1 text-xs text-[var(--text-secondary)]">{item.subtitle}</p>
@@ -244,7 +283,9 @@ export function PaymentGatewaysManager({
                     {saved?.isEnabled ? (
                       <Badge variant="success">Enabled</Badge>
                     ) : (
-                      <Badge variant="outline">Disabled</Badge>
+                      <Badge variant="outline">
+                        {saved ? "Disabled" : "Not Saved"}
+                      </Badge>
                     )}
                     {saved?.isDefault ? <Badge variant="champagne">Default</Badge> : null}
                   </div>
@@ -255,6 +296,9 @@ export function PaymentGatewaysManager({
                     <span className="font-mono uppercase">{saved.mode}</span>
                     {saved.secretHints.apiSecret ? (
                       <span>· Secret {saved.secretHints.apiSecret}</span>
+                    ) : null}
+                    {saved.publicConfig.upiId ? (
+                      <span>· UPI: {String(saved.publicConfig.upiId)}</span>
                     ) : null}
                     {saved.lastVerificationStatus === "valid" ? (
                       <span className="inline-flex items-center gap-1 text-emerald-500">
@@ -300,38 +344,6 @@ export function PaymentGatewaysManager({
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSave} className="space-y-5">
-              {/* Mode Radio Selector */}
-              <fieldset className="space-y-2">
-                <legend className="text-xs font-medium text-[var(--text-secondary)]">
-                  Environment Mode
-                </legend>
-                <div className="flex flex-wrap gap-3">
-                  {(["sandbox", "live"] as const).map((modeOption) => (
-                    <label
-                      key={modeOption}
-                      className={cn(
-                        "inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium",
-                        form.mode === modeOption
-                          ? "border-[var(--accent-signal)] bg-[var(--surface-ivory)]"
-                          : "border-[var(--border-default)] bg-[var(--surface-elevated)]"
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="pg-mode"
-                        disabled={!canManage}
-                        checked={form.mode === modeOption}
-                        onChange={() => setForm((p) => ({ ...p, mode: modeOption }))}
-                        className="h-3.5 w-3.5 accent-[var(--accent-signal)]"
-                      />
-                      <span className="capitalize">
-                        {modeOption === "sandbox" ? "Test / Sandbox Mode" : "Live Production Mode"}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Display Label (Checkout)" htmlFor="pg-display" required>
                   <Input
@@ -342,19 +354,101 @@ export function PaymentGatewaysManager({
                     onChange={(e) => setForm((p) => ({ ...p, displayName: e.target.value }))}
                   />
                 </Field>
-                <Field label={preset.publicKeyLabel} htmlFor="pg-pub">
-                  <Input
-                    id="pg-pub"
+
+                <Field label="Environment Mode" htmlFor="pg-mode">
+                  <Select
+                    id="pg-mode"
                     disabled={!canManage}
-                    value={form.publicKey}
-                    placeholder={preset.publicKeyPlaceholder}
-                    onChange={(e) => setForm((p) => ({ ...p, publicKey: e.target.value }))}
-                  />
+                    value={form.mode}
+                    onChange={(e) =>
+                      setForm((p) => ({
+                        ...p,
+                        mode: e.target.value === "live" ? "live" : "sandbox",
+                      }))
+                    }
+                  >
+                    <option value="sandbox">Test / Sandbox Mode</option>
+                    <option value="live">Live Production Mode</option>
+                  </Select>
                 </Field>
               </div>
 
-              {preset.requiresApiKeys ? (
+              {preset.kind === "manual" ? (
+                <div className="space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Store UPI ID / VPA" htmlFor="pg-upi-id">
+                      <Input
+                        id="pg-upi-id"
+                        disabled={!canManage}
+                        value={form.upiId}
+                        placeholder="zenomobile@icici"
+                        onChange={(e) => setForm((p) => ({ ...p, upiId: e.target.value }))}
+                      />
+                    </Field>
+                    <Field label="Beneficiary / Account Holder Name" htmlFor="pg-payee">
+                      <Input
+                        id="pg-payee"
+                        disabled={!canManage}
+                        value={form.payeeName}
+                        placeholder="Flagship Mobile Retail Pvt Ltd"
+                        onChange={(e) => setForm((p) => ({ ...p, payeeName: e.target.value }))}
+                      />
+                    </Field>
+                    <Field label="Bank Name (Optional)" htmlFor="pg-bank">
+                      <Input
+                        id="pg-bank"
+                        disabled={!canManage}
+                        value={form.bankName}
+                        placeholder="ICICI Bank / HDFC Bank"
+                        onChange={(e) => setForm((p) => ({ ...p, bankName: e.target.value }))}
+                      />
+                    </Field>
+                    <Field label="Bank Account No. (Optional)" htmlFor="pg-acc">
+                      <Input
+                        id="pg-acc"
+                        disabled={!canManage}
+                        value={form.accountNumberPublic}
+                        placeholder="Current Account Number for NEFT/IMPS"
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, accountNumberPublic: e.target.value }))
+                        }
+                      />
+                    </Field>
+                    <Field label="IFSC Code (Optional)" htmlFor="pg-ifsc">
+                      <Input
+                        id="pg-ifsc"
+                        disabled={!canManage}
+                        value={form.ifscCode}
+                        placeholder="ICIC0000123"
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, ifscCode: e.target.value.toUpperCase() }))
+                        }
+                      />
+                    </Field>
+                  </div>
+
+                  <Field label="Customer Payment Instructions" htmlFor="pg-inst">
+                    <Textarea
+                      id="pg-inst"
+                      rows={3}
+                      disabled={!canManage}
+                      value={form.instructions}
+                      onChange={(e) => setForm((p) => ({ ...p, instructions: e.target.value }))}
+                    />
+                  </Field>
+                </div>
+              ) : preset.kind === "gateway" ? (
                 <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={preset.publicKeyLabel} htmlFor="pg-pub">
+                    <Input
+                      id="pg-pub"
+                      disabled={!canManage}
+                      value={form.publicKey}
+                      placeholder={preset.publicKeyPlaceholder}
+                      onChange={(e) => setForm((p) => ({ ...p, publicKey: e.target.value }))}
+                    />
+                  </Field>
+
                   {preset.merchantIdLabel ? (
                     <Field label={preset.merchantIdLabel} htmlFor="pg-mid">
                       <Input
@@ -381,7 +475,11 @@ export function PaymentGatewaysManager({
                       autoComplete="new-password"
                       disabled={!canManage}
                       value={form.apiSecret}
-                      placeholder={currentRow?.secretHints.apiSecret ? "•••••••• (unchanged)" : "Enter secret key"}
+                      placeholder={
+                        currentRow?.secretHints.apiSecret
+                          ? "•••••••• (unchanged)"
+                          : "Enter secret key"
+                      }
                       onChange={(e) => setForm((p) => ({ ...p, apiSecret: e.target.value }))}
                     />
                   </Field>
@@ -402,7 +500,9 @@ export function PaymentGatewaysManager({
                       disabled={!canManage}
                       value={form.webhookSecret}
                       placeholder={
-                        currentRow?.secretHints.webhookSecret ? "•••••••• (unchanged)" : "whsec_..."
+                        currentRow?.secretHints.webhookSecret
+                          ? "•••••••• (unchanged)"
+                          : "whsec_..."
                       }
                       onChange={(e) => setForm((p) => ({ ...p, webhookSecret: e.target.value }))}
                     />
@@ -445,7 +545,7 @@ export function PaymentGatewaysManager({
                     checked={form.isEnabled}
                     onChange={(e) => setForm((p) => ({ ...p, isEnabled: e.target.checked }))}
                   />
-                  Enable this gateway in checkout
+                  Enable in customer checkout
                 </label>
                 <label className="flex items-center gap-2 font-medium">
                   <input
@@ -454,9 +554,22 @@ export function PaymentGatewaysManager({
                     checked={form.isDefault}
                     onChange={(e) => setForm((p) => ({ ...p, isDefault: e.target.checked }))}
                   />
-                  Set as primary default gateway
+                  Set as primary default option
                 </label>
-                {preset.requiresApiKeys ? (
+                {preset.kind === "manual" ? (
+                  <label className="flex items-center gap-2 sm:col-span-2">
+                    <input
+                      type="checkbox"
+                      disabled={!canManage}
+                      checked={form.requireUtrNumber}
+                      onChange={(e) =>
+                        setForm((p) => ({ ...p, requireUtrNumber: e.target.checked }))
+                      }
+                    />
+                    Require customer to enter UTR / Transaction Ref No. during checkout
+                  </label>
+                ) : null}
+                {preset.kind === "gateway" ? (
                   <>
                     <label className="flex items-center gap-2">
                       <input
@@ -494,11 +607,11 @@ export function PaymentGatewaysManager({
                   onClick={handleTest}
                 >
                   <PlugZap className="h-4 w-4" aria-hidden="true" />
-                  Verify Credentials
+                  Verify Configuration
                 </Button>
                 <Button type="submit" variant="signal" disabled={!canManage || isPending}>
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  {isPending ? "Saving..." : "Save Gateway Settings"}
+                  {isPending ? "Saving..." : "Save Payment Settings"}
                 </Button>
               </div>
             </form>

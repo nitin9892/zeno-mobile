@@ -183,6 +183,7 @@ export async function placeOnlineOrderAction(payload: unknown): Promise<
         branchId: parsed.data.branchId,
         fulfillmentType: parsed.data.fulfillmentType,
         paymentMethod: parsed.data.paymentMethod,
+        paymentRef: parsed.data.paymentRef || null,
         customerName: parsed.data.customerName,
         customerPhone: parsed.data.customerPhone,
         customerEmail: parsed.data.customerEmail ?? "",
@@ -534,4 +535,45 @@ export async function updateExpenseStatusAction(
 
   revalidatePath("/admin/expenses");
   return { success: `Expense marked ${nextStatus}.` };
+}
+
+export async function verifyManualPaymentAction(input: {
+  paymentId: string;
+  decision: "captured" | "failed";
+  verifiedRef?: string;
+  note?: string;
+}): Promise<CommerceActionResult> {
+  const viewer = await requirePortalAccess("admin");
+  const canVerify =
+    viewer.isOrgOwner ||
+    viewer.branchMemberships.some(
+      (b) => b.permissions.includes("orders.manage") || b.permissions.includes("finance.refund")
+    );
+  if (!canVerify) {
+    return { error: "Missing permission to verify manual payments." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("verify_manual_order_payment", {
+    p_payment_id: input.paymentId,
+    p_decision: input.decision,
+    p_verified_ref: input.verifiedRef || undefined,
+    p_note: input.note || undefined,
+  });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath("/admin/payments");
+  revalidatePath("/admin/orders");
+  revalidatePath("/staff/orders");
+  revalidatePath("/admin/analytics");
+  revalidatePath("/admin");
+  return {
+    success:
+      input.decision === "captured"
+        ? "Manual payment verified and marked captured."
+        : "Manual UTR entry marked failed.",
+  };
 }

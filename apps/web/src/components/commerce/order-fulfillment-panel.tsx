@@ -322,30 +322,31 @@ export function OrderFulfillmentPanel({
             {activeOrder.nextStatus === "shipped" ? (
               <>
                 {courierOptions.length > 0 ? (
-                  <div className="space-y-1.5">
-                    <span className="block text-xs font-medium text-[var(--text-secondary)]">
-                      Configured Courier Partners
-                    </span>
-                    <div className="flex flex-wrap gap-2">
+                  <Field label="Select Configured Courier Partner" htmlFor="ship-courier-preset">
+                    <Select
+                      id="ship-courier-preset"
+                      value={
+                        courierOptions.some((c) => c.displayName === courierName)
+                          ? courierName
+                          : "__custom__"
+                      }
+                      onChange={(e) => {
+                        if (e.target.value !== "__custom__") {
+                          setCourierName(e.target.value);
+                        }
+                      }}
+                    >
                       {courierOptions.map((c) => (
-                        <label
-                          key={c.provider}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs font-medium"
-                        >
-                          <input
-                            type="radio"
-                            name="ship-courier-choice"
-                            checked={courierName === c.displayName}
-                            onChange={() => setCourierName(c.displayName)}
-                            className="h-3 w-3 accent-[var(--accent-signal)]"
-                          />
-                          <span>{c.displayName}</span>
-                        </label>
+                        <option key={c.provider} value={c.displayName}>
+                          {c.displayName}
+                          {c.isDefault ? " (Default)" : ""}
+                        </option>
                       ))}
-                    </div>
-                  </div>
+                      <option value="__custom__">Other / Custom Courier</option>
+                    </Select>
+                  </Field>
                 ) : null}
-                <Field label="Courier Partner" htmlFor="ship-courier">
+                <Field label="Courier Name (on Dispatch Slip)" htmlFor="ship-courier">
                   <Input
                     id="ship-courier"
                     value={courierName}

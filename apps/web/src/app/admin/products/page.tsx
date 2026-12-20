@@ -56,6 +56,18 @@ export default async function AdminProductsPage() {
               <TableRow key={product.id}>
                 <TableCell>
                   <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-ivory)]">
+                      {product.images[0] ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={product.images[0].publicUrl}
+                          alt={product.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <Smartphone className="h-4 w-4 text-[var(--accent-champagne)]" />
+                      )}
+                    </div>
                     <div>
                       <Link
                         href={`/product/${product.slug}`}

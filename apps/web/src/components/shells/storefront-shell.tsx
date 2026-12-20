@@ -170,14 +170,20 @@ export function StorefrontShell({
 
           <div>
             <h2 className="text-xs font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-              Operations Portals
+              Company &amp; Account
             </h2>
             <ul className="mt-3 flex flex-col gap-2 text-sm text-[var(--text-secondary)]">
-              <li><Link href="/admin" className="hover:text-[var(--text-primary)]">Owner / Admin Dashboard</Link></li>
-              <li><Link href="/staff" className="hover:text-[var(--text-primary)]">Staff POS Portal</Link></li>
-              <li><Link href="/technician" className="hover:text-[var(--text-primary)]">Technician Bench</Link></li>
-              <li><Link href="/about" className="hover:text-[var(--text-primary)]">About & Standards</Link></li>
-              <li><Link href="/contact" className="hover:text-[var(--text-primary)]">Branches & Contact</Link></li>
+              <li><Link href="/account" className="hover:text-[var(--text-primary)]">Customer Account Hub</Link></li>
+              <li><Link href="/compare" className="hover:text-[var(--text-primary)]">Compare Devices</Link></li>
+              <li><Link href="/about" className="hover:text-[var(--text-primary)]">About &amp; Standards</Link></li>
+              <li><Link href="/contact" className="hover:text-[var(--text-primary)]">Branches &amp; Contact</Link></li>
+              {accountHref === "/admin" || accountHref === "/staff" || accountHref === "/technician" ? (
+                <li>
+                  <Link href={accountHref} className="font-medium text-[var(--text-primary)] hover:underline">
+                    Open Operations Portal
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           </div>
         </div>

@@ -3,9 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ExternalLink, LogOut, Menu, Moon, Sun, X } from "lucide-react";
+import { ExternalLink, Lock, LogOut, Menu, Moon, Sun, X } from "lucide-react";
 import { adminNavGroups, defaultBrandConfig, type BrandConfig } from "@platform/config";
-import { BrandLogo, cn } from "@platform/ui";
+import { Badge, BrandLogo, cn } from "@platform/ui";
 import { NavIcon } from "@/components/nav-icon";
 import { BranchSwitcher } from "@/components/branch-switcher";
 import type { ViewerContext } from "@/lib/auth/dal";
@@ -182,6 +182,10 @@ export function AdminShell({
           </div>
 
           <div className="flex items-center gap-2">
+            <Badge variant="success" className="hidden gap-1 xl:inline-flex">
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              Role-Locked
+            </Badge>
             <button
               type="button"
               onClick={toggleTheme}
@@ -215,11 +219,11 @@ export function AdminShell({
             <form action="/auth/signout" method="post">
               <button
                 type="submit"
-                aria-label="Sign out"
+                aria-label="Lock and sign out of Admin"
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Sign Out</span>
+                <span className="hidden sm:inline">Lock &amp; Sign Out</span>
               </button>
             </form>
           </div>

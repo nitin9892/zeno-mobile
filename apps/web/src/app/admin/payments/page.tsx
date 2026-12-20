@@ -4,6 +4,7 @@ import { formatInrFromPaise } from "@platform/business-logic";
 import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getPaymentsAndRefundsLedger } from "@/features/commerce/queries";
 import {
+  Alert,
   Badge,
   Card,
   CardContent,
@@ -20,6 +21,7 @@ import {
   cn,
 } from "@platform/ui";
 import { IssueRefundModal } from "./refund-modal";
+import { ManualPaymentVerifyActions } from "./verify-payment-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +44,7 @@ export default async function AdminPaymentsPage({
     (sum, p) => sum + (p.refunds ?? []).reduce((x, r) => x + r.amount_paise, 0),
     0
   );
+  const pendingManualCount = payments.filter((p) => p.status === "pending").length;
 
   return (
     <div className="space-y-6">
@@ -83,14 +86,25 @@ export default async function AdminPaymentsPage({
         </div>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Gross Captured" value={formatInrFromPaise(totalCapturedPaise)} />
         <StatCard label="Total Refunded" value={formatInrFromPaise(totalRefundedPaise)} />
         <StatCard
           label="Net Collections"
           value={formatInrFromPaise(Math.max(0, totalCapturedPaise - totalRefundedPaise))}
         />
+        <StatCard
+          label="Pending UTR Checks"
+          value={String(pendingManualCount)}
+          highlight={pendingManualCount > 0 ? "signal" : "default"}
+        />
       </div>
+
+      {pendingManualCount > 0 ? (
+        <Alert variant="warning" title="Manual UTR Verification Queue">
+          {pendingManualCount} customer payment submission(s) have a UTR reference awaiting bank-statement verification before capture.
+        </Alert>
+      ) : null}
 
       <Card>
         <CardHeader>
@@ -178,7 +192,11 @@ export default async function AdminPaymentsPage({
                         {formatInrFromPaise(p.amount_paise)}
                       </TableCell>
                       <TableCell className="text-right">
-                        {canRefund ? (
+                        {p.status === "pending" &&
+                        (viewerHasBranchPermission(viewer, p.branch_id, "orders.manage") ||
+                          viewerHasBranchPermission(viewer, p.branch_id, "finance.refund")) ? (
+                          <ManualPaymentVerifyActions paymentId={p.id} currentRef={p.provider_ref} />
+                        ) : canRefund ? (
                           <IssueRefundModal
                             paymentId={p.id}
                             maxRefundablePaise={remainingRefundable}

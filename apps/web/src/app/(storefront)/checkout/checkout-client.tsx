@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Lock, MapPin, ShieldCheck, Truck } from "lucide-react";
+import { CheckCircle2, Landmark, Lock, MapPin, ShieldCheck, Truck } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
 import type { FulfillmentType } from "@platform/types";
 import {
@@ -22,13 +22,16 @@ import {
 } from "@platform/ui";
 import { placeOnlineOrderAction } from "@/features/commerce/actions";
 import type { HydratedCart } from "@/features/commerce/types";
+import type { StorefrontPaymentOptionDTO } from "@/features/settings/queries";
 
 export function CheckoutClient({
   cart,
+  paymentOptions = [],
   defaultName,
   defaultEmail,
 }: {
   cart: HydratedCart;
+  paymentOptions?: StorefrontPaymentOptionDTO[];
   defaultName?: string | null;
   defaultEmail?: string | null;
 }) {
@@ -38,8 +41,9 @@ export function CheckoutClient({
     cart.fulfillmentType
   );
   const [paymentMethod, setPaymentMethod] = React.useState<
-    "pay_at_branch" | "cash_on_delivery" | "upi" | "card"
+    "pay_at_branch" | "cash_on_delivery" | "bank_transfer" | "upi" | "card"
   >(cart.fulfillmentType === "pickup" ? "pay_at_branch" : "cash_on_delivery");
+  const [paymentRef, setPaymentRef] = React.useState("");
 
   const [customerName, setCustomerName] = React.useState(defaultName ?? "");
   const [customerPhone, setCustomerPhone] = React.useState("");
@@ -57,6 +61,7 @@ export function CheckoutClient({
   const [isPending, startTransition] = React.useTransition();
 
   const activeBranch = cart.branches.find((b) => b.id === branchId) ?? cart.branches[0];
+  const manualPayOption = paymentOptions.find((o) => o.provider === "manual_upi_bank");
 
   function handleFulfillmentSwitch(next: FulfillmentType) {
     setFulfillmentType(next);
@@ -76,6 +81,10 @@ export function CheckoutClient({
         branchId,
         fulfillmentType,
         paymentMethod,
+        paymentRef:
+          paymentMethod === "bank_transfer" || paymentMethod === "upi"
+            ? paymentRef.trim() || undefined
+            : undefined,
         customerName,
         customerPhone,
         customerEmail,
@@ -286,7 +295,12 @@ export function CheckoutClient({
                 value={paymentMethod}
                 onChange={(e) =>
                   setPaymentMethod(
-                    e.target.value as "pay_at_branch" | "cash_on_delivery" | "upi" | "card"
+                    e.target.value as
+                      | "pay_at_branch"
+                      | "cash_on_delivery"
+                      | "bank_transfer"
+                      | "upi"
+                      | "card"
                   )
                 }
               >
@@ -295,10 +309,68 @@ export function CheckoutClient({
                 ) : (
                   <option value="cash_on_delivery">Cash / UPI on Delivery</option>
                 )}
-                <option value="upi">UPI Verification / Collect Request</option>
+                <option value="bank_transfer">
+                  Manual Payment (UPI / Bank Transfer — Submit UTR No.)
+                </option>
+                <option value="upi">UPI Collect / Store UPI Transfer</option>
                 <option value="card">Card Swipe / Payment Link at Verification</option>
               </Select>
             </Field>
+
+            {paymentMethod === "bank_transfer" || paymentMethod === "upi" ? (
+              <div className="space-y-4 rounded-xl border border-[var(--accent-champagne)]/50 bg-[var(--surface-ivory)]/60 p-4">
+                <div className="flex items-start gap-2.5 text-xs">
+                  <Landmark className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-champagne)]" aria-hidden="true" />
+                  <div className="space-y-1">
+                    <p className="font-semibold text-[var(--text-primary)]">
+                      {manualPayOption?.displayName ?? "Direct Store UPI / Bank Transfer"}
+                    </p>
+                    {manualPayOption?.publicDetails.upiId ? (
+                      <p>
+                        UPI ID:{" "}
+                        <strong className="font-mono text-[var(--text-primary)]">
+                          {manualPayOption.publicDetails.upiId}
+                        </strong>
+                        {manualPayOption.publicDetails.payeeName
+                          ? ` (${manualPayOption.publicDetails.payeeName})`
+                          : ""}
+                      </p>
+                    ) : null}
+                    {manualPayOption?.publicDetails.accountNumberPublic ? (
+                      <p className="text-[var(--text-secondary)]">
+                        Bank: {manualPayOption.publicDetails.bankName || "Account"} ·{" "}
+                        <span className="font-mono">
+                          {manualPayOption.publicDetails.accountNumberPublic}
+                        </span>
+                        {manualPayOption.publicDetails.ifscCode
+                          ? ` · IFSC ${manualPayOption.publicDetails.ifscCode}`
+                          : ""}
+                      </p>
+                    ) : null}
+                    <p className="text-[var(--text-secondary)]">
+                      {manualPayOption?.publicDetails.instructions ??
+                        "Transfer the exact total via UPI / NEFT / IMPS and enter your 12-digit UTR or Transaction Number below for admin verification."}
+                    </p>
+                  </div>
+                </div>
+
+                <Field
+                  label="UTR / Transaction Reference Number"
+                  htmlFor="co-utr"
+                  required={paymentMethod === "bank_transfer"}
+                  hint="Saved directly for fast bank reconciliation by our accounts team."
+                >
+                  <Input
+                    id="co-utr"
+                    value={paymentRef}
+                    onChange={(e) => setPaymentRef(e.target.value.toUpperCase())}
+                    placeholder="e.g. 435512349876 or IMPS-981122"
+                    maxLength={50}
+                    required={paymentMethod === "bank_transfer"}
+                  />
+                </Field>
+              </div>
+            ) : null}
             <Field label="Order Notes (Optional)" htmlFor="co-notes">
               <Textarea
                 id="co-notes"
@@ -473,6 +545,16 @@ export function OrderConfirmationReceipt({
             <dd className="font-mono tabular-nums">{formatInrFromPaise(receipt.totalPaise)}</dd>
           </div>
         </dl>
+
+        {receipt.paymentRef ? (
+          <Alert variant="info" className="text-xs">
+            Submitted UTR / Transaction Reference:{" "}
+            <strong className="font-mono">{receipt.paymentRef}</strong> ·{" "}
+            {receipt.paymentStatus === "captured"
+              ? "Verified & Captured"
+              : "Awaiting Admin/Accounts Verification"}
+          </Alert>
+        ) : null}
 
         {receipt.trackingAwb ? (
           <Alert variant="info" className="text-xs">

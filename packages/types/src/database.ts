@@ -4353,6 +4353,48 @@ export type Database = {
           },
         ]
       }
+      storefront_payment_directory: {
+        Row: {
+          display_name: string
+          is_default: boolean
+          is_enabled: boolean
+          mode: string
+          organization_id: string
+          provider: string
+          public_details: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          display_name: string
+          is_default?: boolean
+          is_enabled?: boolean
+          mode?: string
+          organization_id: string
+          provider: string
+          public_details?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          display_name?: string
+          is_default?: boolean
+          is_enabled?: boolean
+          mode?: string
+          organization_id?: string
+          provider?: string
+          public_details?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storefront_payment_directory_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppliers: {
         Row: {
           address: string | null
@@ -5047,6 +5089,7 @@ export type Database = {
           p_notes?: string
           p_order_prefix?: string
           p_payment_method: Database["public"]["Enums"]["payment_method"]
+          p_payment_ref?: string
           p_profile_id: string
           p_shipping_address: Json
           p_tracking_token_hash: string
@@ -5234,6 +5277,15 @@ export type Database = {
           p_starts_at?: string
           p_subtitle?: string
           p_title?: string
+        }
+        Returns: Json
+      }
+      verify_manual_order_payment: {
+        Args: {
+          p_decision: string
+          p_note?: string
+          p_payment_id: string
+          p_verified_ref?: string
         }
         Returns: Json
       }

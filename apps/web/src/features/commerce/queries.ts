@@ -349,6 +349,7 @@ export async function lookupPublicOrderReceipt(
         total_paise: number;
         placed_at: string;
         branches: { code: string; name: string; city: string } | { code: string; name: string; city: string }[] | null;
+        payments?: { id: string; method: string; status: string; provider: string; provider_ref: string | null; amount_paise: number }[];
         order_items: {
           id: string;
           title_snapshot: string;
@@ -367,6 +368,7 @@ export async function lookupPublicOrderReceipt(
     }
 
     const b = Array.isArray(data.order.branches) ? data.order.branches[0] : data.order.branches;
+    const payRef = data.order.payments?.find((p) => p.provider_ref)?.provider_ref ?? null;
 
     return {
       receipt: {
@@ -378,6 +380,7 @@ export async function lookupPublicOrderReceipt(
         paymentMethod: data.order.payment_method,
         courierName: data.order.courier_name,
         trackingAwb: data.order.tracking_awb,
+        paymentRef: payRef,
         subtotalPaise: data.order.subtotal_paise,
         discountPaise: data.order.discount_paise,
         taxPaise: data.order.tax_paise,

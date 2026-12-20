@@ -218,14 +218,39 @@ export const placeOnlineOrderSchema = z
   .object({
     branchId: z.string().uuid(),
     fulfillmentType: z.enum(["pickup", "delivery"]),
-    paymentMethod: z.enum(["upi", "card", "online_gateway", "cash_on_delivery", "pay_at_branch"]),
+    paymentMethod: z.enum([
+      "upi",
+      "bank_transfer",
+      "card",
+      "online_gateway",
+      "cash_on_delivery",
+      "pay_at_branch",
+    ]),
     customerName: z.string().trim().min(2, "Full name is required").max(120),
     customerPhone: indianPhoneSchema,
     customerEmail: z.string().trim().email().optional().or(z.literal("")),
     notes: z.string().trim().max(400).optional(),
     shippingAddress: shippingAddressSchema.optional(),
+    paymentRef: z.string().trim().max(50, "Reference too long").optional().or(z.literal("")),
   })
   .superRefine((val, ctx) => {
+    if (val.paymentMethod === "bank_transfer") {
+      const cleanRef = (val.paymentRef ?? "").replace(/\s+/g, "");
+      if (cleanRef.length < 6) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["paymentRef"],
+          message: "Enter your 6–50 character UTR or Transaction Reference Number for manual payment",
+        });
+      }
+    }
+    if (val.paymentMethod === "upi" && val.paymentRef && val.paymentRef.replace(/\s+/g, "").length < 6) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["paymentRef"],
+        message: "UTR / Transaction Reference number must be at least 6 characters",
+      });
+    }
     if (val.fulfillmentType === "delivery") {
       if (!val.shippingAddress) {
         ctx.addIssue({
@@ -562,6 +587,7 @@ export const updateOrganizationSettingsSchema = z.object({
 });
 
 export const PAYMENT_GATEWAY_PROVIDERS = [
+  "manual_upi_bank",
   "razorpay",
   "cashfree",
   "payu",
@@ -594,6 +620,13 @@ export const paymentGatewayConfigSchema = z.object({
   acceptCards: z.boolean().default(true),
   acceptNetbanking: z.boolean().default(true),
   codMaxOrderRupees: z.coerce.number().int().min(0).max(1000000).optional(),
+  upiId: z.string().trim().max(120).optional().or(z.literal("")),
+  payeeName: z.string().trim().max(120).optional().or(z.literal("")),
+  bankName: z.string().trim().max(120).optional().or(z.literal("")),
+  accountNumberPublic: z.string().trim().max(40).optional().or(z.literal("")),
+  ifscCode: z.string().trim().toUpperCase().max(20).optional().or(z.literal("")),
+  instructions: z.string().trim().max(400).optional().or(z.literal("")),
+  requireUtrNumber: z.boolean().default(true),
 });
 
 export const courierPartnerConfigSchema = z.object({

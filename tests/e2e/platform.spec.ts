@@ -15,6 +15,7 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
       .locator('img[src="/images/hero-flagship.jpg"]')
       .evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0);
     expect(heroLoaded).toBe(true);
+    await expect(page.locator("footer").getByRole("link", { name: /Admin/i })).toHaveCount(0);
 
     // Navigate to Store catalogue filtered by in-stock
     await page.goto("/store?inStock=1");
@@ -42,6 +43,9 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
     await expect(page.getByText("iPhone 15")).toBeVisible();
     await page.getByRole("link", { name: /Proceed to Checkout/i }).click();
     await expect(page).toHaveURL(/\/checkout/);
+
+    await page.locator("#co-pay-method").selectOption("bank_transfer");
+    await expect(page.locator("#co-utr")).toBeVisible();
   });
 
   test("Public Repair Booking, Track Repair, Daily Deals, and Exchange portals render and enforce branch rules", async ({
@@ -49,8 +53,8 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
   }) => {
     await page.goto("/repair");
     await expect(page.getByRole("heading", { name: /Book Smartphone Repair/i })).toBeVisible();
-    await page.locator("#rep-brand-samsung").check();
-    await expect(page.locator("#rep-model-galaxy-s24")).toBeVisible();
+    await page.locator("#rep-brand").selectOption("Samsung");
+    await expect(page.locator("#rep-model")).toContainText("Galaxy S24");
 
     await page.goto("/track-repair");
     await page.getByLabel(/Repair ID/i).fill("REP-NOT-FOUND");
@@ -62,8 +66,8 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
     await expect(page.getByRole("heading", { name: /Today's Deals/i })).toBeVisible();
 
     await page.goto("/exchange");
-    await page.locator("#ex-brand-oneplus").check();
-    await expect(page.locator("#ex-model-oneplus-12")).toBeVisible();
+    await page.locator("#ex-brand").selectOption("OnePlus");
+    await expect(page.locator("#ex-model")).toContainText("OnePlus 12");
     const optionsText = await page.locator("#ex-branch").innerText();
     expect(optionsText).toContain("Mumbai Flagship");
     expect(optionsText).not.toContain("Central Refurbishment");

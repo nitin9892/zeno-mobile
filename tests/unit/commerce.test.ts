@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { placeOnlineOrderSchema } from "@platform/validation";
 import {
   calculateShippingPaise,
   canTransitionOrderStatus,
@@ -71,5 +72,21 @@ describe("Stage 5 commerce business logic", () => {
     expect(normalizeIndianPhone("9820012345")).toBe("+919820012345");
     expect(normalizeIndianPhone("+91 98200-12345")).toBe("+919820012345");
     expect(() => normalizeIndianPhone("1234567890")).toThrow();
+  });
+
+  it("enforces UTR / transaction reference on manual bank_transfer checkout orders", () => {
+    const base = {
+      branchId: "019b0000-0000-7000-8000-000000000101",
+      fulfillmentType: "pickup" as const,
+      paymentMethod: "bank_transfer" as const,
+      customerName: "Aarav Mehta",
+      customerPhone: "9811122233",
+    };
+
+    expect(placeOnlineOrderSchema.safeParse({ ...base, paymentRef: "" }).success).toBe(false);
+    expect(placeOnlineOrderSchema.safeParse({ ...base, paymentRef: "123" }).success).toBe(false);
+    expect(
+      placeOnlineOrderSchema.safeParse({ ...base, paymentRef: "435512349876" }).success
+    ).toBe(true);
   });
 });

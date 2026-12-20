@@ -39,12 +39,22 @@ export async function updateSession(request: NextRequest) {
   // so expired tokens are refreshed cleanly into cookies.
   const { data } = await supabase.auth.getClaims();
   const hasClaims = Boolean(data?.claims?.sub);
+  const protectedPath = isProtectedPath(request.nextUrl.pathname);
 
-  if (!hasClaims && isProtectedPath(request.nextUrl.pathname)) {
+  if (!hasClaims && protectedPath) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (protectedPath) {
+    // Prevent browser bfcache / back-button replay of Admin & Portal pages after sign-out
+    supabaseResponse.headers.set(
+      "Cache-Control",
+      "private, no-store, no-cache, must-revalidate, max-age=0"
+    );
+    supabaseResponse.headers.set("Pragma", "no-cache");
   }
 
   return supabaseResponse;

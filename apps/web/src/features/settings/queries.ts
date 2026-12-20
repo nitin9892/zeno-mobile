@@ -46,6 +46,24 @@ export interface ActiveCourierOptionDTO {
   trackingUrlTemplate: string;
 }
 
+export interface StorefrontPaymentOptionDTO {
+  provider: string;
+  displayName: string;
+  isEnabled: boolean;
+  isDefault: boolean;
+  mode: string;
+  publicDetails: {
+    upiId?: string;
+    payeeName?: string;
+    bankName?: string;
+    accountNumberPublic?: string;
+    ifscCode?: string;
+    instructions?: string;
+    requireUtrNumber?: boolean;
+    codMaxOrderRupees?: number;
+  };
+}
+
 export async function getOrganizationSettings(): Promise<OrganizationSettingsDTO | null> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
@@ -155,4 +173,40 @@ export async function getActiveCourierDirectoryOptions(): Promise<ActiveCourierO
     pickupLocationCode: c.pickup_location_code,
     trackingUrlTemplate: c.tracking_url_template,
   }));
+}
+
+export async function getStorefrontPaymentOptions(): Promise<StorefrontPaymentOptionDTO[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("storefront_payment_directory")
+    .select("provider, display_name, is_enabled, is_default, mode, public_details")
+    .eq("is_enabled", true)
+    .order("is_default", { ascending: false })
+    .order("display_name", { ascending: true });
+
+  return (data ?? []).map((row) => {
+    const det =
+      row.public_details && typeof row.public_details === "object" && !Array.isArray(row.public_details)
+        ? (row.public_details as Record<string, unknown>)
+        : {};
+    return {
+      provider: row.provider,
+      displayName: row.display_name,
+      isEnabled: row.is_enabled,
+      isDefault: row.is_default,
+      mode: row.mode,
+      publicDetails: {
+        upiId: typeof det.upiId === "string" ? det.upiId : undefined,
+        payeeName: typeof det.payeeName === "string" ? det.payeeName : undefined,
+        bankName: typeof det.bankName === "string" ? det.bankName : undefined,
+        accountNumberPublic:
+          typeof det.accountNumberPublic === "string" ? det.accountNumberPublic : undefined,
+        ifscCode: typeof det.ifscCode === "string" ? det.ifscCode : undefined,
+        instructions: typeof det.instructions === "string" ? det.instructions : undefined,
+        requireUtrNumber: det.requireUtrNumber !== false,
+        codMaxOrderRupees:
+          typeof det.codMaxOrderRupees === "number" ? det.codMaxOrderRupees : undefined,
+      },
+    };
+  });
 }

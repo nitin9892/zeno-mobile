@@ -70,6 +70,7 @@ export interface PublicOrderReceiptDTO {
   paymentMethod: PaymentMethod;
   courierName: string | null;
   trackingAwb: string | null;
+  paymentRef?: string | null;
   subtotalPaise: Paise;
   discountPaise: Paise;
   taxPaise: Paise;

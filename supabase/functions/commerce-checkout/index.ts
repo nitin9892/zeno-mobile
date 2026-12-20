@@ -100,6 +100,7 @@ Deno.serve(async (req: Request) => {
         courier_name, tracking_awb, subtotal_paise, discount_paise, tax_paise,
         shipping_paise, total_paise, placed_at, fulfilled_at,
         branches ( code, name, city ),
+        payments ( id, method, status, provider, provider_ref, amount_paise ),
         order_items (
           id, title_snapshot, sku_snapshot, quantity, unit_price_paise,
           taxable_paise, gst_paise, gst_rate_bps, line_total_paise, warranty_months
@@ -150,6 +151,7 @@ Deno.serve(async (req: Request) => {
       p_tracking_token_hash: tokenHash,
       p_notes: body.notes ?? null,
       p_order_prefix: typeof body.orderPrefix === "string" ? body.orderPrefix : "ORD",
+      p_payment_ref: typeof body.paymentRef === "string" ? body.paymentRef : null,
     });
 
     if (error) {
@@ -169,6 +171,7 @@ Deno.serve(async (req: Request) => {
         itemCount: result.item_count,
         branchName: result.branch_name,
         branchCity: result.branch_city,
+        paymentRef: result.payment_ref ?? null,
       },
       201
     );
