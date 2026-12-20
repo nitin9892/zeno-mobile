@@ -1,5 +1,5 @@
 import { Alert } from "@platform/ui";
-import { requirePortalAccess } from "@/lib/auth/dal";
+import { requireAdminRouteAccess } from "@/lib/auth/dal";
 import { getPublicCatalogueImageUrl } from "@/features/catalogue/queries";
 import {
   getOrganizationIntegrations,
@@ -10,7 +10,7 @@ import { PaymentGatewaysManager } from "./payment-gateways-manager";
 export const dynamic = "force-dynamic";
 
 export default async function AdminPaymentGatewaySettingsPage() {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/settings/payments");
   const [settings, integrations] = await Promise.all([
     getOrganizationSettings(),
     getOrganizationIntegrations("payment_gateway"),

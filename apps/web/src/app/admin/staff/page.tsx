@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { PermissionKey, RoleName } from "@platform/types";
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireAdminRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getStaffDirectoryData } from "@/features/workforce/queries";
 import {
   Badge,
@@ -26,7 +26,7 @@ export default async function AdminStaffPage({
 }: {
   searchParams: Promise<{ branchId?: string }>;
 }) {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/staff");
   const sp = await searchParams;
   const branchFilterId = sp.branchId || null;
 
@@ -38,13 +38,27 @@ export default async function AdminStaffPage({
     assignmentCounts.set(k, (assignmentCounts.get(k) ?? 0) + 1);
   }
 
+  const emailMap = new Map<string, { email: string; emailConfirmed: boolean }>();
+  for (const row of data.directoryEmails ?? []) {
+    if (row.user_id && row.email) {
+      emailMap.set(row.user_id, {
+        email: row.email,
+        emailConfirmed: Boolean(row.email_confirmed),
+      });
+    }
+  }
+
   const members: BranchStaffRow[] = data.branchMemberships.map((bm) => {
     const branch = Array.isArray(bm.branches) ? bm.branches[0] : bm.branches;
     const prof = Array.isArray(bm.profiles) ? bm.profiles[0] : bm.profiles;
+    const emailInfo = emailMap.get(bm.user_id);
+
     return {
       membershipId: bm.id,
       userId: bm.user_id,
-      fullName: prof?.full_name ?? `Staff (${bm.user_id.slice(0, 8)})`,
+      fullName: prof?.full_name ?? emailInfo?.email?.split("@")[0] ?? `Staff (${bm.user_id.slice(0, 6)})`,
+      email: emailInfo?.email ?? null,
+      emailConfirmed: emailInfo?.emailConfirmed ?? true,
       phone: prof?.phone ?? null,
       branchId: bm.branch_id,
       branchCode: branch?.code ?? "",
@@ -73,16 +87,16 @@ export default async function AdminStaffPage({
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">
-          Staff, Technicians &amp; Branch Permissions
+          Staff Work &amp; Shop Access
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Multi-branch employee roles, explicit per-branch grant/revoke overrides, technician job load, and immutable activity feed.
+          Assign exact work per employee — Repair staff cannot touch phones/sales, and Phone staff only access what you allow.
         </p>
       </div>
 
       <Card className="p-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-medium text-[var(--text-muted)] uppercase">Branch Filter:</span>
+          <span className="font-medium text-[var(--text-muted)] uppercase">Shop Filter:</span>
           <Link
             href="/admin/staff"
             className={cn(
@@ -92,7 +106,7 @@ export default async function AdminStaffPage({
                 : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)]"
             )}
           >
-            All Accessible
+            All Shops
           </Link>
           {data.branches.map((b) => (
             <Link
@@ -112,13 +126,13 @@ export default async function AdminStaffPage({
       </Card>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Org Governance Roles" value={String(data.orgMemberships.length)} />
+        <StatCard label="Owner Accounts" value={String(data.orgMemberships.length)} />
         <StatCard
-          label="Active Branch Assignments"
+          label="Active Staff Logins"
           value={String(members.filter((m) => m.isActive).length)}
         />
         <StatCard
-          label="Assigned Technician Jobs"
+          label="Active Repair Jobs"
           value={String(data.activeTechAssignments.length)}
         />
       </div>
@@ -136,12 +150,13 @@ export default async function AdminStaffPage({
         <Card>
           <CardHeader>
             <CardTitle className="text-base">
-              Organization-Wide Memberships ({data.orgMemberships.length})
+              Organization Owners ({data.orgMemberships.length})
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-xs">
             {data.orgMemberships.map((om) => {
               const prof = Array.isArray(om.profiles) ? om.profiles[0] : om.profiles;
+              const emailInfo = emailMap.get(om.user_id);
               return (
                 <div
                   key={om.id}
@@ -149,11 +164,13 @@ export default async function AdminStaffPage({
                 >
                   <div>
                     <span className="font-semibold text-[var(--text-primary)]">
-                      {prof?.full_name ?? om.user_id}
+                      {prof?.full_name ?? emailInfo?.email ?? om.user_id}
                     </span>
-                    <span className="ml-2 font-mono text-[var(--text-muted)]">
-                      {om.user_id.slice(0, 8)}
-                    </span>
+                    {emailInfo?.email ? (
+                      <span className="ml-2 font-mono text-[var(--text-muted)]">
+                        {emailInfo.email}
+                      </span>
+                    ) : null}
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant="champagne" className="capitalize">
@@ -173,21 +190,21 @@ export default async function AdminStaffPage({
       <Card>
         <CardHeader>
           <CardTitle className="text-base">
-            Workforce Activity Feed ({data.staffActivity.length})
+            Recent Team Changes ({data.staffActivity.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {data.staffActivity.length === 0 ? (
             <p className="py-4 text-center text-xs text-[var(--text-muted)]">
-              Staff assignments and branch permission overrides are recorded immutably here.
+              Staff assignments and permission changes appear here.
             </p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Time &amp; Branch</TableHead>
-                  <TableHead>Actor</TableHead>
-                  <TableHead>Event</TableHead>
+                  <TableHead>Time &amp; Shop</TableHead>
+                  <TableHead>Changed By</TableHead>
+                  <TableHead>Action</TableHead>
                   <TableHead>Summary</TableHead>
                 </TableRow>
               </TableHeader>

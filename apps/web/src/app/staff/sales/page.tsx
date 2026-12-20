@@ -1,5 +1,5 @@
 import { formatInrFromPaise } from "@platform/business-logic";
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireStaffRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getPosTerminalData } from "@/features/commerce/queries";
 import {
   Alert,
@@ -25,7 +25,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function StaffSalesPage() {
-  const viewer = await requirePortalAccess("staff");
+  const viewer = await requireStaffRouteAccess("sales");
   const activeBranch = viewer.activeBranch;
 
   if (!activeBranch) {

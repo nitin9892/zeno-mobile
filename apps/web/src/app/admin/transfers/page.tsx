@@ -1,5 +1,5 @@
 import { ArrowLeftRight } from "lucide-react";
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireAdminRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getTransfersOverview } from "@/features/inventory/queries";
 import { transitionTransferAction } from "@/features/inventory/actions";
 import {
@@ -16,7 +16,7 @@ import {
 import { CreateTransferModal } from "./transfer-modal";
 
 export default async function AdminTransfersPage() {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/transfers");
   const { transfers, branches, variants, inStockUnits } = await getTransfersOverview();
   const branchCodeMap = new Map(branches.map((b) => [b.id, b.code]));
 

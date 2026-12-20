@@ -1,11 +1,11 @@
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireAdminRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getAdminDealsData } from "@/features/deals/queries";
 import { DealsManager } from "./deals-manager";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDealsPage() {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/deals");
   const { campaigns, variants, branches } = await getAdminDealsData();
 
   const canManage =

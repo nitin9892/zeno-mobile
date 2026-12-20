@@ -504,6 +504,40 @@ export const permissionOverrideSchema = z.object({
   effect: z.enum(["grant", "revoke", "clear"]),
 });
 
+export const WORK_MODULE_IDS = [
+  "phones",
+  "stock",
+  "pos",
+  "orders",
+  "customers",
+  "repair_desk",
+  "repair_bench",
+  "deals",
+  "purchases",
+  "finance",
+] as const;
+
+export const assignWorkScopeSchema = z.object({
+  branchId: z.string().uuid(),
+  userEmail: z.string().trim().email("Enter a valid staff email address"),
+  fullName: z.string().trim().max(120).optional(),
+  newPassword: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(72)
+    .optional()
+    .or(z.literal("")),
+  role: z.enum([
+    "branch_manager",
+    "sales_executive",
+    "inventory_manager",
+    "accountant",
+    "technician",
+  ]),
+  modules: z.array(z.enum(WORK_MODULE_IDS)),
+  isActive: z.boolean().default(true),
+});
+
 export const updateBranchCapabilitiesSchema = z.object({
   branchId: z.string().uuid(),
   phone: z.string().trim().max(24).optional(),

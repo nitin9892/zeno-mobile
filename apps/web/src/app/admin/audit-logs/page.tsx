@@ -1,12 +1,12 @@
 import { Alert } from "@platform/ui";
-import { requirePortalAccess } from "@/lib/auth/dal";
+import { requireAdminRouteAccess } from "@/lib/auth/dal";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AuditLogsInspector, type AuditLogRowDTO } from "./audit-logs-client";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminAuditLogsPage() {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/audit-logs");
   const canViewAudit =
     viewer.isOrgOwner ||
     viewer.branchMemberships.some((b) => b.permissions.includes("audit.view"));

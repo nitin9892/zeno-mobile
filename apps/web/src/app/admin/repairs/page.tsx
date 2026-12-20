@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Wrench } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
 import type { RepairStatus } from "@platform/types";
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireAdminRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getMergedDeviceCatalog } from "@/features/catalogue/device-catalog";
 import { getRepairsManagementData } from "@/features/repairs/queries";
 import {
@@ -33,7 +33,7 @@ export default async function AdminRepairsPage({
 }: {
   searchParams: Promise<{ branchId?: string }>;
 }) {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/repairs");
   const sp = await searchParams;
   const branchFilterId = sp.branchId || null;
 

@@ -1,6 +1,6 @@
 import { Users } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireStaffRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getCustomersDirectory } from "@/features/commerce/queries";
 import { getStaffExchangeAndWarrantyDesk } from "@/features/exchange/queries";
 import {
@@ -23,7 +23,7 @@ import { ExchangeWarrantyDesk, type BranchExchangePermissionMap } from "./exchan
 export const dynamic = "force-dynamic";
 
 export default async function StaffCustomersPage() {
-  const viewer = await requirePortalAccess("staff");
+  const viewer = await requireStaffRouteAccess("customers");
   const activeBranch = viewer.activeBranch;
   const activeBranchId = activeBranch?.branchId ?? null;
 

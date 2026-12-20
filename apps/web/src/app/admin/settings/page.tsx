@@ -1,12 +1,12 @@
 import { Alert } from "@platform/ui";
-import { requirePortalAccess } from "@/lib/auth/dal";
+import { requireAdminRouteAccess } from "@/lib/auth/dal";
 import { getOrganizationSettings } from "@/features/settings/queries";
 import { SettingsForm } from "./settings-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/settings");
   const settings = await getOrganizationSettings();
 
   if (!settings) {

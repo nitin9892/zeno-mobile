@@ -1,5 +1,5 @@
 import { Alert } from "@platform/ui";
-import { requirePortalAccess } from "@/lib/auth/dal";
+import { requireAdminRouteAccess } from "@/lib/auth/dal";
 import {
   getOrganizationIntegrations,
   getOrganizationSettings,
@@ -9,7 +9,7 @@ import { CourierPartnersManager } from "./courier-partners-manager";
 export const dynamic = "force-dynamic";
 
 export default async function AdminCourierSettingsPage() {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/settings/couriers");
   const [settings, couriers] = await Promise.all([
     getOrganizationSettings(),
     getOrganizationIntegrations("courier_partner"),

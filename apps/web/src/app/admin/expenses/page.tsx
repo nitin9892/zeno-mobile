@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Wallet } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireAdminRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getExpensesDirectory } from "@/features/commerce/queries";
 import {
   Badge,
@@ -28,7 +28,7 @@ export default async function AdminExpensesPage({
 }: {
   searchParams: Promise<{ branchId?: string }>;
 }) {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/expenses");
   const sp = await searchParams;
   const branchFilterId = sp.branchId || null;
 

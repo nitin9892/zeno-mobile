@@ -184,7 +184,7 @@ export async function adjustInventoryAction(
   _prev: InventoryActionState,
   formData: FormData
 ): Promise<InventoryActionState> {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requirePortalAccess("staff");
 
   const parsed = adjustInventorySchema.safeParse({
     branchId: formData.get("branchId"),
@@ -219,7 +219,7 @@ export async function createTransferAction(
   _prev: InventoryActionState,
   formData: FormData
 ): Promise<InventoryActionState> {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requirePortalAccess("staff");
 
   const parsed = createTransferSchema.safeParse({
     fromBranchId: formData.get("fromBranchId"),

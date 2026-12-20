@@ -1,6 +1,6 @@
 import { Truck } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
-import { requirePortalAccess } from "@/lib/auth/dal";
+import { requireAdminRouteAccess } from "@/lib/auth/dal";
 import { getProcurementOverview } from "@/features/inventory/queries";
 import {
   Badge,
@@ -15,7 +15,7 @@ import {
 import { ProcurementControls, ReceivePoItemModal } from "./procurement-modals";
 
 export default async function AdminPurchasesPage() {
-  await requirePortalAccess("admin");
+  await requireAdminRouteAccess("/admin/purchases");
   const { suppliers, purchaseOrders, branches, variants } = await getProcurementOverview();
 
   return (

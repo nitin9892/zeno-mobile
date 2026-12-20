@@ -4,6 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
+import {
+  canAccessStaffRoute,
+  staffHrefToRouteKey,
+} from "@platform/business-logic";
 import { defaultBrandConfig, staffNavItems, type BrandConfig } from "@platform/config";
 import { BrandLogo, cn } from "@platform/ui";
 import { NavIcon } from "@/components/nav-icon";
@@ -20,6 +24,30 @@ export function StaffShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+
+  const visibleNavItems = React.useMemo(() => {
+    const active = viewer.activeBranch;
+    return staffNavItems.filter((item) => {
+      const routeKey = staffHrefToRouteKey(item.href);
+      if (!routeKey) return false;
+      return canAccessStaffRoute(
+        {
+          isOrgOwner: viewer.isOrgOwner,
+          role: active?.role ?? viewer.orgRole,
+          permissions: active?.permissions ?? [],
+        },
+        routeKey
+      );
+    });
+  }, [viewer]);
+
+  const canEnterAdmin =
+    viewer.isOrgOwner ||
+    viewer.orgRole === "branch_manager" ||
+    viewer.orgRole === "accountant" ||
+    viewer.branchMemberships.some(
+      (b) => b.role === "branch_manager" || b.role === "accountant"
+    );
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--surface-canvas)] pb-20 text-[var(--text-primary)] md:pb-0">
@@ -41,7 +69,7 @@ export function StaffShell({
           </div>
 
           <nav aria-label="Staff desktop navigation" className="hidden items-center gap-1 md:flex">
-            {staffNavItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const active =
                 item.href === "/staff"
                   ? pathname === "/staff"
@@ -65,7 +93,7 @@ export function StaffShell({
           </nav>
 
           <div className="flex items-center gap-2">
-            {viewer.isOrgOwner ? (
+            {canEnterAdmin ? (
               <Link
                 href="/admin"
                 className="hidden h-9 items-center rounded-lg border border-[var(--border-default)] px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] lg:inline-flex"
@@ -96,9 +124,9 @@ export function StaffShell({
 
       <nav
         aria-label="Staff mobile navigation"
-        className="fixed right-0 bottom-0 left-0 z-40 grid grid-cols-6 border-t border-[var(--border-default)] bg-[var(--surface-card)] md:hidden"
+        className="fixed right-0 bottom-0 left-0 z-40 flex border-t border-[var(--border-default)] bg-[var(--surface-card)] md:hidden"
       >
-        {staffNavItems.map((item) => {
+        {visibleNavItems.map((item) => {
           const active =
             item.href === "/staff"
               ? pathname === "/staff"
@@ -108,7 +136,7 @@ export function StaffShell({
               key={item.href}
               href={item.href}
               className={cn(
-                "flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-medium",
+                "flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-medium",
                 active ? "text-[var(--accent-signal)]" : "text-[var(--text-secondary)]"
               )}
             >

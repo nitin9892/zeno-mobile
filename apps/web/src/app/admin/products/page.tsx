@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Smartphone } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
-import { requirePortalAccess } from "@/lib/auth/dal";
+import { requireAdminRouteAccess } from "@/lib/auth/dal";
 import { getMergedDeviceCatalog } from "@/features/catalogue/device-catalog";
 import { getAdminCatalogueOverview } from "@/features/catalogue/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -20,7 +20,7 @@ import { toggleProductActiveAction } from "./actions";
 import { CatalogueAdminControls } from "./product-modals";
 
 export default async function AdminProductsPage() {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/products");
   const canWrite =
     viewer.isOrgOwner ||
     viewer.branchMemberships.some((b) => b.permissions.includes("catalogue.write"));

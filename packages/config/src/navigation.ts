@@ -62,11 +62,12 @@ export const adminNavGroups: NavGroup[] = [
 
 export const staffNavItems: NavItem[] = [
   { label: "Home", href: "/staff", iconName: "LayoutGrid" },
+  { label: "Phones", href: "/staff/phones", iconName: "Smartphone" },
   { label: "POS Sales", href: "/staff/sales", iconName: "Receipt" },
   { label: "Orders", href: "/staff/orders", iconName: "ShoppingBag" },
   { label: "Customers", href: "/staff/customers", iconName: "Users" },
   { label: "Inventory", href: "/staff/inventory", iconName: "Boxes" },
-  { label: "Quotations", href: "/staff/quotations", iconName: "FileText" },
+  { label: "Repairs", href: "/staff/quotations", iconName: "FileText" },
 ];
 
 export const technicianNavItems: NavItem[] = [

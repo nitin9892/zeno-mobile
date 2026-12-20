@@ -10,7 +10,7 @@ import {
   createVariantSchema,
   quickAddPhoneSchema,
 } from "@platform/validation";
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireViewer, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface CatalogueActionState {
@@ -18,18 +18,25 @@ export interface CatalogueActionState {
   success?: string;
 }
 
-function canWriteCatalogue(viewer: Awaited<ReturnType<typeof requirePortalAccess>>) {
+function canWriteCatalogue(viewer: Awaited<ReturnType<typeof requireViewer>>) {
   return (
     viewer.isOrgOwner ||
     viewer.branchMemberships.some((b) => b.permissions.includes("catalogue.write"))
   );
 }
 
+function revalidateCataloguePaths() {
+  revalidatePath("/admin/products");
+  revalidatePath("/staff/phones");
+  revalidatePath("/store");
+  revalidatePath("/");
+}
+
 export async function createBrandAction(
   _prev: CatalogueActionState,
   formData: FormData
 ): Promise<CatalogueActionState> {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireViewer("/staff/phones");
   if (!canWriteCatalogue(viewer)) {
     return { error: "Missing catalogue.write permission." };
   }
@@ -54,8 +61,7 @@ export async function createBrandAction(
   });
 
   if (error) return { error: error.message };
-  revalidatePath("/admin/products");
-  revalidatePath("/store");
+  revalidateCataloguePaths();
   return { success: `Brand "${parsed.data.name}" added.` };
 }
 
@@ -63,7 +69,7 @@ export async function createCategoryAction(
   _prev: CatalogueActionState,
   formData: FormData
 ): Promise<CatalogueActionState> {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireViewer("/staff/phones");
   if (!canWriteCatalogue(viewer)) {
     return { error: "Missing catalogue.write permission." };
   }
@@ -90,8 +96,7 @@ export async function createCategoryAction(
   });
 
   if (error) return { error: error.message };
-  revalidatePath("/admin/products");
-  revalidatePath("/store");
+  revalidateCataloguePaths();
   return { success: `Category "${parsed.data.name}" added.` };
 }
 
@@ -99,7 +104,7 @@ export async function createProductAction(
   _prev: CatalogueActionState,
   formData: FormData
 ): Promise<CatalogueActionState> {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireViewer("/staff/phones");
   if (!canWriteCatalogue(viewer)) {
     return { error: "Missing catalogue.write permission." };
   }
@@ -150,9 +155,7 @@ export async function createProductAction(
   });
 
   if (error) return { error: error.message };
-  revalidatePath("/admin/products");
-  revalidatePath("/store");
-  revalidatePath("/");
+  revalidateCataloguePaths();
   return { success: `Product "${parsed.data.name}" created.` };
 }
 
@@ -160,7 +163,7 @@ export async function createVariantAction(
   _prev: CatalogueActionState,
   formData: FormData
 ): Promise<CatalogueActionState> {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireViewer("/staff/phones");
   if (!canWriteCatalogue(viewer)) {
     return { error: "Missing catalogue.write permission." };
   }
@@ -223,28 +226,24 @@ export async function createVariantAction(
   });
 
   if (error) return { error: error.message };
-  revalidatePath("/admin/products");
-  revalidatePath("/store");
-  revalidatePath("/");
+  revalidateCataloguePaths();
   return { success: `Variant "${parsed.data.sku}" added.` };
 }
 
 export async function toggleProductActiveAction(productId: string, nextActive: boolean) {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireViewer("/staff/phones");
   if (!canWriteCatalogue(viewer)) return;
 
   const supabase = await createSupabaseServerClient();
   await supabase.from("products").update({ is_active: nextActive }).eq("id", productId);
-  revalidatePath("/admin/products");
-  revalidatePath("/store");
-  revalidatePath("/");
+  revalidateCataloguePaths();
 }
 
 export async function uploadProductImageAction(
   _prev: CatalogueActionState,
   formData: FormData
 ): Promise<CatalogueActionState> {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireViewer("/staff/phones");
   if (!canWriteCatalogue(viewer)) {
     return { error: "Missing catalogue.write permission." };
   }
@@ -281,9 +280,7 @@ export async function uploadProductImageAction(
 
   if (insertError) return { error: insertError.message };
 
-  revalidatePath("/admin/products");
-  revalidatePath("/store");
-  revalidatePath("/");
+  revalidateCataloguePaths();
   return { success: "Product image uploaded." };
 }
 
@@ -300,7 +297,7 @@ export async function quickAddPhoneAction(
   _prev: CatalogueActionState,
   formData: FormData
 ): Promise<CatalogueActionState> {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireViewer("/staff/phones");
   if (!canWriteCatalogue(viewer)) {
     return { error: "Missing catalogue.write permission." };
   }
@@ -533,12 +530,10 @@ export async function quickAddPhoneAction(
     }
   }
 
-  revalidatePath("/admin/products");
+  revalidateCataloguePaths();
   revalidatePath("/admin/inventory");
   revalidatePath("/staff/inventory");
   revalidatePath("/staff/sales");
-  revalidatePath("/store");
-  revalidatePath("/");
 
   return {
     success: `${parsed.data.modelName} live on Store (${uploadedLabels.length} photo${uploadedLabels.length === 1 ? "" : "s"}, Qty ${parsed.data.quantity}).`,

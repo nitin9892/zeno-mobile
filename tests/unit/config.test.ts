@@ -31,7 +31,8 @@ describe("Stage 1 brand configuration & navigation", () => {
     expect(allAdminHrefs).toHaveLength(17);
     expect(new Set(allAdminHrefs).size).toBe(17);
 
-    expect(staffNavItems).toHaveLength(6);
+    expect(staffNavItems).toHaveLength(7);
+    expect(staffNavItems.map((i) => i.href)).toContain("/staff/phones");
     expect(technicianNavItems).toHaveLength(2);
     expect(storefrontNavItems.map((i) => i.href)).toContain("/track-repair");
     expect(storefrontNavItems.map((i) => i.href)).toContain("/exchange");

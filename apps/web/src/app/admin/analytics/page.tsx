@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, BarChart3, Wrench } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
-import { requirePortalAccess } from "@/lib/auth/dal";
+import { requireAdminRouteAccess } from "@/lib/auth/dal";
 import { getExecutiveAnalyticsData } from "@/features/analytics/queries";
 import { ExecutiveVisualCharts } from "@/components/analytics/executive-charts";
 import {
@@ -29,7 +29,7 @@ export default async function AdminAnalyticsPage({
 }: {
   searchParams: Promise<{ branchId?: string }>;
 }) {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/analytics");
   const sp = await searchParams;
   const branchFilterId = sp.branchId || null;
 

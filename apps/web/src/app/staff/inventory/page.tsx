@@ -1,6 +1,6 @@
 import { Boxes } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireStaffRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getInventoryOverview, getTransfersOverview } from "@/features/inventory/queries";
 import { transitionTransferAction } from "@/features/inventory/actions";
 import {
@@ -15,9 +15,13 @@ import {
   TableHeader,
   TableRow,
 } from "@platform/ui";
+import { AdjustInventoryModal } from "@/app/admin/inventory/adjust-modal";
+import { CreateTransferModal } from "@/app/admin/transfers/transfer-modal";
+
+export const dynamic = "force-dynamic";
 
 export default async function StaffInventoryPage() {
-  const viewer = await requirePortalAccess("staff");
+  const viewer = await requireStaffRouteAccess("inventory");
   const activeBranch = viewer.activeBranch;
 
   if (!activeBranch) {
@@ -28,26 +32,51 @@ export default async function StaffInventoryPage() {
     );
   }
 
-  const [{ balances, units }, { transfers, branches }] = await Promise.all([
+  const [{ balances, units }, { transfers, branches, variants, inStockUnits }] = await Promise.all([
     getInventoryOverview(activeBranch.branchId),
     getTransfersOverview(activeBranch.branchId),
   ]);
+
   const branchCodeMap = new Map(branches.map((b) => [b.id, b.code]));
+  const canAdjust = viewerHasBranchPermission(viewer, activeBranch.branchId, "inventory.adjust");
+  const canRequestTransfer = viewerHasBranchPermission(
+    viewer,
+    activeBranch.branchId,
+    "transfers.request"
+  );
   const canExecuteTransfers = viewerHasBranchPermission(
     viewer,
     activeBranch.branchId,
     "transfers.execute"
   );
 
+  const adjustableBranches = branches.filter((b) =>
+    viewerHasBranchPermission(viewer, b.id, "inventory.adjust")
+  );
+
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {activeBranch.branchName} — Branch Inventory
-        </h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Live stock balances, units in custody, and branch transfer dispatch/receipts.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {activeBranch.branchName} — Branch Inventory
+          </h1>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Live stock balances, units in custody, and branch transfer dispatch/receipts.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {canAdjust && adjustableBranches.length > 0 ? (
+            <AdjustInventoryModal branches={adjustableBranches} variants={variants} />
+          ) : null}
+          {canRequestTransfer && branches.length >= 2 ? (
+            <CreateTransferModal
+              branches={branches}
+              variants={variants}
+              inStockUnits={inStockUnits}
+            />
+          ) : null}
+        </div>
       </div>
 
       <section className="space-y-3">
@@ -90,14 +119,14 @@ export default async function StaffInventoryPage() {
           <EmptyState
             icon={<Boxes className="h-5 w-5" />}
             title="No stock balances at this branch"
-            description="Stock received or transferred to this branch appears here."
+            description="Stock added via Phones or Purchase Orders appears here."
           />
         )}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Serialized Units at {activeBranch.branchCode}</h2>
-        {units.length > 0 ? (
+      {units.length > 0 ? (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Serialized Units at {activeBranch.branchCode}</h2>
           <Table>
             <TableHeader>
               <TableRow>
@@ -138,8 +167,8 @@ export default async function StaffInventoryPage() {
               })}
             </TableBody>
           </Table>
-        ) : null}
-      </section>
+        </section>
+      ) : null}
 
       {transfers.length > 0 ? (
         <section className="space-y-3">

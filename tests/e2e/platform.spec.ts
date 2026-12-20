@@ -163,6 +163,7 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
       "/staff/customers",
       "/staff/inventory",
       "/staff/orders",
+      "/staff/phones",
       "/staff/quotations",
       "/staff/sales",
       "/technician",

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CreditCard } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireAdminRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getPaymentsAndRefundsLedger } from "@/features/commerce/queries";
 import {
   Alert,
@@ -33,7 +33,7 @@ export default async function AdminPaymentsPage({
 }: {
   searchParams: Promise<{ branchId?: string }>;
 }) {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/payments");
   const sp = await searchParams;
   const branchFilterId = sp.branchId || null;
 

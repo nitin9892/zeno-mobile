@@ -1,5 +1,5 @@
 import type { FulfillmentType, OrderStatus, PaymentStatus } from "@platform/types";
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireStaffRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getOrdersDirectory } from "@/features/commerce/queries";
 import { getActiveCourierDirectoryOptions } from "@/features/settings/queries";
 import {
@@ -10,7 +10,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function StaffOrdersPage() {
-  const viewer = await requirePortalAccess("staff");
+  const viewer = await requireStaffRouteAccess("orders");
   const activeBranchId = viewer.activeBranch?.branchId ?? null;
   const [{ orders }, courierOptions] = await Promise.all([
     getOrdersDirectory(activeBranchId),

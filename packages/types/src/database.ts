@@ -4996,6 +4996,18 @@ export type Database = {
         Args: { p_technician_id: string; p_ticket_id: string }
         Returns: Json
       }
+      assign_staff_work_scope: {
+        Args: {
+          p_branch_id: string
+          p_granted_permissions?: string[]
+          p_is_active?: boolean
+          p_revoked_permissions?: string[]
+          p_role: Database["public"]["Enums"]["app_role"]
+          p_summary?: string
+          p_user_email: string
+        }
+        Returns: Json
+      }
       book_repair_service: {
         Args: {
           p_branch_id: string
@@ -5106,6 +5118,14 @@ export type Database = {
           p_repair_code: string
         }
         Returns: Json
+      }
+      get_branch_staff_directory_emails: {
+        Args: { p_branch_id?: string }
+        Returns: {
+          email: string
+          email_confirmed: boolean
+          user_id: string
+        }[]
       }
       intake_repair_device: {
         Args: {

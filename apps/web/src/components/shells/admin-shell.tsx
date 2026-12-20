@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ExternalLink, Lock, LogOut, Menu, Moon, Sun, X } from "lucide-react";
+import { canAccessAdminRoute } from "@platform/business-logic";
 import { adminNavGroups, defaultBrandConfig, type BrandConfig } from "@platform/config";
 import { Badge, BrandLogo, cn } from "@platform/ui";
 import { NavIcon } from "@/components/nav-icon";
@@ -67,6 +68,31 @@ export function AdminShell({
     }
   }
 
+  const filteredNavGroups = React.useMemo(() => {
+    const allPerms = viewer.branchMemberships.flatMap((b) => b.permissions);
+    return adminNavGroups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) =>
+          canAccessAdminRoute(
+            { isOrgOwner: viewer.isOrgOwner, allPermissionsAcrossBranches: allPerms },
+            item.href
+          )
+        ),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [viewer]);
+
+  const canOpenStaff =
+    viewer.isOrgOwner ||
+    viewer.branchMemberships.some((b) =>
+      ["branch_manager", "sales_executive", "inventory_manager"].includes(b.role)
+    );
+
+  const canOpenTech =
+    viewer.isOrgOwner ||
+    viewer.branchMemberships.some((b) => ["branch_manager", "technician"].includes(b.role));
+
   const sidebarContent = (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between border-b border-[var(--border-subtle)] px-5">
@@ -89,7 +115,7 @@ export function AdminShell({
       </div>
 
       <nav aria-label="Admin navigation" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
-        {adminNavGroups.map((group) => (
+        {filteredNavGroups.map((group) => (
           <div key={group.title}>
             <p className="px-3 text-[11px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
               {group.title}
@@ -204,18 +230,22 @@ export function AdminShell({
                 </>
               )}
             </button>
-            <Link
-              href="/staff"
-              className="hidden h-9 items-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] sm:inline-flex"
-            >
-              Staff Portal
-            </Link>
-            <Link
-              href="/technician"
-              className="hidden h-9 items-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] md:inline-flex"
-            >
-              Tech Bench
-            </Link>
+            {canOpenStaff ? (
+              <Link
+                href="/staff"
+                className="hidden h-9 items-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] sm:inline-flex"
+              >
+                Staff Portal
+              </Link>
+            ) : null}
+            {canOpenTech ? (
+              <Link
+                href="/technician"
+                className="hidden h-9 items-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] md:inline-flex"
+              >
+                Tech Bench
+              </Link>
+            ) : null}
             <form action="/auth/signout" method="post">
               <button
                 type="submit"

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ReceiptText } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
-import { requirePortalAccess } from "@/lib/auth/dal";
+import { requireAdminRouteAccess } from "@/lib/auth/dal";
 import { getSalesDirectory } from "@/features/commerce/queries";
 import {
   Badge,
@@ -27,7 +27,7 @@ export default async function AdminSalesPage({
 }: {
   searchParams: Promise<{ branchId?: string }>;
 }) {
-  await requirePortalAccess("admin");
+  await requireAdminRouteAccess("/admin/sales");
   const sp = await searchParams;
   const branchFilterId = sp.branchId || null;
 

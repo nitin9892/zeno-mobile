@@ -1,4 +1,4 @@
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireStaffRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getMergedDeviceCatalog } from "@/features/catalogue/device-catalog";
 import { getRepairsManagementData } from "@/features/repairs/queries";
 import type { RepairStatus } from "@platform/types";
@@ -10,7 +10,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function StaffQuotationsAndRepairsPage() {
-  const viewer = await requirePortalAccess("staff");
+  const viewer = await requireStaffRouteAccess("quotations");
   const activeBranchId = viewer.activeBranch?.branchId ?? null;
 
   const [data, deviceCatalog] = await Promise.all([

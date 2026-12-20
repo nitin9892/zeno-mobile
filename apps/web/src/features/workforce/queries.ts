@@ -41,6 +41,7 @@ export async function getStaffDirectoryData(branchFilterId?: string | null) {
     { data: activeTechAssignments },
     { data: staffActivity },
     { data: branches },
+    { data: directoryEmails },
   ] = await Promise.all([
     supabase
       .from("organization_memberships")
@@ -57,6 +58,10 @@ export async function getStaffDirectoryData(branchFilterId?: string | null) {
       .eq("is_active", true),
     activityQuery,
     supabase.from("branches").select("id, code, name, city").eq("is_active", true).order("name"),
+    supabase.rpc(
+      "get_branch_staff_directory_emails",
+      branchFilterId ? { p_branch_id: branchFilterId } : {}
+    ),
   ]);
 
   return {
@@ -66,18 +71,31 @@ export async function getStaffDirectoryData(branchFilterId?: string | null) {
     activeTechAssignments: activeTechAssignments ?? [],
     staffActivity: staffActivity ?? [],
     branches: branches ?? [],
+    directoryEmails: directoryEmails ?? [],
   };
 }
 
-export async function getStaffBranchDashboardData(branchId: string) {
+export async function getStaffBranchDashboardData(
+  branchId: string,
+  options?: {
+    includePos?: boolean;
+    includeOrders?: boolean;
+    includeRepairs?: boolean;
+    includeInventory?: boolean;
+  }
+) {
   const supabase = await createSupabaseServerClient();
+  const includePos = options?.includePos ?? true;
+  const includeOrders = options?.includeOrders ?? true;
+  const includeRepairs = options?.includeRepairs ?? true;
+  const includeInventory = options?.includeInventory ?? true;
 
   const [
     { data: branch },
-    { count: openOrdersCount },
-    { count: openRepairsCount },
-    { data: balances },
-    { data: recentSales },
+    ordersRes,
+    repairsRes,
+    balancesRes,
+    salesRes,
   ] = await Promise.all([
     supabase
       .from("branches")
@@ -86,38 +104,49 @@ export async function getStaffBranchDashboardData(branchId: string) {
       )
       .eq("id", branchId)
       .maybeSingle(),
-    supabase
-      .from("orders")
-      .select("id", { count: "exact", head: true })
-      .eq("branch_id", branchId)
-      .not("status", "in", "(delivered,cancelled,refunded)"),
-    supabase
-      .from("repair_tickets")
-      .select("id", { count: "exact", head: true })
-      .eq("branch_id", branchId)
-      .not("status", "in", "(delivered,cancelled)"),
-    supabase
-      .from("inventory_balances")
-      .select("on_hand_qty, reserved_qty, low_stock_threshold")
-      .eq("branch_id", branchId),
-    supabase
-      .from("sales")
-      .select("total_paise, sold_at")
-      .eq("branch_id", branchId)
-      .gte("sold_at", new Date(new Date().setHours(0, 0, 0, 0)).toISOString()),
+    includeOrders
+      ? supabase
+          .from("orders")
+          .select("id", { count: "exact", head: true })
+          .eq("branch_id", branchId)
+          .not("status", "in", "(delivered,cancelled,refunded)")
+      : Promise.resolve({ count: 0 }),
+    includeRepairs
+      ? supabase
+          .from("repair_tickets")
+          .select("id", { count: "exact", head: true })
+          .eq("branch_id", branchId)
+          .not("status", "in", "(delivered,cancelled)")
+      : Promise.resolve({ count: 0 }),
+    includeInventory
+      ? supabase
+          .from("inventory_balances")
+          .select("on_hand_qty, reserved_qty, low_stock_threshold")
+          .eq("branch_id", branchId)
+      : Promise.resolve({ data: [] }),
+    includePos
+      ? supabase
+          .from("sales")
+          .select("total_paise, sold_at")
+          .eq("branch_id", branchId)
+          .gte("sold_at", new Date(new Date().setHours(0, 0, 0, 0)).toISOString())
+      : Promise.resolve({ data: [] }),
   ]);
 
-  const lowStockCount = (balances ?? []).filter(
+  const balances = balancesRes.data ?? [];
+  const recentSales = salesRes.data ?? [];
+
+  const lowStockCount = balances.filter(
     (b) => b.on_hand_qty - b.reserved_qty <= b.low_stock_threshold
   ).length;
-  const totalSalesTodayPaise = (recentSales ?? []).reduce((s, r) => s + r.total_paise, 0);
+  const totalSalesTodayPaise = recentSales.reduce((s, r) => s + r.total_paise, 0);
 
   return {
     branch,
-    openOrdersCount: openOrdersCount ?? 0,
-    openRepairsCount: openRepairsCount ?? 0,
+    openOrdersCount: ordersRes.count ?? 0,
+    openRepairsCount: repairsRes.count ?? 0,
     lowStockCount,
-    salesTodayCount: recentSales?.length ?? 0,
+    salesTodayCount: recentSales.length,
     totalSalesTodayPaise,
   };
 }

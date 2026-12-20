@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatInrFromPaise } from "@platform/business-logic";
 import type { FulfillmentType, OrderStatus, PaymentStatus } from "@platform/types";
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireAdminRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getOrdersDirectory } from "@/features/commerce/queries";
 import { getActiveCourierDirectoryOptions } from "@/features/settings/queries";
 import { Card, StatCard, cn } from "@platform/ui";
@@ -17,7 +17,7 @@ export default async function AdminOrdersPage({
 }: {
   searchParams: Promise<{ branchId?: string }>;
 }) {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/orders");
   const sp = await searchParams;
   const branchFilterId = sp.branchId || null;
 

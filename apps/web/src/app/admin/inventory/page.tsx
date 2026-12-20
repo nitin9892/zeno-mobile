@@ -1,6 +1,6 @@
 import { AlertTriangle, Boxes } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireAdminRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import { getInventoryOverview } from "@/features/inventory/queries";
 import {
   Alert,
@@ -17,7 +17,7 @@ import {
 import { AdjustInventoryModal } from "./adjust-modal";
 
 export default async function AdminInventoryPage() {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/inventory");
   const { balances, units, movements, branches, variants } = await getInventoryOverview();
 
   const lowStockCount = balances.filter(

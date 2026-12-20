@@ -5,8 +5,11 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { PermissionKey, RoleName } from "@platform/types";
 import {
+  canAccessAdminRoute,
+  canAccessStaffRoute,
   getDefaultPortalPath,
   resolveEffectiveBranchPermissions,
+  type StaffRouteKey,
 } from "@platform/business-logic";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -211,6 +214,14 @@ export function viewerHasBranchPermission(
   return branch ? branch.permissions.includes(permission) : false;
 }
 
+export function viewerHasAnyBranchPermission(
+  viewer: ViewerContext,
+  permission: PermissionKey
+): boolean {
+  if (viewer.isOrgOwner) return true;
+  return viewer.branchMemberships.some((b) => b.permissions.includes(permission));
+}
+
 export async function requireViewer(nextPath = "/account"): Promise<ViewerContext> {
   const viewer = await getViewerContext();
   if (!viewer) {
@@ -238,6 +249,49 @@ export async function requirePortalAccess(
         roles.has("sales_executive") ||
         roles.has("inventory_manager")
       : viewer.isOrgOwner || roles.has("branch_manager") || roles.has("technician");
+
+  if (!allowed) {
+    redirect("/unauthorized");
+  }
+
+  return viewer;
+}
+
+export async function requireStaffRouteAccess(
+  routeKey: StaffRouteKey
+): Promise<ViewerContext> {
+  const viewer = await requirePortalAccess("staff");
+  const active = viewer.activeBranch;
+  if (!viewer.isOrgOwner && !active) {
+    redirect("/unauthorized");
+  }
+
+  const allowed = canAccessStaffRoute(
+    {
+      isOrgOwner: viewer.isOrgOwner,
+      role: active?.role ?? viewer.orgRole,
+      permissions: active?.permissions ?? [],
+    },
+    routeKey
+  );
+
+  if (!allowed) {
+    redirect("/unauthorized");
+  }
+
+  return viewer;
+}
+
+export async function requireAdminRouteAccess(href: string): Promise<ViewerContext> {
+  const viewer = await requirePortalAccess("admin");
+  const allPerms = viewer.branchMemberships.flatMap((b) => b.permissions);
+  const allowed = canAccessAdminRoute(
+    {
+      isOrgOwner: viewer.isOrgOwner,
+      allPermissionsAcrossBranches: allPerms,
+    },
+    href
+  );
 
   if (!allowed) {
     redirect("/unauthorized");

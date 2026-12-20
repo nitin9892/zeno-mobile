@@ -1,6 +1,6 @@
 import { Building2 } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { requirePortalAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
+import { requireAdminRouteAccess, viewerHasBranchPermission } from "@/lib/auth/dal";
 import {
   Badge,
   Button,
@@ -16,7 +16,7 @@ import { toggleBranchStatusAction } from "./actions";
 import { CreateBranchModal, EditBranchCapabilitiesModal } from "./branch-form";
 
 export default async function AdminBranchesPage() {
-  const viewer = await requirePortalAccess("admin");
+  const viewer = await requireAdminRouteAccess("/admin/branches");
   const supabase = await createSupabaseServerClient();
 
   const { data: branches } = await supabase
