@@ -15,6 +15,7 @@ import type {
 import { getPublicEnv } from "@/lib/env";
 import { readCartCookie } from "@/lib/cart/cookie";
 import { getPublicCatalogueImageUrl } from "@/features/catalogue/queries";
+import { getStorefrontPickupSettings } from "@/features/settings/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
   HydratedCart,
@@ -27,11 +28,14 @@ export async function getHydratedCart(): Promise<HydratedCart> {
   const cookieCart = await readCartCookie();
   const supabase = await createSupabaseServerClient();
 
-  const { data: branchesRaw } = await supabase
-    .from("storefront_branches_v")
-    .select("id, code, name, city, supports_pickup, supports_pan_india_shipping")
-    .eq("supports_retail", true)
-    .order("name");
+  const [{ data: branchesRaw }, pickupSettings] = await Promise.all([
+    supabase
+      .from("storefront_branches_v")
+      .select("id, code, name, city, supports_pickup, supports_pan_india_shipping")
+      .eq("supports_retail", true)
+      .order("name"),
+    getStorefrontPickupSettings(),
+  ]);
 
   const branches: StorefrontBranchOption[] = (branchesRaw ?? [])
     .filter(
@@ -55,12 +59,27 @@ export async function getHydratedCart(): Promise<HydratedCart> {
     branches[0];
 
   const selectedBranchId = selectedBranch?.id ?? "";
+  const selectedBranchPickupAllowed =
+    pickupSettings.storeCollectEnabled && Boolean(selectedBranch?.supportsPickup);
+  const selectedBranchDeliveryAllowed = Boolean(selectedBranch?.supportsPanIndiaShipping);
+
   const fulfillmentType: FulfillmentType =
-    cookieCart.fulfillmentType === "delivery" && selectedBranch?.supportsPanIndiaShipping
-      ? "delivery"
-      : selectedBranch?.supportsPickup === false && selectedBranch?.supportsPanIndiaShipping
+    cookieCart.fulfillmentType === "pickup" && selectedBranchPickupAllowed
+      ? "pickup"
+      : cookieCart.fulfillmentType === "delivery" && selectedBranchDeliveryAllowed
         ? "delivery"
-        : cookieCart.fulfillmentType;
+        : selectedBranchDeliveryAllowed
+          ? "delivery"
+          : selectedBranchPickupAllowed
+            ? "pickup"
+            : cookieCart.fulfillmentType;
+
+  const fulfillmentDisabledReason =
+    !selectedBranchPickupAllowed && !selectedBranchDeliveryAllowed
+      ? "Selected branch currently has both Store Collect and Delivery disabled."
+      : fulfillmentType === "pickup" && !selectedBranchPickupAllowed
+        ? "Store Collect is currently disabled. Please select Delivery."
+        : undefined;
 
   if (cookieCart.items.length === 0) {
     return {
@@ -301,12 +320,18 @@ export async function getHydratedCart(): Promise<HydratedCart> {
     taxPaise,
     shippingPaise,
     totalPaise,
-    canCheckout: lines.length > 0 && Boolean(selectedBranchId) && !hasBlockingStock,
+    canCheckout:
+      lines.length > 0 &&
+      Boolean(selectedBranchId) &&
+      !hasBlockingStock &&
+      !fulfillmentDisabledReason,
     blockingReason: !selectedBranchId
       ? "No active retail branch available."
-      : hasBlockingStock
-        ? "One or more cart items exceed available stock at the selected branch."
-        : undefined,
+      : fulfillmentDisabledReason
+        ? fulfillmentDisabledReason
+        : hasBlockingStock
+          ? "One or more cart items exceed available stock at the selected branch."
+          : undefined,
   };
 }
 
@@ -342,6 +367,8 @@ export async function lookupPublicOrderReceipt(
         payment_method: PaymentMethod;
         courier_name: string | null;
         tracking_awb: string | null;
+        surprise_gift_included?: boolean;
+        surprise_gift_note?: string | null;
         subtotal_paise: number;
         discount_paise: number;
         tax_paise: number;
@@ -381,6 +408,8 @@ export async function lookupPublicOrderReceipt(
         courierName: data.order.courier_name,
         trackingAwb: data.order.tracking_awb,
         paymentRef: payRef,
+        surpriseGiftIncluded: Boolean(data.order.surprise_gift_included),
+        surpriseGiftNote: data.order.surprise_gift_note ?? null,
         subtotalPaise: data.order.subtotal_paise,
         discountPaise: data.order.discount_paise,
         taxPaise: data.order.tax_paise,
@@ -476,7 +505,7 @@ export async function getOrdersDirectory(branchFilterId?: string | null) {
     .select(
       `
       id, branch_id, order_number, fulfillment_type, status, payment_status, payment_method,
-      shipping_address, courier_name, tracking_awb, subtotal_paise, tax_paise, shipping_paise, total_paise,
+      shipping_address, courier_name, tracking_awb, surprise_gift_included, surprise_gift_note, subtotal_paise, tax_paise, shipping_paise, total_paise,
       placed_at, fulfilled_at, notes,
       branches ( id, code, name ),
       customers ( id, full_name, phone, email ),
@@ -547,7 +576,7 @@ export async function getPaymentsAndRefundsLedger(branchFilterId?: string | null
     .from("payments")
     .select(
       `
-      id, branch_id, order_id, sale_id, method, status, amount_paise, provider, provider_ref, paid_at, notes,
+      id, branch_id, order_id, sale_id, method, status, amount_paise, provider, provider_ref, payment_proof_path, paid_at, notes,
       branches ( code, name ),
       customers ( full_name, phone ),
       orders ( order_number ),
@@ -567,9 +596,42 @@ export async function getPaymentsAndRefundsLedger(branchFilterId?: string | null
     supabase.from("branches").select("id, code, name").eq("is_active", true).order("name"),
   ]);
 
+  const paymentRows = payments ?? [];
+  const uniqueProofPaths = Array.from(
+    new Set(
+      paymentRows
+        .map((p) => p.payment_proof_path)
+        .filter((path): path is string => typeof path === "string" && path.length > 0)
+    )
+  );
+
+  const proofUrlsByPaymentId: Record<string, string> = {};
+  if (uniqueProofPaths.length > 0) {
+    const { data: signedUrls } = await supabase.storage
+      .from("private-operations")
+      .createSignedUrls(uniqueProofPaths, 900);
+    if (signedUrls) {
+      const urlByPath = new Map<string, string>();
+      for (const item of signedUrls) {
+        if (item.path && item.signedUrl) {
+          urlByPath.set(item.path, item.signedUrl);
+        }
+      }
+      for (const p of paymentRows) {
+        if (p.payment_proof_path) {
+          const signedUrl = urlByPath.get(p.payment_proof_path);
+          if (signedUrl) {
+            proofUrlsByPaymentId[p.id] = signedUrl;
+          }
+        }
+      }
+    }
+  }
+
   return {
-    payments: payments ?? [],
+    payments: paymentRows,
     branches: branches ?? [],
+    proofUrlsByPaymentId,
   };
 }
 

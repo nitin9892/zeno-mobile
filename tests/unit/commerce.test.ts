@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { placeOnlineOrderSchema } from "@platform/validation";
+import {
+  courierPartnerConfigSchema,
+  paymentGatewayConfigSchema,
+  placeOnlineOrderSchema,
+} from "@platform/validation";
 import {
   calculateShippingPaise,
   canTransitionOrderStatus,
@@ -74,7 +78,7 @@ describe("Stage 5 commerce business logic", () => {
     expect(() => normalizeIndianPhone("1234567890")).toThrow();
   });
 
-  it("enforces UTR / transaction reference on manual bank_transfer checkout orders", () => {
+  it("enforces UTR or payment screenshot proof on manual bank_transfer checkout orders", () => {
     const base = {
       branchId: "019b0000-0000-7000-8000-000000000101",
       fulfillmentType: "pickup" as const,
@@ -86,7 +90,50 @@ describe("Stage 5 commerce business logic", () => {
     expect(placeOnlineOrderSchema.safeParse({ ...base, paymentRef: "" }).success).toBe(false);
     expect(placeOnlineOrderSchema.safeParse({ ...base, paymentRef: "123" }).success).toBe(false);
     expect(
+      placeOnlineOrderSchema.safeParse({
+        ...base,
+        paymentRef: "",
+        hasPaymentProof: true,
+      }).success
+    ).toBe(true);
+    expect(
+      placeOnlineOrderSchema.safeParse({
+        ...base,
+        paymentRef: "123",
+        hasPaymentProof: true,
+      }).success
+    ).toBe(false);
+    expect(
       placeOnlineOrderSchema.safeParse({ ...base, paymentRef: "435512349876" }).success
     ).toBe(true);
+  });
+
+  it("validates Owner payment QR path and Store Collect Surprise Gift configuration", () => {
+    const payParsed = paymentGatewayConfigSchema.safeParse({
+      organizationId: "019b0000-0000-7000-8000-000000000101",
+      provider: "manual_upi_bank",
+      displayName: "Store UPI / QR",
+      isEnabled: true,
+      isDefault: true,
+      mode: "live",
+      upiId: "zeno@okaxis",
+      qrCodePath: "019b0000-0000-7000-8000-000000000101/payment-qr/qr.png",
+      requireUtrNumber: true,
+    });
+    expect(payParsed.success).toBe(true);
+
+    const courierParsed = courierPartnerConfigSchema.safeParse({
+      organizationId: "019b0000-0000-7000-8000-000000000101",
+      provider: "store_collect",
+      displayName: "Store Collect (Branch Pickup)",
+      isEnabled: false,
+      isDefault: false,
+      mode: "live",
+      surpriseGiftEnabled: true,
+      surpriseGiftTitle: "Free Tempered Glass + Pouch",
+      surpriseGiftDescription: "Free gift on Store Collect pickup.",
+      surpriseGiftMinOrderRupees: 15000,
+    });
+    expect(courierParsed.success).toBe(true);
   });
 });

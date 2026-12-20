@@ -1,6 +1,7 @@
 import "server-only";
 
 import { mergeBrandConfig, type BrandConfig } from "@platform/config";
+import { getPublicCatalogueImageUrl } from "@/features/catalogue/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface OrganizationSettingsDTO {
@@ -59,9 +60,20 @@ export interface StorefrontPaymentOptionDTO {
     accountNumberPublic?: string;
     ifscCode?: string;
     instructions?: string;
+    qrCodePath?: string;
+    qrCodeUrl?: string;
     requireUtrNumber?: boolean;
     codMaxOrderRupees?: number;
   };
+}
+
+export interface StorefrontPickupSettingsDTO {
+  storeCollectEnabled: boolean;
+  storeCollectLabel: string;
+  surpriseGiftEnabled: boolean;
+  surpriseGiftTitle: string;
+  surpriseGiftDescription: string;
+  surpriseGiftMinOrderPaise: number;
 }
 
 export async function getOrganizationSettings(): Promise<OrganizationSettingsDTO | null> {
@@ -189,6 +201,7 @@ export async function getStorefrontPaymentOptions(): Promise<StorefrontPaymentOp
       row.public_details && typeof row.public_details === "object" && !Array.isArray(row.public_details)
         ? (row.public_details as Record<string, unknown>)
         : {};
+    const qrPath = typeof det.qrCodePath === "string" ? det.qrCodePath.trim() : "";
     return {
       provider: row.provider,
       displayName: row.display_name,
@@ -203,10 +216,45 @@ export async function getStorefrontPaymentOptions(): Promise<StorefrontPaymentOp
           typeof det.accountNumberPublic === "string" ? det.accountNumberPublic : undefined,
         ifscCode: typeof det.ifscCode === "string" ? det.ifscCode : undefined,
         instructions: typeof det.instructions === "string" ? det.instructions : undefined,
+        qrCodePath: qrPath || undefined,
+        qrCodeUrl: qrPath ? getPublicCatalogueImageUrl(qrPath) : undefined,
         requireUtrNumber: det.requireUtrNumber !== false,
         codMaxOrderRupees:
           typeof det.codMaxOrderRupees === "number" ? det.codMaxOrderRupees : undefined,
       },
     };
   });
+}
+
+export async function getStorefrontPickupSettings(): Promise<StorefrontPickupSettingsDTO> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("storefront_pickup_settings")
+    .select(
+      "store_collect_enabled, store_collect_label, surprise_gift_enabled, surprise_gift_title, surprise_gift_description, surprise_gift_min_order_paise"
+    )
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (!data) {
+    return {
+      storeCollectEnabled: true,
+      storeCollectLabel: "Store Collect (Branch Pickup)",
+      surpriseGiftEnabled: false,
+      surpriseGiftTitle: "Complimentary Store Collect Surprise Gift",
+      surpriseGiftDescription:
+        "Pick up your device at our store counter and receive a surprise gift!",
+      surpriseGiftMinOrderPaise: 0,
+    };
+  }
+
+  return {
+    storeCollectEnabled: data.store_collect_enabled,
+    storeCollectLabel: data.store_collect_label,
+    surpriseGiftEnabled: data.surprise_gift_enabled,
+    surpriseGiftTitle: data.surprise_gift_title,
+    surpriseGiftDescription: data.surprise_gift_description,
+    surpriseGiftMinOrderPaise: data.surprise_gift_min_order_paise,
+  };
 }

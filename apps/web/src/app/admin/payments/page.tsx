@@ -21,7 +21,10 @@ import {
   cn,
 } from "@platform/ui";
 import { IssueRefundModal } from "./refund-modal";
-import { ManualPaymentVerifyActions } from "./verify-payment-actions";
+import {
+  ManualPaymentVerifyActions,
+  PaymentProofPreviewButton,
+} from "./verify-payment-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +37,9 @@ export default async function AdminPaymentsPage({
   const sp = await searchParams;
   const branchFilterId = sp.branchId || null;
 
-  const { payments, branches } = await getPaymentsAndRefundsLedger(branchFilterId);
+  const { payments, branches, proofUrlsByPaymentId } = await getPaymentsAndRefundsLedger(
+    branchFilterId
+  );
 
   const totalCapturedPaise = payments
     .filter((p) => ["captured", "partially_refunded", "refunded"].includes(p.status))
@@ -165,6 +170,14 @@ export default async function AdminPaymentsPage({
                           <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
                             {p.provider_ref}
                           </p>
+                        ) : null}
+                        {proofUrlsByPaymentId[p.id] ? (
+                          <div>
+                            <PaymentProofPreviewButton
+                              proofUrl={proofUrlsByPaymentId[p.id]!}
+                              utrRef={p.provider_ref}
+                            />
+                          </div>
                         ) : null}
                       </TableCell>
                       <TableCell>

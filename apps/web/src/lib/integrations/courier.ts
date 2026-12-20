@@ -14,6 +14,13 @@ export async function testCourierPartnerConnection(input: {
   accountCode?: string;
   pickupLocationCode?: string;
 }): Promise<CourierConnectionTestResult> {
+  if (input.provider === "store_collect") {
+    return {
+      status: "valid",
+      message: "Store Collect fulfillment toggle and Surprise Gift rules require no external API keys.",
+    };
+  }
+
   if (input.provider === "manual_dispatch") {
     return {
       status: "valid",

@@ -41,11 +41,14 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
 
     await page.goto("/cart");
     await expect(page.getByText("iPhone 15")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Store Collect/i })).toBeVisible();
     await page.getByRole("link", { name: /Proceed to Checkout/i }).click();
     await expect(page).toHaveURL(/\/checkout/);
 
     await page.locator("#co-pay-method").selectOption("bank_transfer");
     await expect(page.locator("#co-utr")).toBeVisible();
+    await expect(page.locator("#co-proof-file")).toBeAttached();
+    await expect(page.getByText(/Choose Screenshot/i)).toBeVisible();
   });
 
   test("Public Repair Booking, Track Repair, Daily Deals, and Exchange portals render and enforce branch rules", async ({
@@ -95,6 +98,12 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
 
     const badDealSync = await request.post("/api/internal/deals/sync");
     expect(badDealSync.status()).toBe(401);
+
+    const badCheckout = await request.post("/api/checkout", {
+      headers: { "content-type": "application/json" },
+      data: JSON.stringify({ branchId: "invalid" }),
+    });
+    expect(badCheckout.status()).toBe(400);
   });
 
   test("All Admin, Staff, Technician, and Customer Account routes enforce server-side auth redirects", async ({

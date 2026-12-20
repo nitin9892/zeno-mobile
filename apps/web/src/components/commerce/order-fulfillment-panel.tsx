@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, PackageCheck, Truck, XCircle } from "lucide-react";
+import { CheckCircle2, Gift, PackageCheck, Truck, XCircle } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
 import type { FulfillmentType, OrderStatus, PaymentStatus } from "@platform/types";
 import {
@@ -46,6 +46,8 @@ export interface OrderListRow {
   placedAt: string;
   itemsSummary: string;
   shippingCity: string | null;
+  surpriseGiftIncluded?: boolean;
+  surpriseGiftNote?: string | null;
 }
 
 const STATUS_BADGE_MAP: Record<OrderStatus, "neutral" | "champagne" | "signal" | "success" | "warning" | "danger"> = {
@@ -205,6 +207,12 @@ export function OrderFulfillmentPanel({
                         {order.shippingCity ? ` → ${order.shippingCity}` : ""}
                         {order.trackingAwb ? ` · AWB ${order.trackingAwb}` : ""}
                       </p>
+                      {order.surpriseGiftIncluded ? (
+                        <Badge variant="champagne" className="mt-1 inline-flex items-center gap-1">
+                          <Gift className="h-3 w-3" aria-hidden="true" />
+                          {order.surpriseGiftNote || "Surprise Gift"}
+                        </Badge>
+                      ) : null}
                     </TableCell>
                     <TableCell>
                       <Badge variant={STATUS_BADGE_MAP[order.status]} className="capitalize">

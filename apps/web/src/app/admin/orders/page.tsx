@@ -57,6 +57,8 @@ export default async function AdminOrdersPage({
       placedAt: o.placed_at,
       itemsSummary,
       shippingCity: addr?.city ?? null,
+      surpriseGiftIncluded: Boolean(o.surprise_gift_included),
+      surpriseGiftNote: o.surprise_gift_note ?? null,
     };
   });
 

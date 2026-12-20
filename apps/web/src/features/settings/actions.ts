@@ -16,6 +16,7 @@ import {
   encryptIntegrationSecrets,
   maskSecretHint,
 } from "@/lib/integrations/settings-crypto";
+import { getPublicCatalogueImageUrl } from "@/features/catalogue/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface SettingsActionState {
@@ -232,6 +233,7 @@ export async function savePaymentGatewayAction(
       accountNumberPublic: d.accountNumberPublic ?? "",
       ifscCode: d.ifscCode ?? "",
       instructions: d.instructions ?? "",
+      qrCodePath: d.qrCodePath ?? "",
       requireUtrNumber: d.requireUtrNumber,
     },
     newSecrets: {
@@ -245,8 +247,63 @@ export async function savePaymentGatewayAction(
   revalidatePath("/admin/settings");
   revalidatePath("/admin/settings/payments");
   revalidatePath("/checkout");
+  revalidatePath("/cart");
   revalidatePath("/admin/audit-logs");
   return result;
+}
+
+const QR_ALLOWED_MIME: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+export async function uploadPaymentQrCodeAction(formData: FormData): Promise<{
+  error?: string;
+  qrCodePath?: string;
+  qrCodeUrl?: string;
+}> {
+  const viewer = await requireViewer();
+  if (!canViewerManageSettings(viewer)) {
+    return { error: "Missing settings.manage permission to upload QR image." };
+  }
+
+  const organizationId = String(formData.get("organizationId") ?? "").trim();
+  const provider = String(formData.get("provider") ?? "manual_upi_bank").trim();
+  const file = formData.get("file");
+
+  if (!/^[0-9a-fA-F-]{36}$/.test(organizationId)) {
+    return { error: "Valid organization ID required." };
+  }
+  if (!(file instanceof File) || file.size <= 0) {
+    return { error: "Select a QR code PNG, JPG, or WebP image first." };
+  }
+  if (!QR_ALLOWED_MIME[file.type]) {
+    return { error: "Only PNG, JPG, or WebP images are supported for payment QR." };
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    return { error: "QR image must be 2 MB or smaller." };
+  }
+
+  const ext = QR_ALLOWED_MIME[file.type] ?? "png";
+  const storagePath = `${organizationId}/payment-qr/${provider.replace(/[^a-z0-9_-]/gi, "")}-${Date.now()}.${ext}`;
+  const supabase = await createSupabaseServerClient();
+
+  const { error } = await supabase.storage
+    .from("public-catalogue")
+    .upload(storagePath, await file.arrayBuffer(), {
+      contentType: file.type,
+      upsert: false,
+    });
+
+  if (error) {
+    return { error: `QR upload failed: ${error.message}` };
+  }
+
+  return {
+    qrCodePath: storagePath,
+    qrCodeUrl: getPublicCatalogueImageUrl(storagePath),
+  };
 }
 
 export async function saveCourierPartnerAction(
@@ -280,6 +337,10 @@ export async function saveCourierPartnerAction(
       trackingUrlTemplate: d.trackingUrlTemplate ?? "",
       codSupported: d.codSupported,
       insuredAirDefault: d.insuredAirDefault,
+      surpriseGiftEnabled: d.surpriseGiftEnabled,
+      surpriseGiftTitle: d.surpriseGiftTitle ?? "",
+      surpriseGiftDescription: d.surpriseGiftDescription ?? "",
+      surpriseGiftMinOrderRupees: d.surpriseGiftMinOrderRupees,
     },
     newSecrets: {
       apiTokenOrPassword: d.apiTokenOrPassword,
@@ -293,6 +354,8 @@ export async function saveCourierPartnerAction(
   revalidatePath("/admin/settings/couriers");
   revalidatePath("/admin/orders");
   revalidatePath("/staff/orders");
+  revalidatePath("/cart");
+  revalidatePath("/checkout");
   revalidatePath("/admin/audit-logs");
   return result;
 }

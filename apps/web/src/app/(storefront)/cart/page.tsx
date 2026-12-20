@@ -1,10 +1,14 @@
 import { getHydratedCart } from "@/features/commerce/queries";
+import { getStorefrontPickupSettings } from "@/features/settings/queries";
 import { CartClient } from "./cart-client";
 
 export const dynamic = "force-dynamic";
 
 export default async function CartPage() {
-  const cart = await getHydratedCart();
+  const [cart, pickupSettings] = await Promise.all([
+    getHydratedCart(),
+    getStorefrontPickupSettings(),
+  ]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
@@ -15,7 +19,7 @@ export default async function CartPage() {
         </p>
       </div>
 
-      <CartClient cart={cart} />
+      <CartClient cart={cart} pickupSettings={pickupSettings} />
     </div>
   );
 }

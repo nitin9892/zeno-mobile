@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getViewerContext } from "@/lib/auth/dal";
 import { getHydratedCart, lookupPublicOrderReceipt } from "@/features/commerce/queries";
-import { getStorefrontPaymentOptions } from "@/features/settings/queries";
+import { getStorefrontPaymentOptions, getStorefrontPickupSettings } from "@/features/settings/queries";
 import { Alert, buttonVariants } from "@platform/ui";
 import { CheckoutClient, OrderConfirmationReceipt } from "./checkout-client";
 
@@ -41,10 +41,11 @@ export default async function CheckoutPage({
     );
   }
 
-  const [cart, viewer, paymentOptions] = await Promise.all([
+  const [cart, viewer, paymentOptions, pickupSettings] = await Promise.all([
     getHydratedCart(),
     getViewerContext(),
     getStorefrontPaymentOptions(),
+    getStorefrontPickupSettings(),
   ]);
 
   return (
@@ -67,6 +68,7 @@ export default async function CheckoutPage({
         <CheckoutClient
           cart={cart}
           paymentOptions={paymentOptions}
+          pickupSettings={pickupSettings}
           defaultName={viewer?.fullName}
           defaultEmail={viewer?.email}
         />

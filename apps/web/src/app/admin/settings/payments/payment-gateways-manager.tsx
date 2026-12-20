@@ -4,10 +4,13 @@ import { useState, useTransition } from "react";
 import {
   CheckCircle2,
   CreditCard,
+  ImagePlus,
   KeyRound,
   Landmark,
   PlugZap,
+  QrCode,
   ShieldCheck,
+  Trash2,
   XCircle,
 } from "lucide-react";
 import {
@@ -28,6 +31,7 @@ import {
 import {
   savePaymentGatewayAction,
   testPaymentGatewayConnectionAction,
+  uploadPaymentQrCodeAction,
 } from "@/features/settings/actions";
 import type { OrganizationIntegrationDTO } from "@/features/settings/queries";
 
@@ -125,15 +129,18 @@ const GATEWAY_PRESETS: GatewayPreset[] = [
 export function PaymentGatewaysManager({
   organizationId,
   existingIntegrations,
+  qrUrlsByProvider = {},
   canManage,
 }: {
   organizationId: string;
   existingIntegrations: OrganizationIntegrationDTO[];
+  qrUrlsByProvider?: Record<string, string>;
   canManage: boolean;
 }) {
   const [selectedProvider, setSelectedProvider] =
     useState<GatewayPreset["provider"]>("manual_upi_bank");
   const [feedback, setFeedback] = useState<{ error?: string; success?: string } | null>(null);
+  const [qrUploading, setQrUploading] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const existingMap = new Map(existingIntegrations.map((i) => [i.provider, i]));
@@ -165,6 +172,8 @@ export function PaymentGatewaysManager({
         pub.instructions ??
           "Transfer the exact order total via UPI / IMPS / NEFT and submit the 12-digit UTR or Transaction Number below for fast verification."
       ),
+      qrCodePath: String(pub.qrCodePath ?? ""),
+      qrCodePreviewUrl: qrUrlsByProvider[provider] ?? "",
       requireUtrNumber: pub.requireUtrNumber !== false,
       apiSecret: "",
       webhookSecret: "",
@@ -177,6 +186,35 @@ export function PaymentGatewaysManager({
     setSelectedProvider(provider);
     setForm(buildFormState(provider));
     setFeedback(null);
+  }
+
+  async function handleQrFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setFeedback(null);
+    setQrUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("organizationId", organizationId);
+      fd.append("provider", selectedProvider);
+      fd.append("file", file);
+      const res = await uploadPaymentQrCodeAction(fd);
+      if (res.error || !res.qrCodePath) {
+        setFeedback({ error: res.error ?? "QR upload failed." });
+      } else {
+        setForm((prev) => ({
+          ...prev,
+          qrCodePath: res.qrCodePath!,
+          qrCodePreviewUrl: res.qrCodeUrl ?? "",
+        }));
+        setFeedback({
+          success: "QR Code uploaded! Click 'Save Payment Settings' below to publish it to checkout.",
+        });
+      }
+    } finally {
+      setQrUploading(false);
+      e.target.value = "";
+    }
   }
 
   const currentRow = existingMap.get(selectedProvider);
@@ -206,6 +244,7 @@ export function PaymentGatewaysManager({
         accountNumberPublic: form.accountNumberPublic,
         ifscCode: form.ifscCode,
         instructions: form.instructions,
+        qrCodePath: form.qrCodePath,
         requireUtrNumber: form.requireUtrNumber,
       });
       setFeedback(res);
@@ -436,6 +475,59 @@ export function PaymentGatewaysManager({
                       onChange={(e) => setForm((p) => ({ ...p, instructions: e.target.value }))}
                     />
                   </Field>
+
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/70 p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div className="space-y-2">
+                        <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                          <QrCode className="h-4 w-4 text-[var(--accent-champagne)]" aria-hidden="true" />
+                          Store Payment QR Code (Optional)
+                        </p>
+                        <p className="text-xs text-[var(--text-secondary)]">
+                          Upload your UPI QR code image (PNG/JPG/WebP, max 2 MB) so customers can scan directly on the checkout screen.
+                        </p>
+                        {canManage ? (
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-medium hover:border-[var(--accent-champagne)]">
+                              <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>{qrUploading ? "Uploading QR..." : "Upload QR Image"}</span>
+                              <input
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                disabled={qrUploading}
+                                onChange={handleQrFileChange}
+                                className="sr-only"
+                              />
+                            </label>
+                            {form.qrCodePath ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                onClick={() =>
+                                  setForm((p) => ({ ...p, qrCodePath: "", qrCodePreviewUrl: "" }))
+                                }
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                Remove QR
+                              </Button>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+
+                      {form.qrCodePreviewUrl ? (
+                        <div className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-white p-2">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={form.qrCodePreviewUrl}
+                            alt="Uploaded Store Payment QR Code"
+                            className="h-28 w-28 object-contain"
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
                 </div>
               ) : preset.kind === "gateway" ? (
                 <div className="grid gap-4 sm:grid-cols-2">

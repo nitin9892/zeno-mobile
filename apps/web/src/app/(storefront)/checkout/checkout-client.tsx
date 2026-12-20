@@ -3,8 +3,19 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Landmark, Lock, MapPin, ShieldCheck, Truck } from "lucide-react";
-import { formatInrFromPaise } from "@platform/business-logic";
+import {
+  CheckCircle2,
+  Gift,
+  Landmark,
+  Lock,
+  MapPin,
+  QrCode,
+  ShieldCheck,
+  Truck,
+  Upload,
+  X,
+} from "lucide-react";
+import { calculateShippingPaise, formatInrFromPaise } from "@platform/business-logic";
 import type { FulfillmentType } from "@platform/types";
 import {
   Alert,
@@ -20,30 +31,53 @@ import {
   Textarea,
   buttonVariants,
 } from "@platform/ui";
-import { placeOnlineOrderAction } from "@/features/commerce/actions";
 import type { HydratedCart } from "@/features/commerce/types";
-import type { StorefrontPaymentOptionDTO } from "@/features/settings/queries";
+import type {
+  StorefrontPaymentOptionDTO,
+  StorefrontPickupSettingsDTO,
+} from "@/features/settings/queries";
 
 export function CheckoutClient({
   cart,
   paymentOptions = [],
+  pickupSettings,
   defaultName,
   defaultEmail,
 }: {
   cart: HydratedCart;
   paymentOptions?: StorefrontPaymentOptionDTO[];
+  pickupSettings?: StorefrontPickupSettingsDTO;
   defaultName?: string | null;
   defaultEmail?: string | null;
 }) {
+  const pickupConfig: StorefrontPickupSettingsDTO = pickupSettings ?? {
+    storeCollectEnabled: true,
+    storeCollectLabel: "Store Collect (Branch Pickup)",
+    surpriseGiftEnabled: false,
+    surpriseGiftTitle: "Complimentary Store Collect Surprise Gift",
+    surpriseGiftDescription: "",
+    surpriseGiftMinOrderPaise: 0,
+  };
   const router = useRouter();
   const [branchId, setBranchId] = React.useState(cart.selectedBranchId);
-  const [fulfillmentType, setFulfillmentType] = React.useState<FulfillmentType>(
-    cart.fulfillmentType
-  );
+  const initialFulfillment: FulfillmentType =
+    cart.fulfillmentType === "pickup" && !pickupConfig.storeCollectEnabled
+      ? "delivery"
+      : cart.fulfillmentType;
+  const [fulfillmentType, setFulfillmentType] = React.useState<FulfillmentType>(initialFulfillment);
   const [paymentMethod, setPaymentMethod] = React.useState<
     "pay_at_branch" | "cash_on_delivery" | "bank_transfer" | "upi" | "card"
-  >(cart.fulfillmentType === "pickup" ? "pay_at_branch" : "cash_on_delivery");
+  >(initialFulfillment === "pickup" ? "pay_at_branch" : "cash_on_delivery");
   const [paymentRef, setPaymentRef] = React.useState("");
+  const [proofFile, setProofFile] = React.useState<File | null>(null);
+  const [proofPreviewUrl, setProofPreviewUrl] = React.useState<string | null>(null);
+  const proofInputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (proofPreviewUrl) URL.revokeObjectURL(proofPreviewUrl);
+    };
+  }, [proofPreviewUrl]);
 
   const [customerName, setCustomerName] = React.useState(defaultName ?? "");
   const [customerPhone, setCustomerPhone] = React.useState("");
@@ -62,8 +96,18 @@ export function CheckoutClient({
 
   const activeBranch = cart.branches.find((b) => b.id === branchId) ?? cart.branches[0];
   const manualPayOption = paymentOptions.find((o) => o.provider === "manual_upi_bank");
+  const canUseStoreCollect =
+    pickupConfig.storeCollectEnabled && (activeBranch ? activeBranch.supportsPickup : false);
+  const effectiveShippingPaise = calculateShippingPaise(fulfillmentType, cart.subtotalPaise);
+  const effectiveTotalPaise = cart.subtotalPaise + effectiveShippingPaise;
+  const giftQualifies =
+    fulfillmentType === "pickup" &&
+    pickupConfig.storeCollectEnabled &&
+    pickupConfig.surpriseGiftEnabled &&
+    effectiveTotalPaise >= pickupConfig.surpriseGiftMinOrderPaise;
 
   function handleFulfillmentSwitch(next: FulfillmentType) {
+    if (next === "pickup" && !canUseStoreCollect) return;
     setFulfillmentType(next);
     if (next === "pickup" && paymentMethod === "cash_on_delivery") {
       setPaymentMethod("pay_at_branch");
@@ -73,9 +117,50 @@ export function CheckoutClient({
     }
   }
 
+  function handleBranchSwitch(nextBranchId: string) {
+    setBranchId(nextBranchId);
+    const nextBranch = cart.branches.find((b) => b.id === nextBranchId);
+    const nextPickupAllowed =
+      pickupConfig.storeCollectEnabled && Boolean(nextBranch?.supportsPickup);
+    if (fulfillmentType === "pickup" && !nextPickupAllowed && nextBranch?.supportsPanIndiaShipping) {
+      handleFulfillmentSwitch("delivery");
+    }
+  }
+
+  function handleProofFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setError(null);
+    const file = e.target.files?.[0] ?? null;
+    if (!file) {
+      clearProofFile();
+      return;
+    }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Payment screenshot must be JPG, PNG, or WebP format.");
+      if (proofInputRef.current) proofInputRef.current.value = "";
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setError("Payment screenshot must be 4 MB or smaller.");
+      if (proofInputRef.current) proofInputRef.current.value = "";
+      return;
+    }
+    setProofFile(file);
+    setProofPreviewUrl(URL.createObjectURL(file));
+  }
+
+  function clearProofFile() {
+    setProofFile(null);
+    setProofPreviewUrl(null);
+    if (proofInputRef.current) proofInputRef.current.value = "";
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (fulfillmentType === "pickup" && !canUseStoreCollect) {
+      setError("Store Collect is currently disabled for the selected branch.");
+      return;
+    }
     startTransition(async () => {
       const payload = {
         branchId,
@@ -103,17 +188,36 @@ export function CheckoutClient({
             : undefined,
       };
 
-      const res = await placeOnlineOrderAction(payload);
-      if (res.error || !res.orderNumber || !res.trackingToken) {
-        setError(res.error ?? "Unable to confirm order.");
-        return;
-      }
+      try {
+        const formData = new FormData();
+        formData.append("payload", JSON.stringify(payload));
+        if (proofFile && (paymentMethod === "bank_transfer" || paymentMethod === "upi")) {
+          formData.append("paymentScreenshot", proofFile);
+        }
 
-      router.push(
-        `/checkout?order=${encodeURIComponent(res.orderNumber)}&token=${encodeURIComponent(
-          res.trackingToken
-        )}`
-      );
+        const response = await fetch("/api/checkout", {
+          method: "POST",
+          body: formData,
+        });
+        const res = (await response.json()) as {
+          error?: string;
+          orderNumber?: string;
+          trackingToken?: string;
+        };
+
+        if (!response.ok || res.error || !res.orderNumber || !res.trackingToken) {
+          setError(res.error ?? "Unable to confirm order.");
+          return;
+        }
+
+        router.push(
+          `/checkout?order=${encodeURIComponent(res.orderNumber)}&token=${encodeURIComponent(
+            res.trackingToken
+          )}`
+        );
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Unable to submit order.");
+      }
     });
   }
 
@@ -172,7 +276,7 @@ export function CheckoutClient({
                 <Select
                   id="co-branch"
                   value={branchId}
-                  onChange={(e) => setBranchId(e.target.value)}
+                  onChange={(e) => handleBranchSwitch(e.target.value)}
                 >
                   {cart.branches.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -188,11 +292,15 @@ export function CheckoutClient({
                     type="button"
                     size="sm"
                     variant={fulfillmentType === "pickup" ? "primary" : "outline"}
-                    disabled={activeBranch ? !activeBranch.supportsPickup : false}
+                    disabled={!canUseStoreCollect}
                     onClick={() => handleFulfillmentSwitch("pickup")}
                   >
-                    <MapPin className="h-3.5 w-3.5" />
-                    Pickup
+                    <MapPin className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">
+                      {pickupConfig.storeCollectEnabled
+                        ? pickupConfig.storeCollectLabel
+                        : "Store Collect (Off)"}
+                    </span>
                   </Button>
                   <Button
                     type="button"
@@ -201,12 +309,52 @@ export function CheckoutClient({
                     disabled={activeBranch ? !activeBranch.supportsPanIndiaShipping : false}
                     onClick={() => handleFulfillmentSwitch("delivery")}
                   >
-                    <Truck className="h-3.5 w-3.5" />
+                    <Truck className="h-3.5 w-3.5 shrink-0" />
                     Delivery
                   </Button>
                 </div>
+                {!pickupConfig.storeCollectEnabled ? (
+                  <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                    Store Collect is currently disabled by store management.
+                  </p>
+                ) : null}
               </Field>
             </div>
+
+            {pickupConfig.storeCollectEnabled && pickupConfig.surpriseGiftEnabled ? (
+              <div
+                className={
+                  giftQualifies
+                    ? "flex items-start gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-900 dark:text-emerald-200"
+                    : "flex items-start gap-2.5 rounded-xl border border-[var(--accent-champagne)]/40 bg-[var(--surface-ivory)] p-3 text-xs text-[var(--text-secondary)]"
+                }
+              >
+                <Gift
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-champagne)]"
+                  aria-hidden="true"
+                />
+                <div>
+                  {giftQualifies ? (
+                    <>
+                      <p className="font-semibold">
+                        Surprise Gift Included: {pickupConfig.surpriseGiftTitle}
+                      </p>
+                      {pickupConfig.surpriseGiftDescription ? (
+                        <p className="mt-0.5 opacity-90">{pickupConfig.surpriseGiftDescription}</p>
+                      ) : null}
+                    </>
+                  ) : (
+                    <p>
+                      Choose <strong>{pickupConfig.storeCollectLabel}</strong>{" "}
+                      {pickupConfig.surpriseGiftMinOrderPaise > 0
+                        ? `on orders ${formatInrFromPaise(pickupConfig.surpriseGiftMinOrderPaise)}+ `
+                        : ""}
+                      to unlock <strong>{pickupConfig.surpriseGiftTitle}</strong>!
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : null}
 
             {fulfillmentType === "delivery" ? (
               <div className="grid gap-4 border-t border-[var(--border-subtle)] pt-4 sm:grid-cols-2">
@@ -319,46 +467,63 @@ export function CheckoutClient({
 
             {paymentMethod === "bank_transfer" || paymentMethod === "upi" ? (
               <div className="space-y-4 rounded-xl border border-[var(--accent-champagne)]/50 bg-[var(--surface-ivory)]/60 p-4">
-                <div className="flex items-start gap-2.5 text-xs">
-                  <Landmark className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-champagne)]" aria-hidden="true" />
-                  <div className="space-y-1">
-                    <p className="font-semibold text-[var(--text-primary)]">
-                      {manualPayOption?.displayName ?? "Direct Store UPI / Bank Transfer"}
-                    </p>
-                    {manualPayOption?.publicDetails.upiId ? (
-                      <p>
-                        UPI ID:{" "}
-                        <strong className="font-mono text-[var(--text-primary)]">
-                          {manualPayOption.publicDetails.upiId}
-                        </strong>
-                        {manualPayOption.publicDetails.payeeName
-                          ? ` (${manualPayOption.publicDetails.payeeName})`
-                          : ""}
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex items-start gap-2.5 text-xs">
+                    <Landmark className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-champagne)]" aria-hidden="true" />
+                    <div className="space-y-1">
+                      <p className="font-semibold text-[var(--text-primary)]">
+                        {manualPayOption?.displayName ?? "Direct Store UPI / Bank Transfer"}
                       </p>
-                    ) : null}
-                    {manualPayOption?.publicDetails.accountNumberPublic ? (
+                      {manualPayOption?.publicDetails.upiId ? (
+                        <p>
+                          UPI ID:{" "}
+                          <strong className="font-mono text-[var(--text-primary)]">
+                            {manualPayOption.publicDetails.upiId}
+                          </strong>
+                          {manualPayOption.publicDetails.payeeName
+                            ? ` (${manualPayOption.publicDetails.payeeName})`
+                            : ""}
+                        </p>
+                      ) : null}
+                      {manualPayOption?.publicDetails.accountNumberPublic ? (
+                        <p className="text-[var(--text-secondary)]">
+                          Bank: {manualPayOption.publicDetails.bankName || "Account"} ·{" "}
+                          <span className="font-mono">
+                            {manualPayOption.publicDetails.accountNumberPublic}
+                          </span>
+                          {manualPayOption.publicDetails.ifscCode
+                            ? ` · IFSC ${manualPayOption.publicDetails.ifscCode}`
+                            : ""}
+                        </p>
+                      ) : null}
                       <p className="text-[var(--text-secondary)]">
-                        Bank: {manualPayOption.publicDetails.bankName || "Account"} ·{" "}
-                        <span className="font-mono">
-                          {manualPayOption.publicDetails.accountNumberPublic}
-                        </span>
-                        {manualPayOption.publicDetails.ifscCode
-                          ? ` · IFSC ${manualPayOption.publicDetails.ifscCode}`
-                          : ""}
+                        {manualPayOption?.publicDetails.instructions ??
+                          "Scan the QR code or transfer the exact total via UPI / NEFT / IMPS, then enter your UTR / Transaction Number or upload the payment screenshot below."}
                       </p>
-                    ) : null}
-                    <p className="text-[var(--text-secondary)]">
-                      {manualPayOption?.publicDetails.instructions ??
-                        "Transfer the exact total via UPI / NEFT / IMPS and enter your 12-digit UTR or Transaction Number below for admin verification."}
-                    </p>
+                    </div>
                   </div>
+
+                  {manualPayOption?.publicDetails.qrCodeUrl ? (
+                    <div className="flex shrink-0 flex-col items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-white p-2.5 sm:w-40">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={manualPayOption.publicDetails.qrCodeUrl}
+                        alt="Store Payment QR Code"
+                        className="h-32 w-32 rounded object-contain"
+                      />
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-700">
+                        <QrCode className="h-3 w-3" aria-hidden="true" />
+                        Scan &amp; Pay
+                      </span>
+                    </div>
+                  ) : null}
                 </div>
 
                 <Field
                   label="UTR / Transaction Reference Number"
                   htmlFor="co-utr"
-                  required={paymentMethod === "bank_transfer"}
-                  hint="Saved directly for fast bank reconciliation by our accounts team."
+                  required={paymentMethod === "bank_transfer" && !proofFile}
+                  hint="Enter your 12-digit UTR / Transaction No. (or attach your payment screenshot below)."
                 >
                   <Input
                     id="co-utr"
@@ -366,8 +531,64 @@ export function CheckoutClient({
                     onChange={(e) => setPaymentRef(e.target.value.toUpperCase())}
                     placeholder="e.g. 435512349876 or IMPS-981122"
                     maxLength={50}
-                    required={paymentMethod === "bank_transfer"}
+                    required={paymentMethod === "bank_transfer" && !proofFile}
                   />
+                </Field>
+
+                <Field
+                  label="Upload Payment Screenshot Proof"
+                  htmlFor="co-proof-file"
+                  required={paymentMethod === "bank_transfer" && paymentRef.trim().length < 6}
+                  hint="JPG, PNG, or WebP · Max 4 MB · Stored securely for Accounts verification."
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label
+                        htmlFor="co-proof-file"
+                        className={buttonVariants({
+                          variant: "outline",
+                          size: "sm",
+                          className: "cursor-pointer",
+                        })}
+                      >
+                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{proofFile ? "Change Screenshot" : "Choose Screenshot"}</span>
+                      </label>
+                      <input
+                        ref={proofInputRef}
+                        id="co-proof-file"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleProofFileChange}
+                        className="sr-only"
+                      />
+                      {proofFile ? (
+                        <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                          <span className="max-w-[180px] truncate font-medium">
+                            {proofFile.name}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={clearProofFile}
+                            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-red-600 hover:bg-red-50"
+                            aria-label="Remove screenshot"
+                          >
+                            <X className="h-3.5 w-3.5" /> Remove
+                          </button>
+                        </div>
+                      ) : null}
+                    </div>
+                    {proofPreviewUrl ? (
+                      <div className="inline-block rounded-lg border border-[var(--border-subtle)] bg-white p-1.5">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={proofPreviewUrl}
+                          alt="Selected payment screenshot preview"
+                          className="max-h-36 rounded object-contain"
+                        />
+                      </div>
+                    ) : null}
+                  </div>
                 </Field>
               </div>
             ) : null}
@@ -422,12 +643,20 @@ export function CheckoutClient({
               <div className="flex justify-between">
                 <dt className="text-[var(--text-secondary)]">Shipping</dt>
                 <dd className="font-mono tabular-nums">
-                  {cart.shippingPaise === 0 ? "Free" : formatInrFromPaise(cart.shippingPaise)}
+                  {effectiveShippingPaise === 0 ? "Free" : formatInrFromPaise(effectiveShippingPaise)}
                 </dd>
               </div>
+              {giftQualifies ? (
+                <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-300">
+                  <dt className="inline-flex items-center gap-1 font-medium">
+                    <Gift className="h-3.5 w-3.5" aria-hidden="true" /> Store Collect Gift
+                  </dt>
+                  <dd className="font-semibold">Included Free</dd>
+                </div>
+              ) : null}
               <div className="flex justify-between border-t border-[var(--border-subtle)] pt-2.5 text-base font-semibold">
                 <dt>Total (Server Authoritative)</dt>
-                <dd className="font-mono tabular-nums">{formatInrFromPaise(cart.totalPaise)}</dd>
+                <dd className="font-mono tabular-nums">{formatInrFromPaise(effectiveTotalPaise)}</dd>
               </div>
             </dl>
 
@@ -545,6 +774,14 @@ export function OrderConfirmationReceipt({
             <dd className="font-mono tabular-nums">{formatInrFromPaise(receipt.totalPaise)}</dd>
           </div>
         </dl>
+
+        {receipt.surpriseGiftIncluded ? (
+          <Alert variant="success" className="text-xs">
+            <strong>Store Collect Surprise Gift Included:</strong>{" "}
+            {receipt.surpriseGiftNote ||
+              "Your Store Collect order includes a complimentary surprise gift at counter pickup!"}
+          </Alert>
+        ) : null}
 
         {receipt.paymentRef ? (
           <Alert variant="info" className="text-xs">

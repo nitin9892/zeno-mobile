@@ -71,6 +71,8 @@ export interface PublicOrderReceiptDTO {
   courierName: string | null;
   trackingAwb: string | null;
   paymentRef?: string | null;
+  surpriseGiftIncluded?: boolean;
+  surpriseGiftNote?: string | null;
   subtotalPaise: Paise;
   discountPaise: Paise;
   taxPaise: Paise;

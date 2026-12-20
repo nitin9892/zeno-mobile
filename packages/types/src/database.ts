@@ -1988,6 +1988,8 @@ export type Database = {
           status: Database["public"]["Enums"]["order_status"]
           stock_finalized: boolean
           subtotal_paise: number
+          surprise_gift_included: boolean
+          surprise_gift_note: string | null
           tax_paise: number
           total_paise: number
           tracking_awb: string | null
@@ -2016,6 +2018,8 @@ export type Database = {
           status?: Database["public"]["Enums"]["order_status"]
           stock_finalized?: boolean
           subtotal_paise: number
+          surprise_gift_included?: boolean
+          surprise_gift_note?: string | null
           tax_paise?: number
           total_paise: number
           tracking_awb?: string | null
@@ -2043,6 +2047,8 @@ export type Database = {
           status?: Database["public"]["Enums"]["order_status"]
           stock_finalized?: boolean
           subtotal_paise?: number
+          surprise_gift_included?: boolean
+          surprise_gift_note?: string | null
           tax_paise?: number
           total_paise?: number
           tracking_awb?: string | null
@@ -2491,6 +2497,7 @@ export type Database = {
           order_id: string | null
           organization_id: string
           paid_at: string
+          payment_proof_path: string | null
           provider: string
           provider_ref: string | null
           recorded_by: string | null
@@ -2510,6 +2517,7 @@ export type Database = {
           order_id?: string | null
           organization_id: string
           paid_at?: string
+          payment_proof_path?: string | null
           provider?: string
           provider_ref?: string | null
           recorded_by?: string | null
@@ -2528,6 +2536,7 @@ export type Database = {
           order_id?: string | null
           organization_id?: string
           paid_at?: string
+          payment_proof_path?: string | null
           provider?: string
           provider_ref?: string | null
           recorded_by?: string | null
@@ -4395,6 +4404,48 @@ export type Database = {
           },
         ]
       }
+      storefront_pickup_settings: {
+        Row: {
+          organization_id: string
+          store_collect_enabled: boolean
+          store_collect_label: string
+          surprise_gift_description: string
+          surprise_gift_enabled: boolean
+          surprise_gift_min_order_paise: number
+          surprise_gift_title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          organization_id: string
+          store_collect_enabled?: boolean
+          store_collect_label?: string
+          surprise_gift_description?: string
+          surprise_gift_enabled?: boolean
+          surprise_gift_min_order_paise?: number
+          surprise_gift_title?: string
+          updated_at?: string
+        }
+        Update: {
+          organization_id?: string
+          store_collect_enabled?: boolean
+          store_collect_label?: string
+          surprise_gift_description?: string
+          surprise_gift_enabled?: boolean
+          surprise_gift_min_order_paise?: number
+          surprise_gift_title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storefront_pickup_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppliers: {
         Row: {
           address: string | null
@@ -5089,6 +5140,7 @@ export type Database = {
           p_notes?: string
           p_order_prefix?: string
           p_payment_method: Database["public"]["Enums"]["payment_method"]
+          p_payment_proof_path?: string
           p_payment_ref?: string
           p_profile_id: string
           p_shipping_address: Json

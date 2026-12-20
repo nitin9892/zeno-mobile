@@ -7,6 +7,13 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-customer-jwt",
 };
 
+const ALLOWED_PROOF_MIME: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+const MAX_PROOF_BYTES = 4 * 1024 * 1024;
+
 async function sha256Hex(input: string): Promise<string> {
   const bytes = new TextEncoder().encode(input);
   const hash = await crypto.subtle.digest("SHA-256", bytes);
@@ -58,11 +65,47 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  let body: Record<string, unknown>;
-  try {
-    body = (await req.json()) as Record<string, unknown>;
-  } catch {
-    return jsonResponse({ error: "Invalid JSON body" }, 400);
+  const contentType = req.headers.get("content-type") ?? "";
+  let body: Record<string, unknown> = {};
+  let proofFile: File | null = null;
+
+  if (contentType.includes("multipart/form-data")) {
+    let formData: FormData;
+    try {
+      formData = await req.formData();
+    } catch {
+      return jsonResponse({ error: "Invalid multipart form data" }, 400);
+    }
+
+    const rawPayload = formData.get("payload");
+    if (typeof rawPayload !== "string") {
+      return jsonResponse({ error: "Missing checkout payload field" }, 400);
+    }
+    try {
+      body = JSON.parse(rawPayload) as Record<string, unknown>;
+    } catch {
+      return jsonResponse({ error: "Invalid JSON inside checkout payload" }, 400);
+    }
+
+    const maybeFile = formData.get("paymentScreenshot");
+    if (maybeFile instanceof File && maybeFile.size > 0) {
+      if (!ALLOWED_PROOF_MIME[maybeFile.type]) {
+        return jsonResponse(
+          { error: "Only JPG, PNG, or WebP payment screenshots are allowed" },
+          400
+        );
+      }
+      if (maybeFile.size > MAX_PROOF_BYTES) {
+        return jsonResponse({ error: "Payment screenshot must be 4 MB or smaller" }, 400);
+      }
+      proofFile = maybeFile;
+    }
+  } else {
+    try {
+      body = (await req.json()) as Record<string, unknown>;
+    } catch {
+      return jsonResponse({ error: "Invalid JSON body" }, 400);
+    }
   }
 
   const action = typeof body.action === "string" ? body.action : "place_order";
@@ -98,9 +141,10 @@ Deno.serve(async (req: Request) => {
         `
         id, order_number, fulfillment_type, status, payment_status, payment_method,
         courier_name, tracking_awb, subtotal_paise, discount_paise, tax_paise,
-        shipping_paise, total_paise, placed_at, fulfilled_at,
+        shipping_paise, total_paise, surprise_gift_included, surprise_gift_note,
+        placed_at, fulfilled_at,
         branches ( code, name, city ),
-        payments ( id, method, status, provider, provider_ref, amount_paise ),
+        payments ( id, method, status, provider, provider_ref, payment_proof_path, amount_paise ),
         order_items (
           id, title_snapshot, sku_snapshot, quantity, unit_price_paise,
           taxable_paise, gst_paise, gst_rate_bps, line_total_paise, warranty_months
@@ -135,6 +179,26 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    let uploadedProofPath: string | null = null;
+    const branchUuid = typeof body.branchId === "string" ? body.branchId.trim() : "";
+    if (proofFile) {
+      if (!/^[0-9a-fA-F-]{36}$/.test(branchUuid)) {
+        return jsonResponse({ error: "Valid branch selection required before uploading screenshot" }, 400);
+      }
+      const ext = ALLOWED_PROOF_MIME[proofFile.type] ?? "jpg";
+      const filePath = `payment-proofs/${branchUuid}/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await adminClient.storage
+        .from("private-operations")
+        .upload(filePath, await proofFile.arrayBuffer(), {
+          contentType: proofFile.type,
+          upsert: false,
+        });
+      if (upErr) {
+        return jsonResponse({ error: `Screenshot upload failed: ${upErr.message}` }, 400);
+      }
+      uploadedProofPath = filePath;
+    }
+
     const rawToken = generateSecureToken();
     const tokenHash = await sha256Hex(rawToken);
 
@@ -152,9 +216,13 @@ Deno.serve(async (req: Request) => {
       p_notes: body.notes ?? null,
       p_order_prefix: typeof body.orderPrefix === "string" ? body.orderPrefix : "ORD",
       p_payment_ref: typeof body.paymentRef === "string" ? body.paymentRef : null,
+      p_payment_proof_path: uploadedProofPath,
     });
 
     if (error) {
+      if (uploadedProofPath) {
+        await adminClient.storage.from("private-operations").remove([uploadedProofPath]);
+      }
       return jsonResponse({ error: error.message }, 400);
     }
 
@@ -172,6 +240,8 @@ Deno.serve(async (req: Request) => {
         branchName: result.branch_name,
         branchCity: result.branch_city,
         paymentRef: result.payment_ref ?? null,
+        surpriseGiftIncluded: Boolean(result.surprise_gift_included),
+        surpriseGiftNote: result.surprise_gift_note ?? null,
       },
       201
     );

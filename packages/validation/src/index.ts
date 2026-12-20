@@ -232,15 +232,22 @@ export const placeOnlineOrderSchema = z
     notes: z.string().trim().max(400).optional(),
     shippingAddress: shippingAddressSchema.optional(),
     paymentRef: z.string().trim().max(50, "Reference too long").optional().or(z.literal("")),
+    hasPaymentProof: z.boolean().optional(),
   })
   .superRefine((val, ctx) => {
     if (val.paymentMethod === "bank_transfer") {
       const cleanRef = (val.paymentRef ?? "").replace(/\s+/g, "");
-      if (cleanRef.length < 6) {
+      if (cleanRef.length === 0 && !val.hasPaymentProof) {
         ctx.addIssue({
           code: "custom",
           path: ["paymentRef"],
-          message: "Enter your 6–50 character UTR or Transaction Reference Number for manual payment",
+          message: "Submit your UTR / Transaction Reference Number or attach a payment screenshot",
+        });
+      } else if (cleanRef.length > 0 && cleanRef.length < 6) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["paymentRef"],
+          message: "UTR / Transaction Reference number must be at least 6 characters",
         });
       }
     }
@@ -597,6 +604,7 @@ export const PAYMENT_GATEWAY_PROVIDERS = [
 ] as const;
 
 export const COURIER_PARTNER_PROVIDERS = [
+  "store_collect",
   "shiprocket",
   "delhivery",
   "bluedart",
@@ -626,6 +634,7 @@ export const paymentGatewayConfigSchema = z.object({
   accountNumberPublic: z.string().trim().max(40).optional().or(z.literal("")),
   ifscCode: z.string().trim().toUpperCase().max(20).optional().or(z.literal("")),
   instructions: z.string().trim().max(400).optional().or(z.literal("")),
+  qrCodePath: z.string().trim().max(260).optional().or(z.literal("")),
   requireUtrNumber: z.boolean().default(true),
 });
 
@@ -645,4 +654,8 @@ export const courierPartnerConfigSchema = z.object({
   apiSecretKey: z.string().trim().max(400).optional().or(z.literal("")),
   codSupported: z.boolean().default(false),
   insuredAirDefault: z.boolean().default(true),
+  surpriseGiftEnabled: z.boolean().default(false),
+  surpriseGiftTitle: z.string().trim().max(120).optional().or(z.literal("")),
+  surpriseGiftDescription: z.string().trim().max(300).optional().or(z.literal("")),
+  surpriseGiftMinOrderRupees: z.coerce.number().int().min(0).max(500000).default(0),
 });

@@ -2,7 +2,17 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, MapPin, Minus, Plus, ShieldCheck, Smartphone, Trash2, Truck } from "lucide-react";
+import {
+  ArrowRight,
+  Gift,
+  MapPin,
+  Minus,
+  Plus,
+  ShieldCheck,
+  Smartphone,
+  Trash2,
+  Truck,
+} from "lucide-react";
 import { formatInrFromPaise, SHIPPING_FREE_THRESHOLD_PAISE } from "@platform/business-logic";
 import type { FulfillmentType } from "@platform/types";
 import {
@@ -23,10 +33,26 @@ import {
   updateCartQuantityAction,
 } from "@/features/commerce/actions";
 import type { HydratedCart } from "@/features/commerce/types";
+import type { StorefrontPickupSettingsDTO } from "@/features/settings/queries";
 
-export function CartClient({ cart }: { cart: HydratedCart }) {
+export function CartClient({
+  cart,
+  pickupSettings,
+}: {
+  cart: HydratedCart;
+  pickupSettings?: StorefrontPickupSettingsDTO;
+}) {
   const [error, setError] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();
+
+  const pickupConfig: StorefrontPickupSettingsDTO = pickupSettings ?? {
+    storeCollectEnabled: true,
+    storeCollectLabel: "Store Collect (Branch Pickup)",
+    surpriseGiftEnabled: false,
+    surpriseGiftTitle: "Complimentary Store Collect Surprise Gift",
+    surpriseGiftDescription: "",
+    surpriseGiftMinOrderPaise: 0,
+  };
 
   if (cart.lines.length === 0) {
     return (
@@ -70,6 +96,17 @@ export function CartClient({ cart }: { cart: HydratedCart }) {
   }
 
   const selectedBranch = cart.branches.find((b) => b.id === cart.selectedBranchId);
+  const storeCollectAllowed =
+    pickupConfig.storeCollectEnabled && (selectedBranch ? selectedBranch.supportsPickup : false);
+  const giftQualifies =
+    cart.fulfillmentType === "pickup" &&
+    pickupConfig.storeCollectEnabled &&
+    pickupConfig.surpriseGiftEnabled &&
+    cart.subtotalPaise >= pickupConfig.surpriseGiftMinOrderPaise;
+  const remainingForGift = Math.max(
+    0,
+    pickupConfig.surpriseGiftMinOrderPaise - cart.subtotalPaise
+  );
 
   return (
     <div className="grid gap-8 lg:grid-cols-12">
@@ -92,11 +129,15 @@ export function CartClient({ cart }: { cart: HydratedCart }) {
                   type="button"
                   size="sm"
                   variant={cart.fulfillmentType === "pickup" ? "primary" : "outline"}
-                  disabled={isPending || (selectedBranch ? !selectedBranch.supportsPickup : false)}
+                  disabled={isPending || !storeCollectAllowed}
                   onClick={() => handleFulfillmentChange(cart.selectedBranchId, "pickup")}
                 >
                   <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                  Store Pickup
+                  <span className="truncate">
+                    {pickupConfig.storeCollectEnabled
+                      ? pickupConfig.storeCollectLabel
+                      : "Store Collect (Off)"}
+                  </span>
                 </Button>
                 <Button
                   type="button"
@@ -112,6 +153,11 @@ export function CartClient({ cart }: { cart: HydratedCart }) {
                   Pan-India Ship
                 </Button>
               </div>
+              {!pickupConfig.storeCollectEnabled ? (
+                <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
+                  Store Collect is currently turned off by store management.
+                </p>
+              ) : null}
             </div>
 
             <div>
@@ -134,6 +180,50 @@ export function CartClient({ cart }: { cart: HydratedCart }) {
                 ))}
               </Select>
             </div>
+
+            {pickupConfig.storeCollectEnabled && pickupConfig.surpriseGiftEnabled ? (
+              <div className="sm:col-span-2">
+                <div
+                  className={
+                    giftQualifies
+                      ? "flex items-start gap-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-900 dark:text-emerald-200"
+                      : "flex items-start gap-2.5 rounded-lg border border-[var(--accent-champagne)]/40 bg-[var(--surface-ivory)] p-3 text-xs text-[var(--text-secondary)]"
+                  }
+                >
+                  <Gift
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-champagne)]"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    {giftQualifies ? (
+                      <>
+                        <p className="font-semibold">
+                          {pickupConfig.surpriseGiftTitle} unlocked with Store Collect!
+                        </p>
+                        {pickupConfig.surpriseGiftDescription ? (
+                          <p className="mt-0.5 opacity-90">
+                            {pickupConfig.surpriseGiftDescription}
+                          </p>
+                        ) : null}
+                      </>
+                    ) : cart.fulfillmentType === "pickup" && remainingForGift > 0 ? (
+                      <p>
+                        Add <strong>{formatInrFromPaise(remainingForGift)}</strong> more with Store
+                        Collect to unlock <strong>{pickupConfig.surpriseGiftTitle}</strong>.
+                      </p>
+                    ) : (
+                      <p>
+                        Switch to <strong>{pickupConfig.storeCollectLabel}</strong>{" "}
+                        {pickupConfig.surpriseGiftMinOrderPaise > 0
+                          ? `on orders ${formatInrFromPaise(pickupConfig.surpriseGiftMinOrderPaise)}+ `
+                          : ""}
+                        to receive <strong>{pickupConfig.surpriseGiftTitle}</strong>!
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : null}
           </CardContent>
         </Card>
 
