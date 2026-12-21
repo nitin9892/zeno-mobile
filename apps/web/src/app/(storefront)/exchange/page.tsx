@@ -19,7 +19,7 @@ export default async function ExchangePage({
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="atelier-hero-glow overflow-hidden rounded-3xl border border-white/[0.1]">
+      <div className="overflow-hidden rounded-[8px] bg-[#f7f6f6]">
         <div className="grid items-center lg:grid-cols-12">
           <div className="p-6 sm:p-8 lg:col-span-7">
             <h1 className="text-3xl font-semibold tracking-tight">Device Exchange &amp; Buyback</h1>
@@ -41,7 +41,7 @@ export default async function ExchangePage({
           <div className="relative h-48 overflow-hidden lg:col-span-5 lg:h-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/exchange-upgrade.jpg"
+              src="/images/editorial-gallery-value.jpg"
               alt="Smartphone upgrade and buyback showcase"
               className="h-full w-full object-cover"
             />

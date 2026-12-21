@@ -2,8 +2,13 @@
 @import "@platform/ui/tokens.css";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-host-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background-color: var(--surface-canvas);
+  caret-color: #2e5bff;
 }
 
 body {

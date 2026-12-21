@@ -1,447 +1,521 @@
 import Link from "next/link";
 import {
-  ArrowRight,
-  Award,
   BatteryCharging,
+  Check,
   CheckCircle2,
-  MapPin,
-  MessageCircle,
-  RefreshCw,
-  SearchCheck,
   ShieldCheck,
-  SlidersHorizontal,
-  Smartphone,
-  Sparkles,
-  Wrench,
-  Zap,
 } from "lucide-react";
 import { formatInrFromPaise } from "@platform/business-logic";
 import { getActiveBrandConfig } from "@/lib/settings/brand";
 import { getFeaturedCatalogueProducts } from "@/features/catalogue/queries";
-import { getPublicDealsData } from "@/features/deals/queries";
-import { DealCountdown } from "@/components/deals/deal-countdown";
-import { ProductCard } from "@/components/catalogue/product-card";
-import {
-  Badge,
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  buttonVariants,
-} from "@platform/ui";
+import { HomeFaqAccordion, type FaqItem } from "@/components/home/home-faq";
 
 export const dynamic = "force-dynamic";
 
+interface GalleryTile {
+  title: string;
+  caption: string;
+  href: string;
+  imageUrl: string;
+  alt: string;
+}
+
+const FALLBACK_GALLERY_TILES: GalleryTile[] = [
+  {
+    title: "Flagship iPhones",
+    caption: "New & certified pre-owned",
+    href: "/store?brand=apple",
+    imageUrl: "/images/editorial-gallery-iphones.jpg",
+    alt: "Natural titanium and slate smartphones on pale travertine stone",
+  },
+  {
+    title: "Galaxy & Android",
+    caption: "Verified Grade A+ stock",
+    href: "/store?category=smartphones",
+    imageUrl: "/images/editorial-gallery-android.jpg",
+    alt: "Sage-titanium and matte graphite Android flagships on oak plinth",
+  },
+  {
+    title: "Under ₹30,000",
+    caption: "Tested daily value picks",
+    href: "/store?maxPrice=30000",
+    imageUrl: "/images/editorial-gallery-value.jpg",
+    alt: "Three minimalist smartphones arranged on sunlit limestone",
+  },
+  {
+    title: "Screen & Display",
+    caption: "OEM-grade replacements",
+    href: "/repair",
+    imageUrl: "/images/editorial-gallery-screen.jpg",
+    alt: "Smartphone OLED display assembly beside precision drivers on oak bench",
+  },
+  {
+    title: "Battery & Charging",
+    caption: "Same-day lab diagnostics",
+    href: "/repair",
+    imageUrl: "/images/editorial-gallery-battery.jpg",
+    alt: "Opened smartphone chassis showing battery and camera module inspection",
+  },
+  {
+    title: "Accessories & Care",
+    caption: "Adapters, cables & cases",
+    href: "/store?category=accessories",
+    imageUrl: "/images/editorial-gallery-accessories.jpg",
+    alt: "Minimalist USB-C power adapter, braided cable and case on travertine",
+  },
+];
+
+const BENEFITS = [
+  {
+    title: "32-point QC",
+    description:
+      "Every pre-owned handset passes camera, display, Face ID, sensor, audio, and cellular lab tests before hitting the shelf.",
+  },
+  {
+    title: "Verified battery %",
+    description:
+      "Real unit photographs, transparent cosmetic grading, and measured battery health published honestly — zero guesswork.",
+  },
+  {
+    title: "Approval-first repairs",
+    description:
+      "No device passcodes collected. You receive a written quote with parts and labor first, and work begins only after you approve.",
+  },
+  {
+    title: "GST warranty & pickup",
+    description:
+      "Walk into Borivali or Dahisar with GST billing and Store Collect perks, or ship insured across India directly to your door.",
+  },
+] as const;
+
+const TESTIMONIALS = [
+  {
+    initials: "RM",
+    name: "Rohan Mehta",
+    note: "Sample · Borivali Store pickup",
+    quote:
+      "Picked up a pre-owned flagship in person after checking battery health and cameras right at the counter. GST bill and warranty came on WhatsApp immediately.",
+  },
+  {
+    initials: "PN",
+    name: "Priya Nair",
+    note: "Sample · Display repair · Dahisar",
+    quote:
+      "Got my written quote before they touched the phone, tracked every repair stage with just my Repair ID, and picked it up the same evening.",
+  },
+  {
+    initials: "VD",
+    name: "Vikram Desai",
+    note: "Sample · Device exchange · Mumbai",
+    quote:
+      "Submitted photos of my old phone online, got inspected cleanly at Borivali, and upgraded the same afternoon without hidden deductions.",
+  },
+] as const;
+
 export default async function StorefrontHomePage() {
-  const [brand, featuredProducts, { featuredDeal }] = await Promise.all([
+  const [brand, featuredProducts] = await Promise.all([
     getActiveBrandConfig(),
     getFeaturedCatalogueProducts(6),
-    getPublicDealsData(),
   ]);
 
-  const cleanWaDigits = brand.contact.supportPhone.replace(/\D/g, "");
-  const waHref = `https://wa.me/${cleanWaDigits.length === 10 ? `91${cleanWaDigits}` : cleanWaDigits}?text=${encodeURIComponent(
-    `Hi ${brand.name} team, please share today's live smartphone stock at Borivali & Dahisar.`
-  )}`;
+  // Prefer live stocked catalogue products in the 3x2 gallery once the owner uploads phones;
+  // fill remaining slots cleanly with our 6 editorial category cards.
+  const liveTiles: GalleryTile[] = featuredProducts.slice(0, 6).map((product, idx) => ({
+    title: product.name,
+    caption:
+      product.variants.length > 0
+        ? formatInrFromPaise(product.lowestPricePaise)
+        : product.brand.name,
+    href: `/product/${product.slug}`,
+    imageUrl:
+      product.images[0]?.publicUrl ||
+      FALLBACK_GALLERY_TILES[idx % FALLBACK_GALLERY_TILES.length]!.imageUrl,
+    alt: product.images[0]?.altText || `${product.name} at ${brand.name}`,
+  }));
 
-  const mobileQuickTiles = [
+  const galleryTiles: GalleryTile[] =
+    liveTiles.length >= 6
+      ? liveTiles
+      : [...liveTiles, ...FALLBACK_GALLERY_TILES.slice(liveTiles.length, 6)];
+
+  const faqItems: FaqItem[] = [
     {
-      title: "Buy Phones",
-      subtitle: "New & Certified Used",
-      href: "/store",
-      icon: Smartphone,
-      accent:
-        "border-[#f97316]/45 bg-gradient-to-br from-[#f97316]/20 via-[#151e32] to-[#0f1626] text-white",
-      iconColor: "text-[#fb923c]",
+      id: "delivery",
+      question: "How fast is delivery or store pickup?",
+      answer:
+        "Store Collect orders at Borivali and Dahisar can be inspected and picked up the same day during store hours (with a Store Collect surprise gift when enabled). Pan-India courier dispatches ship insured within 24–48 hours with tracking.",
     },
     {
-      title: "Book Repair",
-      subtitle: "Transparent Quotes",
-      href: "/repair",
-      icon: Wrench,
-      accent:
-        "border-white/[0.12] bg-gradient-to-br from-[#182238] to-[#101726] text-white",
-      iconColor: "text-[var(--accent-champagne)]",
+      id: "warranty",
+      question: "What warranty comes with pre-owned phones?",
+      answer: `Brand-new devices include ${brand.warrantyDefaults.newDeviceMonths} months of manufacturer warranty. Certified pre-owned smartphones carry ${brand.warrantyDefaults.refurbishedDeviceMonths} months of ${brand.name} warranty on your registered mobile number with a GST invoice.`,
     },
     {
-      title: "Exchange",
-      subtitle: "Best Buyback Value",
-      href: "/exchange",
-      icon: RefreshCw,
-      accent:
-        "border-white/[0.12] bg-gradient-to-br from-[#182238] to-[#101726] text-white",
-      iconColor: "text-emerald-400",
+      id: "repair-quote",
+      question: "Do I need to approve a repair quote first?",
+      answer: `Yes. After bench diagnosis, we send an itemized parts and labor quotation. Technicians begin repair work only after you approve the quote, and completed repairs carry a ${brand.warrantyDefaults.repairServiceDays}-day service warranty.`,
     },
     {
-      title: "Track Repair",
-      subtitle: "Live Status & Quote",
-      href: "/track-repair",
-      icon: SearchCheck,
-      accent:
-        "border-white/[0.12] bg-gradient-to-br from-[#182238] to-[#101726] text-white",
-      iconColor: "text-sky-400",
+      id: "branches",
+      question: "Which branches are open right now?",
+      answer:
+        "Our Borivali and Dahisar retail and repair stores in Mumbai are open for walk-ins, sales, repairs, and exchanges. Vile Parle serves as our backoffice hub, and our Goa store is currently under maintenance.",
+    },
+    {
+      id: "exchange",
+      question: "How does old phone exchange & buyback work?",
+      answer:
+        "Submit your model, storage, condition, and photos on the Exchange page. Our branch team inspects the handset physically and shares a transparent valuation offer — accepted devices enter inventory only after your approval.",
+    },
+    {
+      id: "track",
+      question: "Can I track my repair without creating an account?",
+      answer:
+        "Yes. Open Track Repair and enter your Repair ID together with your 10-digit mobile number to check live repair stages, read diagnosis notes, and approve or decline quotations — no login required.",
     },
   ];
 
-  const trustPillars = [
-    {
-      icon: CheckCircle2,
-      title: "32-Point QC",
-      detail: "Cameras, sensors & displays lab-tested.",
-      tone: "text-[#fb923c]",
-    },
-    {
-      icon: ShieldCheck,
-      title: "GST Warranty",
-      detail: "Up to 12-mo warranty on your mobile no.",
-      tone: "text-emerald-400",
-    },
-    {
-      icon: BatteryCharging,
-      title: "Battery Verified",
-      detail: "Actual photos & tested battery %.",
-      tone: "text-[var(--accent-champagne)]",
-    },
-    {
-      icon: Award,
-      title: "Mumbai + Pan-India",
-      detail: "Walk into Borivali/Dahisar or ship home.",
-      tone: "text-sky-400",
-    },
-  ];
-
-  const homeQuickFilters = [
-    { label: "All Stock", href: "/store" },
-    { label: "In Stock", href: "/store?inStock=1" },
-    { label: "Pre-Owned", href: "/store?condition=pre_owned" },
-    { label: "Brand New", href: "/store?condition=new" },
-    { label: "Under ₹30,000", href: "/store?maxPrice=30000" },
-    { label: "Under ₹65,000", href: "/store?maxPrice=65000" },
-    { label: "256GB+", href: "/store?storage=256GB" },
+  const keyNumbers = [
+    { value: "32-pt", label: "lab QC check" },
+    { value: `${brand.warrantyDefaults.newDeviceMonths} mo`, label: "new warranty" },
+    { value: `${brand.warrantyDefaults.repairServiceDays} days`, label: "repair warranty" },
+    { value: "2 hubs", label: "Borivali & Dahisar" },
   ];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-5 sm:space-y-12 sm:px-6 sm:py-10 lg:px-8">
-      {/* Mobile-First Compact Obsidian Hero + Instant 2x2 Thumb Action Grid */}
-      <section className="atelier-hero-glow relative overflow-hidden rounded-2xl border border-white/[0.1] sm:rounded-3xl">
-        <div className="grid items-center gap-6 lg:grid-cols-12">
-          <div className="relative z-10 px-4 py-6 sm:px-8 sm:py-10 lg:col-span-7 lg:py-12 lg:pl-12 lg:pr-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#f97316]/35 bg-[#f97316]/12 px-3 py-1 text-[11px] font-medium text-[#fb923c] sm:text-xs">
-              <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span>Mumbai: Borivali · Dahisar · Pan-India Shipping</span>
-            </div>
-
-            <h1 className="mt-3.5 text-2xl leading-[1.12] font-bold tracking-[-0.025em] text-[var(--text-primary)] sm:mt-4 sm:text-4xl lg:text-5xl">
-              {brand.tagline}
+    <div className="bg-[#ffffff] text-[#201f20]">
+      {/* Section 2: Asymmetric Split Hero */}
+      <section className="px-6 pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
+        <div className="mx-auto grid max-w-[1200px] items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-5">
+            <h1 className="text-[36px] leading-[1.08] font-medium tracking-[-0.03em] text-[#201f20] sm:text-[44px] lg:text-[48px]">
+              Flagship phones,
+              <br />
+              built to last.
             </h1>
-            <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)] sm:mt-3.5 sm:text-base">
-              {brand.description}
+
+            <p className="mt-5 max-w-[44ch] text-[16px] leading-[1.6] text-[#494949]">
+              Certified pre-owned &amp; new smartphones, transparent repairs, and instant buyback from our Borivali &amp; Dahisar stores.
             </p>
 
-            {/* Mobile 2x2 Instant Thumb Action Tiles */}
-            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:hidden">
-              {mobileQuickTiles.map((tile) => {
-                const Icon = tile.icon;
-                return (
-                  <Link
-                    key={tile.href}
-                    href={tile.href}
-                    className={`flex min-h-[72px] flex-col justify-between rounded-xl border p-3 transition-transform active:scale-[0.98] ${tile.accent}`}
-                  >
-                    <Icon className={`h-5 w-5 ${tile.iconColor}`} aria-hidden="true" />
-                    <div className="mt-2">
-                      <p className="text-sm font-semibold leading-tight">{tile.title}</p>
-                      <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                        {tile.subtitle}
-                      </p>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href="/store"
-                className={buttonVariants({
-                  variant: "signal",
-                  size: "lg",
-                  className: "flex-1 sm:flex-initial",
-                })}
+                className="inline-flex h-11 items-center justify-center rounded-full bg-[#2e5bff] px-6 text-[14px] font-medium text-[#fcfcfd] transition-colors hover:bg-[#244be0]"
               >
-                Explore Smartphones
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/deals"
-                className={buttonVariants({
-                  variant: "primary",
-                  size: "lg",
-                  className: "flex-1 sm:flex-initial",
-                })}
-              >
-                <Zap className="h-4 w-4 text-[#f97316]" aria-hidden="true" />
-                Today&apos;s Deals
+                Browse phones
               </Link>
               <Link
                 href="/repair"
-                className={buttonVariants({
-                  variant: "outline",
-                  size: "lg",
-                  className: "hidden sm:inline-flex",
-                })}
+                className="inline-flex h-11 items-center justify-center rounded-full border border-[#e0e0df] bg-[#ffffff] px-6 text-[14px] font-medium text-[#201f20] transition-colors hover:border-[#201f20]"
               >
-                Book a Repair
+                Book a repair
               </Link>
             </div>
+
+            {/* Uniform Trust Caption Row */}
+            <div className="mt-7 flex flex-wrap items-center gap-2.5">
+              <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[#e0e0df] bg-[#f7f6f6] text-[#201f20]">
+                  <CheckCircle2 className="h-3.5 w-3.5 stroke-[1.75]" />
+                </span>
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[#e0e0df] bg-[#f7f6f6] text-[#201f20]">
+                  <ShieldCheck className="h-3.5 w-3.5 stroke-[1.75]" />
+                </span>
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[#e0e0df] bg-[#f7f6f6] text-[#201f20]">
+                  <BatteryCharging className="h-3.5 w-3.5 stroke-[1.75]" />
+                </span>
+              </div>
+              <p className="text-[13px] text-[#606060]">
+                32-point QC · GST invoice · Mumbai &amp;{" "}
+                <span className="whitespace-nowrap">Pan&#8209;India</span>
+              </p>
+            </div>
+
+            <div className="mt-8 border-t border-[#e0e0df] pt-6">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
+                {keyNumbers.map((stat) => (
+                  <div key={stat.label} className="flex flex-col-reverse">
+                    <dt className="mt-1 text-[12px] leading-[1.35] text-[#606060]">
+                      {stat.label}
+                    </dt>
+                    <dd className="text-[22px] leading-[1.15] font-medium tracking-[-0.02em] text-[#201f20] tabular-nums">
+                      {stat.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
 
-          <div className="relative lg:col-span-5 lg:h-full">
-            <div className="relative aspect-[16/9] w-full overflow-hidden lg:aspect-auto lg:h-full lg:min-h-[420px]">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#0a0f1b]/85 via-transparent to-[#0a0f1b]/20 lg:bg-gradient-to-r lg:from-[#0d1322]/90 lg:via-transparent lg:to-transparent"
-              />
+          <div className="lg:col-span-7 lg:pl-6">
+            <div className="aspect-square w-full overflow-hidden bg-[#f7f6f6]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/hero-flagship.jpg"
-                alt="Flagship obsidian and titanium smartphones showcased on warm limestone"
+                src="/images/editorial-hero.jpg"
+                alt="Flagship titanium and matte black smartphones displayed on sunlit travertine stone"
                 className="h-full w-full object-cover"
               />
-              <div className="absolute right-3 bottom-3 left-3 z-20 rounded-xl border border-white/[0.15] bg-[#0b101d]/85 px-3.5 py-2.5 text-[#f8f5ee] shadow-lg backdrop-blur-md sm:right-4 sm:bottom-4 sm:left-4 sm:rounded-2xl sm:px-4 sm:py-3">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#fb923c]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#f97316] shadow-[0_0_8px_#f97316]" />
-                    Borivali &amp; Dahisar Open
-                  </span>
-                  <span className="font-mono text-[10px] text-[var(--text-muted)] sm:text-[11px]">
-                    Store Pickup · Delivery
-                  </span>
-                </div>
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Horizontal Thumb-Swipe Quick Filters */}
-      <section aria-label="Quick category shortcuts" className="space-y-3">
-        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-          <span className="inline-flex shrink-0 items-center gap-1.5 pr-1 text-xs font-medium text-[var(--text-muted)]">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#f97316]" aria-hidden="true" />
-            Quick filters:
-          </span>
-          {homeQuickFilters.map((qf) => (
+      {/* Section 3: Gallery (3×2 Full-Bleed Photos + Captions) */}
+      <section className="px-6 pt-16 pb-16 sm:pt-24 sm:pb-16">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-[28px] leading-[1.15] font-medium tracking-[-0.025em] text-[#201f20] sm:text-[34px]">
+              Explore the lineup
+            </h2>
             <Link
-              key={qf.label}
-              href={qf.href}
-              className="inline-flex min-h-[38px] shrink-0 items-center rounded-full border border-white/[0.12] bg-[#131b2d]/90 px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-all hover:border-[#f97316]/60 hover:bg-[#f97316]/12 hover:text-white"
+              href="/store"
+              className="text-[14px] font-medium text-[#494949] transition-colors hover:text-[#2e5bff]"
             >
-              {qf.label}
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* 2x2 Mobile / 4-Column Desktop Trust Strip */}
-      <section aria-label="Store quality and trust guarantees" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        {trustPillars.map((pillar) => {
-          const Icon = pillar.icon;
-          return (
-            <div
-              key={pillar.title}
-              className="atelier-surface flex flex-col gap-2 rounded-2xl border border-white/[0.08] p-3.5 transition-colors hover:border-[#f97316]/35 sm:flex-row sm:items-start sm:gap-3.5 sm:p-4"
-            >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.04] sm:h-10 sm:w-10">
-                <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${pillar.tone}`} aria-hidden="true" />
-              </div>
-              <div>
-                <h2 className="text-xs font-semibold text-[var(--text-primary)] sm:text-sm">
-                  {pillar.title}
-                </h2>
-                <p className="mt-0.5 text-[11px] leading-snug text-[var(--text-secondary)] sm:mt-1 sm:text-xs">
-                  {pillar.detail}
-                </p>
-              </div>
-            </div>
-          );
-        })}
-      </section>
-
-      {/* Live Inventory Showcase OR Honest Fresh-Launch Concierge Card */}
-      {featuredProducts.length > 0 ? (
-        <section className="space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <span className="text-[11px] font-semibold tracking-[0.12em] text-[#fb923c] uppercase">
-                Live Physical Stock
-              </span>
-              <h2 className="mt-0.5 text-xl font-bold tracking-tight sm:text-3xl">
-                Featured Smartphones
-              </h2>
-            </div>
-            <Link href="/store" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              View All
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              View all in store →
             </Link>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {galleryTiles.map((tile) => (
+              <Link
+                key={`${tile.title}-${tile.href}`}
+                href={tile.href}
+                className="group block"
+              >
+                <div className="aspect-[3/2] w-full overflow-hidden bg-[#f7f6f6]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={tile.imageUrl}
+                    alt={tile.alt}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <h3 className="mt-3.5 text-[16px] leading-[1.3] font-medium text-[#201f20] transition-colors group-hover:text-[#2e5bff]">
+                  {tile.title}
+                </h3>
+                <p className="mt-0.5 text-[14px] text-[#606060] tabular-nums">
+                  {tile.caption}
+                </p>
+              </Link>
             ))}
           </div>
-        </section>
-      ) : (
-        <section className="atelier-surface rounded-2xl border border-[#f97316]/30 p-5 sm:p-7">
-          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-            <div className="space-y-2">
-              <Badge variant="signal">Borivali &amp; Dahisar Shops Live</Badge>
-              <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                Fresh Stock Updating Now — Enquire on WhatsApp
-              </h2>
-              <p className="max-w-2xl text-sm text-[var(--text-secondary)]">
-                Our verified new and pre-owned phone inventory is being uploaded directly from our Mumbai shops. Message us on WhatsApp for today&apos;s exact stock list or book a repair online anytime.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2.5 shrink-0">
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonVariants({ variant: "signal", size: "md" })}
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Ask Stock on WhatsApp
-              </a>
-              <Link href="/repair" className={buttonVariants({ variant: "outline", size: "md" })}>
-                <Wrench className="h-4 w-4" aria-hidden="true" />
-                Book Repair
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
+        </div>
+      </section>
 
-      {/* Featured Deal Banner */}
-      {featuredDeal && featuredDeal.items[0] ? (
-        <section className="relative overflow-hidden rounded-2xl border border-[#f97316]/35 bg-gradient-to-br from-[#191f32] via-[#111726] to-[#0a0e18] sm:rounded-3xl">
-          <div className="grid items-center lg:grid-cols-12">
-            <div className="relative z-10 space-y-3 p-5 sm:p-8 lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="signal">
-                  <Zap className="h-3 w-3" />
-                  {featuredDeal.badgeText}
-                </Badge>
-                <DealCountdown endsAt={featuredDeal.endsAt} />
+      {/* Section 4: Benefits (4 Columns with Dark Top Rule) + Wide Full-Bleed Lab Banner */}
+      <section className="pt-16 sm:pt-24">
+        <div className="mx-auto max-w-[1200px] px-6">
+          <div className="max-w-xl">
+            <h2 className="text-[28px] leading-[1.15] font-medium tracking-[-0.025em] text-[#201f20] sm:text-[34px]">
+              Tested before it reaches you
+            </h2>
+            <p className="mt-3.5 text-[16px] leading-[1.6] text-[#494949]">
+              Every handset, repair part, and exchange valuation is documented under one branch-aware ledger — no mystery grading, no surprise billing.
+            </p>
+          </div>
+
+          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {BENEFITS.map((item) => (
+              <div key={item.title} className="border-t-[1.5px] border-[#201f20] pt-5">
+                <h3 className="text-[16px] font-medium text-[#201f20]">{item.title}</h3>
+                <p className="mt-2.5 text-[14px] leading-[1.6] text-[#494949]">
+                  {item.description}
+                </p>
               </div>
-              <h2 className="text-xl font-bold tracking-tight text-white sm:text-3xl">
-                {featuredDeal.title}
-              </h2>
-              <p className="text-sm text-[var(--text-secondary)]">
-                {featuredDeal.items[0].productName} ({featuredDeal.items[0].variantTitle}) now{" "}
-                <span className="font-mono font-bold text-[#fb923c]">
-                  {formatInrFromPaise(featuredDeal.items[0].dealPricePaise)}
-                </span>{" "}
-                · {featuredDeal.items[0].remainingQty} left.
-              </p>
-              <Link href="/deals" className={buttonVariants({ variant: "signal", size: "md" })}>
-                Grab Featured Deal
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-            <div className="relative h-44 overflow-hidden lg:col-span-5 lg:h-full">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={featuredDeal.bannerUrl || "/images/deals-banner.jpg"}
-                alt={featuredDeal.title}
-                className="h-full w-full object-cover"
-              />
-            </div>
+            ))}
           </div>
-        </section>
-      ) : null}
-
-      {/* Photographic Service Experience Pillars */}
-      <section className="space-y-5">
-        <div>
-          <span className="text-[11px] font-semibold tracking-[0.12em] text-[var(--accent-champagne)] uppercase">
-            Care, Buyback &amp; Tracking
-          </span>
-          <h2 className="mt-1 text-xl font-bold tracking-tight sm:text-3xl">
-            Repair, Exchange &amp; Branch Visit
-          </h2>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3 md:gap-6">
-          <Link href="/repair" className="group block">
-            <Card className="h-full overflow-hidden rounded-2xl border border-white/[0.09] transition-all duration-300 group-hover:border-[#f97316]/50">
-              <div className="aspect-[16/9] overflow-hidden bg-[#0e1422] sm:aspect-[16/10]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/repair-lab.jpg"
-                  alt="Certified micro-repair workbench with precision driver tools"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
-              <CardHeader className="p-4 sm:p-5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#fb923c] uppercase">
-                  <Wrench className="h-4 w-4" aria-hidden="true" />
-                  Precision Care
-                </div>
-                <CardTitle className="mt-1 text-base sm:text-lg">Book a Repair in 60s</CardTitle>
-                <CardDescription className="text-xs sm:text-sm">
-                  Pick Borivali or Dahisar, get an instant Repair ID, and approve quotes before work starts.
-                </CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
+        <div className="mt-16 aspect-[16/7] max-h-[540px] w-full overflow-hidden bg-[#f7f6f6] sm:mt-20">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/editorial-lab-banner.jpg"
+            alt="Sunlit smartphone inspection and precision repair workbench"
+            className="h-full w-full object-cover"
+          />
+        </div>
+      </section>
 
-          <Link href="/exchange" className="group block">
-            <Card className="h-full overflow-hidden rounded-2xl border border-white/[0.09] transition-all duration-300 group-hover:border-[var(--accent-champagne)]/60">
-              <div className="aspect-[16/9] overflow-hidden bg-[#0e1422] sm:aspect-[16/10]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/exchange-upgrade.jpg"
-                  alt="Smartphone trade-in and buyback upgrade studio showcase"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
-              <CardHeader className="p-4 sm:p-5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[var(--accent-champagne)] uppercase">
-                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                  Buyback &amp; Upgrade
-                </div>
-                <CardTitle className="mt-1 text-base sm:text-lg">Sell or Exchange Phone</CardTitle>
-                <CardDescription className="text-xs sm:text-sm">
-                  Share condition and photos online and get a clear branch valuation before deciding.
-                </CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
+      {/* Section 5: Testimonials (3 Borderless Quotes + Honest Sample Labels) */}
+      <section className="px-6 pt-16 pb-16 sm:pt-24 sm:pb-16">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="text-center">
+            <h2 className="text-[28px] leading-[1.15] font-medium tracking-[-0.025em] text-[#201f20] sm:text-[34px]">
+              From our Mumbai stores
+            </h2>
+            <p className="mt-3 text-[13px] text-[#606060]">
+              Sample customer review layout — replaceable with verified Google reviews.
+            </p>
+          </div>
 
-          <Link href="/contact" className="group block">
-            <Card className="h-full overflow-hidden rounded-2xl border border-white/[0.09] transition-all duration-300 group-hover:border-emerald-400/50">
-              <div className="aspect-[16/9] overflow-hidden bg-[#0e1422] sm:aspect-[16/10]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/deals-banner.jpg"
-                  alt="Retail showroom locations in Borivali and Dahisar"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+          <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-12">
+            {TESTIMONIALS.map((t) => (
+              <figure key={t.name} className="flex flex-col">
+                <span
+                  aria-hidden="true"
+                  className="text-[28px] leading-none font-semibold tracking-tighter text-[#201f20]"
+                >
+                  &ldquo;
+                </span>
+                <blockquote className="mt-4 flex-1 text-[15px] leading-[1.65] text-[#494949]">
+                  {t.quote}
+                </blockquote>
+                <figcaption className="mt-6 flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f7f6f6] text-[12px] font-medium text-[#201f20] border border-[#e0e0df]"
+                  >
+                    {t.initials}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[14px] font-medium text-[#201f20]">{t.name}</p>
+                    <p className="truncate text-[13px] text-[#606060]">{t.note}</p>
+                  </div>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 6: Pricing / Transparent Care & Service */}
+      <section className="px-6 pt-16 pb-16 sm:pt-24 sm:pb-16">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="text-center">
+            <h2 className="text-[28px] leading-[1.15] font-medium tracking-[-0.025em] text-[#201f20] sm:text-[34px]">
+              Transparent care &amp; service
+            </h2>
+            <p className="mt-2 text-[13px] text-[#606060]">
+              Sample starting rates — exact repair quotes are shared after bench inspection.
+            </p>
+          </div>
+
+          <div className="mt-12 grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Prominent Recommended Tier */}
+            <div className="rounded-[8px] border-[1.5px] border-[#201f20] bg-[#ffffff] p-8 sm:p-10 lg:col-span-7">
+              <div className="flex items-center justify-between gap-4">
+                <h3 className="text-[17px] font-medium text-[#201f20]">
+                  Complete Diagnostic &amp; Service
+                </h3>
+                <span className="inline-flex items-center rounded-full bg-[#141314] px-3 py-1 text-[11px] font-medium text-[#fcfcfd]">
+                  Popular
+                </span>
               </div>
-              <CardHeader className="p-4 sm:p-5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 uppercase">
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                  Mumbai &amp; Goa Network
+
+              <p className="mt-5 text-[42px] leading-none font-medium tracking-[-0.03em] text-[#201f20] tabular-nums">
+                ₹1,499
+              </p>
+              <p className="mt-3 max-w-md text-[14px] leading-[1.6] text-[#494949]">
+                Full bench check-up for displays, batteries, cameras, charging, and board faults — approved by you before repair work begins.
+              </p>
+
+              <ul className="mt-7 grid gap-3 sm:grid-cols-2">
+                {[
+                  "32-point diagnostic report",
+                  "Written quote before work",
+                  "OEM-grade parts option",
+                  `${brand.warrantyDefaults.repairServiceDays}-day repair warranty`,
+                  "Live Repair ID tracking",
+                  "GST invoice on handover",
+                ].map((feature) => (
+                  <li
+                    key={feature}
+                    className="flex items-center gap-2.5 text-[14px] text-[#494949]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f7f6f6] text-[#201f20]"
+                    >
+                      <Check className="h-3 w-3 stroke-[2.25]" />
+                    </span>
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-9">
+                <Link
+                  href="/repair"
+                  className="inline-flex h-11 items-center justify-center rounded-full bg-[#2e5bff] px-7 text-[14px] font-medium text-[#fcfcfd] transition-colors hover:bg-[#244be0]"
+                >
+                  Book repair
+                </Link>
+              </div>
+            </div>
+
+            {/* Smaller Alternative Tiers */}
+            <div className="flex flex-col gap-8 lg:col-span-5 lg:pt-4">
+              <div className="flex items-center justify-between gap-4 border-b border-[#e0e0df] pb-8">
+                <div>
+                  <h3 className="text-[16px] font-medium text-[#201f20]">Quick Check-Up</h3>
+                  <p className="mt-1.5 text-[30px] leading-none font-medium tracking-[-0.025em] text-[#201f20] tabular-nums">
+                    ₹499
+                  </p>
+                  <p className="mt-2 text-[13px] text-[#606060]">
+                    Battery, port, speaker &amp; software check.
+                  </p>
                 </div>
-                <CardTitle className="mt-1 text-base sm:text-lg">Visit Our Shops</CardTitle>
-                <CardDescription className="text-xs sm:text-sm">
-                  Borivali &amp; Dahisar retail lounges open daily. Vile Parle backoffice &amp; Goa showroom (under maintenance).
-                </CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
+                <Link
+                  href="/repair"
+                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-[#e0e0df] bg-[#ffffff] px-5 text-[13px] font-medium text-[#201f20] transition-colors hover:border-[#201f20]"
+                >
+                  Book now
+                </Link>
+              </div>
+
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-[16px] font-medium text-[#201f20]">Store Collect &amp; Setup</h3>
+                  <p className="mt-1.5 text-[30px] leading-none font-medium tracking-[-0.025em] text-[#201f20]">
+                    Free
+                  </p>
+                  <p className="mt-2 text-[13px] text-[#606060]">
+                    In-store QC check at Borivali or Dahisar.
+                  </p>
+                </div>
+                <Link
+                  href="/store"
+                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-[#e0e0df] bg-[#ffffff] px-5 text-[13px] font-medium text-[#201f20] transition-colors hover:border-[#201f20]"
+                >
+                  Browse phones
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 7: FAQ Accordion */}
+      <section className="px-6 pt-16 pb-16 sm:pt-24 sm:pb-16">
+        <div className="mx-auto max-w-[1200px]">
+          <HomeFaqAccordion items={faqItems} />
+        </div>
+      </section>
+
+      {/* Section 8: Closing Panel */}
+      <section className="px-6 pt-12 pb-8 sm:pt-16 sm:pb-12">
+        <div className="mx-auto max-w-[1200px] rounded-[8px] bg-[#f7f6f6] px-6 py-16 text-center sm:px-12 sm:py-24">
+          <h2 className="text-[30px] leading-[1.12] font-medium tracking-[-0.025em] text-[#201f20] sm:text-[38px]">
+            Ready for your next upgrade?
+          </h2>
+          <p className="mx-auto mt-4 max-w-lg text-[16px] leading-[1.6] text-[#494949]">
+            Visit Borivali or Dahisar to inspect phones in person, or order online with Pan-India shipping and Store Collect surprise gifts.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/store"
+              className="inline-flex h-11 items-center justify-center rounded-full bg-[#2e5bff] px-6 text-[14px] font-medium text-[#fcfcfd] transition-colors hover:bg-[#244be0]"
+            >
+              Browse phones
+            </Link>
+            <Link
+              href="/repair"
+              className="inline-flex h-11 items-center justify-center rounded-full border border-[#e0e0df] bg-[#ffffff] px-6 text-[14px] font-medium text-[#201f20] transition-colors hover:border-[#201f20]"
+            >
+              Book a repair
+            </Link>
+          </div>
         </div>
       </section>
     </div>

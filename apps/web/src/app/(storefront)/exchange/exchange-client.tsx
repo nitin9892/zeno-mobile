@@ -264,7 +264,7 @@ export function ExchangeClient({
           <Card>
             <CardHeader>
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="h-6 w-6 text-emerald-400" />
+                <CheckCircle2 className="h-6 w-6 text-[#166534]" />
                 <div>
                   <CardTitle>Exchange Request Submitted</CardTitle>
                   <p className="mt-1 text-sm text-[var(--text-secondary)]">

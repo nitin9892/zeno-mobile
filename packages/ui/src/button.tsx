@@ -45,7 +45,7 @@ export interface ButtonProps
 
 export function Button({
   className,
-  variant,
+  variant = "primary",
   size,
   loading = false,
   disabled,
@@ -56,6 +56,8 @@ export function Button({
   return (
     <button
       type={type}
+      data-slot="button"
+      data-variant={variant}
       disabled={disabled || loading}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}

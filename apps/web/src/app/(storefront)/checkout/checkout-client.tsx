@@ -647,7 +647,7 @@ export function CheckoutClient({
                 </dd>
               </div>
               {giftQualifies ? (
-                <div className="flex items-center justify-between text-emerald-400">
+                <div className="flex items-center justify-between text-[#166534]">
                   <dt className="inline-flex items-center gap-1 font-medium">
                     <Gift className="h-3.5 w-3.5" aria-hidden="true" /> Store Collect Gift
                   </dt>
@@ -699,7 +699,7 @@ export function OrderConfirmationReceipt({
       <CardHeader className="border-b border-[var(--border-subtle)] pb-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-emerald-400">
+            <div className="flex items-center gap-2 text-[#166534]">
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               <span className="text-xs font-semibold tracking-wider uppercase">
                 Order Confirmed &amp; Stock Reserved
@@ -736,7 +736,7 @@ export function OrderConfirmationReceipt({
                 <p className="text-xs text-[var(--text-muted)]">
                   SKU: <span className="font-mono">{item.skuSnapshot}</span> · Qty {item.quantity}
                   {item.warrantyMonths > 0 ? (
-                    <span className="ml-2 inline-flex items-center gap-1 text-emerald-400">
+                    <span className="ml-2 inline-flex items-center gap-1 text-[#166534]">
                       <ShieldCheck className="h-3 w-3" /> {item.warrantyMonths}-mo warranty
                     </span>
                   ) : null}

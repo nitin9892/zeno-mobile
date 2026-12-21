@@ -110,7 +110,7 @@ export function RepairBookingForm({
     return (
       <Card className="border-[var(--accent-champagne)]">
         <CardContent className="space-y-4 pt-6">
-          <div className="flex items-center gap-2 text-emerald-400">
+          <div className="flex items-center gap-2 text-[#166534]">
             <CheckCircle2 className="h-5 w-5" />
             <span className="text-xs font-semibold tracking-wider uppercase">
               Repair Booking Confirmed

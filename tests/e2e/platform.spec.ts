@@ -10,13 +10,13 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
     expect(res?.headers()["x-frame-options"]).toBe("DENY");
     expect(res?.headers()["x-content-type-options"]).toBe("nosniff");
 
-    await expect(page.getByRole("link", { name: "Explore Smartphones" })).toBeVisible();
-    await expect(page.getByText("32-Point QC")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Under ₹30,000" })).toBeVisible();
-    await expect(page.locator('aside[aria-label="Sticky store contact bar"]')).toBeVisible();
+    await expect(page.getByRole("link", { name: "Browse phones" }).first()).toBeVisible();
+    await expect(page.getByText("32-point QC", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Under ₹30,000/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Before you order/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /WhatsApp/i }).first()).toBeVisible();
     const heroLoaded = await page
-      .locator('img[src="/images/hero-flagship.jpg"]')
+      .locator('img[src="/images/editorial-hero.jpg"]')
       .evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0);
     expect(heroLoaded).toBe(true);
     await expect(page.locator("footer").getByRole("link", { name: /Admin/i })).toHaveCount(0);
@@ -44,14 +44,14 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
     }
   });
 
-  test("Mobile viewport (375px) renders thumb action tiles, bottom navigation bar, and collapsible store filters without overflow", async ({
+  test("Mobile viewport (375px) renders crisp hero, bottom navigation bar, and collapsible store filters without overflow", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
 
-    await expect(page.getByRole("link", { name: /Buy Phones/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Book Repair/i }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Flagship phones/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Book a repair/i }).first()).toBeVisible();
     const bottomBar = page.locator('aside[aria-label="Sticky store contact bar"]');
     await expect(bottomBar.getByRole("link", { name: "Home" })).toBeVisible();
     await expect(bottomBar.getByRole("link", { name: "WhatsApp" })).toBeVisible();

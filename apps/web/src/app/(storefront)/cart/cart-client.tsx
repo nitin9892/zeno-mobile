@@ -269,7 +269,7 @@ export function CartClient({
                     </p>
                     <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[var(--text-muted)]">
                       {line.warrantyMonths > 0 ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-400">
+                        <span className="inline-flex items-center gap-1 text-[#166534]">
                           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                           {line.warrantyMonths}-mo warranty
                         </span>

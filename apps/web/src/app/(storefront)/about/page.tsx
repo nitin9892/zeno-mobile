@@ -9,7 +9,7 @@ export default async function AboutPage() {
   const brand = await getActiveBrandConfig();
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="atelier-hero-glow overflow-hidden rounded-3xl border border-white/[0.1]">
+      <div className="overflow-hidden rounded-[8px] bg-[#f7f6f6]">
         <div className="grid items-center lg:grid-cols-12">
           <div className="space-y-4 p-6 sm:p-10 lg:col-span-7">
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -32,7 +32,7 @@ export default async function AboutPage() {
           <div className="relative h-60 overflow-hidden lg:col-span-5 lg:h-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/hero-flagship.jpg"
+              src="/images/editorial-hero.jpg"
               alt="Flagship smartphone showroom collection"
               className="h-full w-full object-cover"
             />
@@ -63,7 +63,7 @@ export default async function AboutPage() {
 
         <Card>
           <CardHeader>
-            <ShieldCheck className="h-5 w-5 text-emerald-400" aria-hidden="true" />
+            <ShieldCheck className="h-5 w-5 text-[#166534]" aria-hidden="true" />
             <CardTitle className="mt-2">Warranty &amp; Audit Trail</CardTitle>
             <CardDescription>
               Orders, exchanges, stock transfers, and warranties are tracked in real time across branches with documented custody at every step.
@@ -77,7 +77,7 @@ export default async function AboutPage() {
           <div className="h-56 overflow-hidden md:col-span-5 md:h-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/repair-lab.jpg"
+              src="/images/editorial-lab-banner.jpg"
               alt="Precision branch repair studio"
               className="h-full w-full object-cover"
             />

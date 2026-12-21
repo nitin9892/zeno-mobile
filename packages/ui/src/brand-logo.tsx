@@ -24,8 +24,9 @@ export function BrandLogo({
     <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
       <span
         aria-hidden="true"
+        data-slot="brand-mark"
         className={cn(
-          "inline-flex shrink-0 items-center justify-center rounded-md border border-[var(--accent-champagne)]/60 bg-[var(--surface-inverse)] font-mono font-semibold tracking-tight text-[var(--text-inverse)]",
+          "inline-flex shrink-0 items-center justify-center rounded-md border border-[var(--logo-mark-border,rgba(201,169,110,0.6))] bg-[var(--surface-inverse)] font-mono font-semibold tracking-tight text-[var(--text-inverse)]",
           dimensions
         )}
       >
