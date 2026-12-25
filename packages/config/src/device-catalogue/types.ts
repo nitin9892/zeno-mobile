@@ -1,4 +1,12 @@
-export type DeviceBrandSlug = "apple" | "samsung";
+export type DeviceBrandSlug =
+  | "apple"
+  | "samsung"
+  | "oneplus"
+  | "google"
+  | "xiaomi"
+  | "vivo"
+  | "realme"
+  | "nothing";
 
 export type DeviceAvailability =
   | "supported"

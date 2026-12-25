@@ -49,7 +49,7 @@ export default async function ExchangePage({
               href="/devices"
               className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#fed7aa] hover:text-white hover:underline"
             >
-              <span>Browse full Apple &amp; Samsung device picker</span>
+              <span>Browse full 8-brand device picker</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>

@@ -3,12 +3,19 @@ import {
   ALL_DEVICE_FAMILIES,
   ALL_DEVICE_VARIANTS,
   APPLE_DEVICE_FAMILIES,
+  DEVICE_CATALOGUE_BRANDS,
+  GOOGLE_DEVICE_FAMILIES,
+  NOTHING_DEVICE_FAMILIES,
+  ONEPLUS_DEVICE_FAMILIES,
+  REALME_DEVICE_FAMILIES,
   SAMSUNG_DEVICE_FAMILIES,
+  VIVO_DEVICE_FAMILIES,
+  XIAOMI_DEVICE_FAMILIES,
   countBrandVariants,
   searchDeviceVariants,
 } from "@platform/config";
 
-describe("Device Selection Catalogue (Apple & Samsung)", () => {
+describe("Device Selection Catalogue (8 Core Brands)", () => {
   it("has globally unique variant IDs and unique model-specific asset slugs", () => {
     const ids = ALL_DEVICE_VARIANTS.map((v) => v.id);
     const slugs = ALL_DEVICE_VARIANTS.map((v) => v.assetSlug);
@@ -110,13 +117,35 @@ describe("Device Selection Catalogue (Apple & Samsung)", () => {
     }
   });
 
-  it("supports dynamic brand counts and autocomplete search", () => {
-    expect(countBrandVariants("apple") + countBrandVariants("samsung")).toBe(
-      ALL_DEVICE_VARIANTS.length
+  it("supports all 8 brands, dynamic counts, and autocomplete search", () => {
+    expect(DEVICE_CATALOGUE_BRANDS.map((b) => b.slug)).toEqual([
+      "apple",
+      "samsung",
+      "oneplus",
+      "google",
+      "xiaomi",
+      "vivo",
+      "realme",
+      "nothing",
+    ]);
+    const totalByBrand = DEVICE_CATALOGUE_BRANDS.reduce(
+      (sum, b) => sum + countBrandVariants(b.slug),
+      0
     );
-    expect(ALL_DEVICE_FAMILIES.length).toBeGreaterThan(30);
+    expect(totalByBrand).toBe(ALL_DEVICE_VARIANTS.length);
+    expect(ONEPLUS_DEVICE_FAMILIES.length).toBeGreaterThan(0);
+    expect(GOOGLE_DEVICE_FAMILIES.length).toBeGreaterThan(0);
+    expect(XIAOMI_DEVICE_FAMILIES.length).toBeGreaterThan(0);
+    expect(VIVO_DEVICE_FAMILIES.length).toBeGreaterThan(0);
+    expect(REALME_DEVICE_FAMILIES.length).toBeGreaterThan(0);
+    expect(NOTHING_DEVICE_FAMILIES.length).toBeGreaterThan(0);
+    expect(ALL_DEVICE_FAMILIES.length).toBeGreaterThan(60);
     expect(searchDeviceVariants("iPhone Air")[0]?.variantName).toBe("iPhone Air");
     expect(searchDeviceVariants("S26 Ultra")[0]?.variantName).toBe("Galaxy S26 Ultra");
     expect(searchDeviceVariants("Z Fold 7")[0]?.variantName).toBe("Galaxy Z Fold 7");
+    expect(searchDeviceVariants("OnePlus 15")[0]?.variantName).toBe("OnePlus 15");
+    expect(searchDeviceVariants("Pixel 10a")[0]?.variantName).toBe("Pixel 10a");
+    expect(searchDeviceVariants("Redmi Note 15")[0]?.variantName).toContain("Redmi Note 15");
+    expect(searchDeviceVariants("Nothing Phone (3a)")[0]?.variantName).toContain("Nothing Phone (3a)");
   });
 });

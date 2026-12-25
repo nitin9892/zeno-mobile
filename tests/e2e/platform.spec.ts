@@ -206,6 +206,14 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
     await expect(page.getByRole("option", { name: /Galaxy A56 5G/i })).toBeVisible();
     await page.getByRole("button", { name: "Clear search" }).click();
 
+    // Verify additional Android brand tabs (OnePlus, Google, Xiaomi, Vivo, Realme, Nothing)
+    await page.getByRole("tab", { name: /OnePlus/i }).click();
+    await expect(page.getByRole("heading", { name: "OnePlus 15", exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: /Google/i }).click();
+    await expect(page.getByRole("heading", { name: "Pixel 11", exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: /Nothing/i }).click();
+    await expect(page.getByRole("heading", { name: "CMF by Nothing", exact: true })).toBeVisible();
+
     // Verify no horizontal overflow on mobile
     await page.setViewportSize({ width: 390, height: 844 });
     const mobileOverflow = await page.evaluate(

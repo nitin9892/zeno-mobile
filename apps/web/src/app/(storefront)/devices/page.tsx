@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEVICE_CATALOGUE_BRANDS, type DeviceBrandSlug } from "@platform/config";
 import { getActiveBrandConfig } from "@/lib/settings/brand";
 import {
   getDeviceCatalogueLivePricing,
@@ -12,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const brand = await getActiveBrandConfig();
   return {
     title: `Select Your Device | ${brand.name}`,
-    description: `Browse verified Apple iPhone and Samsung Galaxy models to book repairs, request trade-in valuation, or check live ${brand.name} store availability.`,
+    description: `Browse verified Apple, Samsung, OnePlus, Google Pixel, Xiaomi, Vivo, Realme, and Nothing models to book repairs, estimate trade-in value, or check live ${brand.name} store stock.`,
   };
 }
 
@@ -24,8 +25,9 @@ export default async function DevicesCataloguePage({
   const sp = await searchParams;
   const availableImages = resolveAvailableDeviceImages();
   const pricing = await getDeviceCatalogueLivePricing();
-  const initialBrand =
-    sp.brand?.trim().toLowerCase() === "samsung" ? "samsung" : "apple";
+  const requested = sp.brand?.trim().toLowerCase() ?? "";
+  const validBrand = DEVICE_CATALOGUE_BRANDS.find((b) => b.slug === requested);
+  const initialBrand: DeviceBrandSlug = validBrand?.slug ?? "apple";
 
   return (
     <DeviceSelectionCatalogue

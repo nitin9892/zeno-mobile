@@ -262,7 +262,7 @@ export function DeviceSelectionCatalogue({
               Select Your Device
             </h1>
             <p className="mt-2 text-sm text-[#5d6472]">
-              Pick your exact Apple iPhone or Samsung Galaxy generation to book a repair, estimate trade-in value, or check live store stock.
+              Pick your exact Apple, Samsung, OnePlus, Pixel, Xiaomi, Vivo, Realme, or Nothing model to book a repair, estimate trade-in value, or check live store stock.
             </p>
 
             {/* Search Input + Autocomplete */}
@@ -285,7 +285,7 @@ export function DeviceSelectionCatalogue({
                     if (query.trim().length > 0) setAutocompleteOpen(true);
                   }}
                   onKeyDown={handleSearchKeyDown}
-                  placeholder="Search iPhone 17 Pro, iPhone Air, Galaxy S26 Ultra, A56, Z Fold 7..."
+                  placeholder="Search iPhone 17 Pro, Galaxy S26, OnePlus 15, Pixel 10, Redmi Note 15..."
                   autoComplete="off"
                   role="combobox"
                   aria-expanded={autocompleteOpen && autocompleteMatches.length > 0}
@@ -365,7 +365,7 @@ export function DeviceSelectionCatalogue({
                     </ul>
                   ) : (
                     <div className="px-4 py-5 text-center text-sm text-[#5d6472]">
-                      No exact Apple or Samsung match for &ldquo;{query.trim()}&rdquo;.{" "}
+                      No exact catalogue match for &ldquo;{query.trim()}&rdquo;.{" "}
                       <Link
                         href="/repair"
                         className="font-semibold text-[#c2410c] hover:underline"
@@ -390,11 +390,11 @@ export function DeviceSelectionCatalogue({
             ) : null}
           </div>
 
-          {/* Brand Tabs: Apple & Samsung with Dynamic Counts */}
+          {/* Brand Tabs: All 8 Core Brands with Dynamic Counts */}
           <div
             role="tablist"
             aria-label="Smartphone brands"
-            className="mt-7 flex flex-wrap items-center justify-center gap-2.5"
+            className="no-scrollbar mt-7 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5"
           >
             {DEVICE_CATALOGUE_BRANDS.map((brand) => {
               const selected = activeBrand === brand.slug;
@@ -407,7 +407,7 @@ export function DeviceSelectionCatalogue({
                   aria-selected={selected}
                   onClick={() => handleBrandSwitch(brand.slug)}
                   className={cn(
-                    "inline-flex h-11 cursor-pointer items-center gap-2.5 rounded-full border px-6 text-sm font-semibold transition-all",
+                    "inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-xs font-semibold transition-all sm:h-11 sm:px-5 sm:text-sm",
                     selected
                       ? "border-[#15171b] bg-[#15171b] text-[#f4f0e8] shadow-sm"
                       : "border-[#d8d1c4] bg-white text-[#15171b] hover:border-[#f97316]"
@@ -416,7 +416,7 @@ export function DeviceSelectionCatalogue({
                   <span>{brand.name}</span>
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums",
+                      "rounded-full px-2 py-0.5 font-mono text-[10px] tabular-nums sm:text-[11px]",
                       selected
                         ? "bg-[#f97316] text-white"
                         : "bg-[#f4f0e8] text-[#434956]"
@@ -636,17 +636,7 @@ export function DeviceSelectionCatalogue({
                 No {brandMeta.name} models matched &ldquo;{query.trim()}&rdquo;
               </p>
               <p className="mt-1 text-xs text-[#5d6472]">
-                Try switching to{" "}
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleBrandSwitch(activeBrand === "apple" ? "samsung" : "apple")
-                  }
-                  className="cursor-pointer font-semibold text-[#c2410c] hover:underline"
-                >
-                  {activeBrand === "apple" ? "Samsung" : "Apple"}
-                </button>{" "}
-                or clearing your search filter.
+                Try picking a match from the search bar above or clearing your filter.
               </p>
               <button
                 type="button"
@@ -666,7 +656,7 @@ export function DeviceSelectionCatalogue({
         <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#e7e2d8] bg-white p-5 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-sm font-bold text-[#15171b]">
-              Need OnePlus, Pixel, Xiaomi, Vivo, Realme, or Nothing?
+              Need Motorola, iQOO, OPPO, or another brand?
             </h2>
             <p className="mt-0.5 text-xs text-[#5d6472]">
               Use our multi-brand booking dropdown to enter any smartphone brand or model directly.
