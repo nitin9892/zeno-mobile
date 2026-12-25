@@ -1,4 +1,5 @@
-import { RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, RefreshCw } from "lucide-react";
 import { getViewerContext } from "@/lib/auth/dal";
 import { getMergedDeviceCatalog } from "@/features/catalogue/device-catalog";
 import { getBuybackBranches } from "@/features/exchange/queries";
@@ -44,6 +45,13 @@ export default async function ExchangePage({
                 3. Accept Offer or Upgrade
               </span>
             </div>
+            <Link
+              href="/devices"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#fed7aa] hover:text-white hover:underline"
+            >
+              <span>Browse full Apple &amp; Samsung device picker</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
           <div className="relative h-52 overflow-hidden lg:col-span-5 lg:h-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}

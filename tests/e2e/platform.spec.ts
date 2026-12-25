@@ -176,4 +176,41 @@ test.describe("Multi-Branch Mobile Retail & Repair Platform E2E", () => {
       expect(res.headers()["location"]).toContain(`/login?next=${encodeURIComponent(route)}`);
     }
   });
+
+  test("Device selection catalogue (/devices) renders verified Apple & Samsung families, variant sheet, and autocomplete", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/devices", { waitUntil: "networkidle" });
+
+    await expect(page.getByRole("heading", { name: "Select Your Device" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /Apple/i })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /Samsung/i })).toBeVisible();
+
+    // Open iPhone 17 variant picker and verify genuine released variants
+    await page.getByRole("button", { name: /iPhone 17.*variants/i }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText("iPhone Air", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("iPhone 17 Pro Max", { exact: true })).toBeVisible();
+    await expect(dialog.getByRole("link", { name: "Book Repair" })).toBeVisible();
+    await dialog.getByRole("button", { name: "Close variant picker" }).click();
+
+    // Switch to Samsung and verify Galaxy Z / S / A presence + autocomplete
+    await page.getByRole("tab", { name: /Samsung/i }).click();
+    await expect(page.getByRole("heading", { name: "Galaxy S26", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Galaxy Z Fold", exact: true })).toBeVisible();
+
+    const search = page.getByRole("combobox", { name: "Search by phone model" });
+    await search.fill("A56");
+    await expect(page.getByRole("option", { name: /Galaxy A56 5G/i })).toBeVisible();
+    await page.getByRole("button", { name: "Clear search" }).click();
+
+    // Verify no horizontal overflow on mobile
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(mobileOverflow).toBe(false);
+  });
 });

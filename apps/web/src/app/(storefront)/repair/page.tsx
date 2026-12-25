@@ -1,4 +1,5 @@
-import { ShieldCheck, Wrench } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ShieldCheck, Wrench } from "lucide-react";
 import { getViewerContext } from "@/lib/auth/dal";
 import { getMergedDeviceCatalog } from "@/features/catalogue/device-catalog";
 import { getRepairBookingPageData } from "@/features/repairs/queries";
@@ -53,6 +54,13 @@ export default async function RepairBookingPage({
                 4. QC &amp; Warranty
               </span>
             </div>
+            <Link
+              href="/devices"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#fed7aa] hover:text-white hover:underline"
+            >
+              <span>Browse full Apple &amp; Samsung device picker</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
           <div className="relative h-52 overflow-hidden lg:col-span-5 lg:h-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
