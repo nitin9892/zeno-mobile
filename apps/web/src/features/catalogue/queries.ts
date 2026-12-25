@@ -341,6 +341,83 @@ export async function getFeaturedCatalogueProducts(limit = 4): Promise<Catalogue
     .filter((p) => p.variants.length > 0);
 }
 
+export async function getHomepageCatalogueSnapshot() {
+  const supabase = await createSupabaseServerClient();
+  const [
+    { data: brands },
+    { data: productsRaw },
+    { data: branchesRaw },
+    stockMap,
+    usedUnitsMap,
+  ] = await Promise.all([
+    supabase
+      .from("brands")
+      .select("id, name, slug")
+      .eq("is_active", true)
+      .order("name", { ascending: true }),
+    supabase
+      .from("products")
+      .select(PRODUCT_SELECT)
+      .eq("is_active", true)
+      .order("is_featured", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(40),
+    supabase
+      .from("storefront_branches_v")
+      .select(
+        "id, code, name, city, state, address_line1, phone, supports_retail, supports_repairs, supports_buyback, operating_hours"
+      )
+      .order("name", { ascending: true }),
+    getStockMap(),
+    getUsedUnitsMap(),
+  ]);
+
+  const allMapped = ((productsRaw ?? []) as RawProductRow[])
+    .map((r) => mapProductRow(r, true, stockMap, usedUnitsMap))
+    .filter((p) => p.variants.length > 0);
+
+  const newProducts = allMapped
+    .filter(
+      (p) =>
+        p.category.slug !== "accessories-audio" &&
+        p.productType !== "accessory" &&
+        p.availableConditions.includes("new")
+    )
+    .slice(0, 8);
+
+  const refurbishedProducts = allMapped
+    .filter(
+      (p) =>
+        p.category.slug !== "accessories-audio" &&
+        p.productType !== "accessory" &&
+        (p.availableConditions.includes("pre_owned") ||
+          p.availableConditions.includes("refurbished"))
+    )
+    .slice(0, 8);
+
+  const accessoriesProducts = allMapped
+    .filter(
+      (p) =>
+        p.category.slug === "accessories-audio" ||
+        p.productType === "accessory" ||
+        p.productType === "audio" ||
+        p.productType === "wearable"
+    )
+    .slice(0, 8);
+
+  return {
+    brands: brands ?? [],
+    newProducts,
+    refurbishedProducts,
+    accessoriesProducts,
+    allProducts: allMapped,
+    branches: (branchesRaw ?? []).filter(
+      (b): b is NonNullable<typeof b> & { id: string; code: string; name: string; city: string } =>
+        Boolean(b.id && b.code && b.name && b.city)
+    ),
+  };
+}
+
 export async function getProductDetailBySlug(slug: string): Promise<CatalogueProductDTO | null> {
   const supabase = await createSupabaseServerClient();
   const [{ data }, stockMap, usedUnitsByVariant] = await Promise.all([

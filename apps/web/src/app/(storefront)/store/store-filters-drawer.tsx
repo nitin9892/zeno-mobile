@@ -79,7 +79,7 @@ export function StoreFiltersPanel({
         method="get"
         action="/store"
         className={cn(
-          "gap-3 rounded-[8px] border border-[#e0e0df] bg-[#f7f6f6] p-4",
+          "gap-3 rounded-2xl border border-[#e7e2d8] bg-white p-4 shadow-[0_8px_24px_-18px_rgba(21,23,27,0.16)]",
           mobileOpen ? "grid sm:grid-cols-2 lg:grid lg:grid-cols-7" : "hidden lg:grid lg:grid-cols-7"
         )}
       >

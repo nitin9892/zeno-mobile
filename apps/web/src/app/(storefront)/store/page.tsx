@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, ShieldCheck, Smartphone } from "lucide-react";
+import { CheckCircle2, ShieldCheck, Smartphone, Sparkles } from "lucide-react";
 import type { DeviceConditionType } from "@platform/types";
 import { getActiveBrandConfig } from "@/lib/settings/brand";
 import { getStorefrontCatalogue } from "@/features/catalogue/queries";
@@ -77,8 +77,8 @@ export default async function StorePage({
     },
     {
       label: "Accessories",
-      href: "/store?category=accessories",
-      active: sp.category === "accessories",
+      href: "/store?category=accessories-audio",
+      active: sp.category === "accessories-audio",
     },
     ...brands.slice(0, 4).map((b) => ({
       label: b.name,
@@ -88,27 +88,28 @@ export default async function StorePage({
   ];
 
   return (
-    <div className="mx-auto max-w-[1200px] space-y-6 px-6 py-10 sm:py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-[8px] bg-[#f7f6f6] p-6 sm:p-8">
+    <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <div className="zeno-dark-cta-banner flex flex-wrap items-end justify-between gap-4 rounded-3xl p-6 text-[#f4f0e8] sm:p-8">
         <div className="space-y-2">
-          <p className="text-[12px] font-medium text-[#606060]">
-            Borivali · Dahisar · Pan-India Stock
-          </p>
-          <h1 className="text-[32px] leading-[1.1] font-medium tracking-[-0.025em] text-[#201f20] sm:text-[40px]">
-            Smartphone &amp; Accessory Store
+          <div className="zeno-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-[#f3dfb4]">
+            <Sparkles className="h-3 w-3 text-[#f97316]" aria-hidden="true" />
+            <span>Borivali · Dahisar · Pan-India Stock</span>
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-4xl">
+            Smartphone &amp; <span className="text-[#f97316]">Accessory Store</span>
           </h1>
-          <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1 text-[13px] text-[#494949]">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-[#201f20]" aria-hidden="true" />
+          <div className="flex flex-wrap gap-x-5 gap-y-1 pt-0.5 text-xs text-[#d7d2c8]">
+            <span className="inline-flex items-center gap-1.5 text-emerald-300">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               32-Pt QC Checked
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#201f20]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-[#f3dfb4]">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               GST Warranty
             </span>
           </div>
         </div>
-        <span className="rounded-full border border-[#e0e0df] bg-[#ffffff] px-3.5 py-1.5 font-mono text-xs text-[#494949]">
+        <span className="rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5 font-mono text-xs text-[#f4f0e8]">
           {products.length} {products.length === 1 ? "model" : "models"}
         </span>
       </div>
@@ -129,8 +130,8 @@ export default async function StorePage({
       />
 
       <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">
-        <span className="inline-flex shrink-0 items-center gap-1.5 pr-1 text-xs font-medium text-[#606060]">
-          <Smartphone className="h-3.5 w-3.5 text-[#201f20]" aria-hidden="true" />
+        <span className="inline-flex shrink-0 items-center gap-1.5 pr-1 text-xs font-medium text-[#5d6472]">
+          <Smartphone className="h-3.5 w-3.5 text-[#f97316]" aria-hidden="true" />
           Quick:
         </span>
         {quickChips.map((chip) => (
@@ -140,8 +141,8 @@ export default async function StorePage({
             className={cn(
               "inline-flex min-h-[38px] shrink-0 items-center rounded-full border px-4 py-1.5 text-[13px] font-medium transition-colors",
               chip.active
-                ? "border-[#2e5bff] bg-[#2e5bff] text-[#fcfcfd]"
-                : "border-[#e0e0df] bg-[#ffffff] text-[#494949] hover:border-[#201f20] hover:text-[#201f20]"
+                ? "border-[#f97316] bg-gradient-to-r from-[#f97316] to-[#ea580c] text-white shadow-sm"
+                : "border-[#e7e2d8] bg-white text-[#434956] hover:border-[#f97316] hover:text-[#15171b]"
             )}
           >
             {chip.label}

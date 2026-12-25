@@ -8,7 +8,8 @@
 
 html {
   background-color: var(--surface-canvas);
-  caret-color: #2e5bff;
+  caret-color: #f97316;
+  scroll-behavior: smooth;
 }
 
 body {

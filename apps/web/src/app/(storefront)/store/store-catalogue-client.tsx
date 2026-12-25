@@ -81,9 +81,9 @@ export function StoreCatalogueClient({
       </div>
 
       {compareSlugs.length > 0 ? (
-        <div className="sticky bottom-16 z-30 flex flex-wrap items-center justify-between gap-3 rounded-full border border-[#e0e0df] bg-[#ffffff]/96 px-5 py-3 text-[#201f20] backdrop-blur-md md:bottom-4">
+        <div className="sticky bottom-16 z-30 flex flex-wrap items-center justify-between gap-3 rounded-full border border-[#c9a96e]/50 bg-[#15171b]/95 px-5 py-3 text-[#f4f0e8] shadow-[0_14px_38px_-12px_rgba(21,23,27,0.6)] backdrop-blur-md md:bottom-20">
           <div className="flex items-center gap-2 text-sm">
-            <GitCompareArrows className="h-4 w-4 text-[#201f20]" aria-hidden="true" />
+            <GitCompareArrows className="h-4 w-4 text-[#f97316]" aria-hidden="true" />
             <span>
               <strong className="font-mono">{compareSlugs.length}</strong> / 4 selected to compare
             </span>
@@ -93,14 +93,14 @@ export function StoreCatalogueClient({
             <button
               type="button"
               onClick={() => setCompareSlugs([])}
-              className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-xs font-medium text-[#494949] hover:text-[#201f20] cursor-pointer"
+              className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-xs font-medium text-[#d7d2c8] hover:text-white cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               Clear
             </button>
             <Link
               href={`/compare?items=${encodeURIComponent(compareSlugs.join(","))}`}
-              className="inline-flex h-9 items-center rounded-full bg-[#2e5bff] px-5 text-xs font-medium text-[#fcfcfd] hover:bg-[#244be0]"
+              className="inline-flex h-9 items-center rounded-full bg-gradient-to-r from-[#f97316] to-[#ea580c] px-5 text-xs font-semibold text-white hover:brightness-110"
             >
               Compare Now
             </Link>

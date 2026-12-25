@@ -46,19 +46,41 @@ export function RepairBookingForm({
   deviceCatalog,
   defaultName,
   defaultEmail,
+  initialBrand,
+  initialModel,
+  initialIssueSlug,
+  initialBranchId,
 }: {
   issues: RepairCatalogIssue[];
   branches: RepairBranchOption[];
   deviceCatalog: BrandModelGroup[];
   defaultName?: string | null;
   defaultEmail?: string | null;
+  initialBrand?: string;
+  initialModel?: string;
+  initialIssueSlug?: string;
+  initialBranchId?: string;
 }) {
-  const [branchId, setBranchId] = React.useState(branches[0]?.id ?? "");
-  const [issueCategory, setIssueCategory] = React.useState(
-    issues[0]?.title ?? "Display & Touch Glass Replacement"
+  const matchedBranch = branches.find((b) => b.id === initialBranchId);
+  const matchedIssue = issues.find(
+    (i) => i.slug === initialIssueSlug || i.title.toLowerCase() === initialIssueSlug?.toLowerCase()
   );
-  const [deviceBrand, setDeviceBrand] = React.useState(deviceCatalog[0]?.brandName ?? "Apple");
-  const [deviceModel, setDeviceModel] = React.useState(deviceCatalog[0]?.models[0] ?? "");
+  const matchedBrandGroup = deviceCatalog.find(
+    (g) => g.brandName.toLowerCase() === initialBrand?.trim().toLowerCase()
+  );
+  const resolvedBrand = matchedBrandGroup?.brandName ?? deviceCatalog[0]?.brandName ?? "Apple";
+  const resolvedModel =
+    initialModel?.trim() ||
+    matchedBrandGroup?.models[0] ||
+    deviceCatalog[0]?.models[0] ||
+    "";
+
+  const [branchId, setBranchId] = React.useState(matchedBranch?.id ?? branches[0]?.id ?? "");
+  const [issueCategory, setIssueCategory] = React.useState(
+    matchedIssue?.title ?? issues[0]?.title ?? "Display & Touch Glass Replacement"
+  );
+  const [deviceBrand, setDeviceBrand] = React.useState(resolvedBrand);
+  const [deviceModel, setDeviceModel] = React.useState(resolvedModel);
   const [deviceColor, setDeviceColor] = React.useState("");
   const [imeiLast4, setImeiLast4] = React.useState("");
   const [reportedIssue, setReportedIssue] = React.useState("");

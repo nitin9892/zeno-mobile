@@ -1,6 +1,7 @@
 /* ============================================================================
  * Centralized Design System Tokens
- * Storefront: Crisp Light Swiss-Editorial (#FFFFFF / #F7F6F6 / #2E5BFF Cobalt)
+ * ZENO Brand Identity: Charcoal #15171B | Ivory #F4F0E8 | Champagne #C9A96E | Orange #F97316
+ * Storefront: High-Impact Tech Commerce (Dark #15171B Hero/Accents + Crisp Light #FFFFFF/#F8F7F4 Body)
  * Admin Executive: Dark-first Charcoal (#15171B / #F4F0E8 / #C9A96E / #F97316)
  * ============================================================================ */
 
@@ -10,31 +11,33 @@
   --brand-ivory: #f4f0e8;
   --brand-champagne: #c9a96e;
   --brand-orange: #f97316;
+  --brand-orange-deep: #ea580c;
+  --brand-emerald: #059669;
 
   /* Default Light Surface Tokens */
-  --surface-canvas: #ffffff;
-  --surface-ivory: #f7f6f6;
+  --surface-canvas: #f8f7f4;
+  --surface-ivory: #f4f0e8;
   --surface-card: #ffffff;
-  --surface-elevated: #f7f6f6;
-  --surface-muted: #f7f6f6;
-  --surface-inverse: #141314;
+  --surface-elevated: #f4f0e8;
+  --surface-muted: #efeae0;
+  --surface-inverse: #15171b;
 
-  --text-primary: #201f20;
-  --text-secondary: #494949;
-  --text-muted: #606060;
-  --text-inverse: #fcfcfd;
+  --text-primary: #15171b;
+  --text-secondary: #434956;
+  --text-muted: #5d6472;
+  --text-inverse: #f4f0e8;
 
-  --border-subtle: #e0e0df;
-  --border-default: #e0e0df;
-  --border-strong: #201f20;
+  --border-subtle: #e7e2d8;
+  --border-default: #d8d1c4;
+  --border-strong: #c9a96e;
 
-  --accent-primary: #2e5bff;
-  --accent-primary-fg: #fcfcfd;
+  --accent-primary: #15171b;
+  --accent-primary-fg: #f4f0e8;
   --accent-champagne: #c9a96e;
   --accent-champagne-fg: #15171b;
   --accent-signal: #f97316;
   --accent-signal-fg: #ffffff;
-  --accent-signal-text: #ea580c;
+  --accent-signal-text: #c2410c;
 
   --status-success-bg: #ecfdf5;
   --status-success-fg: #065f46;
@@ -47,7 +50,7 @@
   --status-danger-border: #fecaca;
 }
 
-/* Dark-first Executive Admin & Night Operations Theme (unchanged) */
+/* Dark-first Executive Admin & Night Operations Theme (preserved) */
 [data-theme="dark"] {
   color-scheme: dark;
 
@@ -86,7 +89,7 @@
   --status-danger-border: rgba(239, 68, 68, 0.3);
 }
 
-/* Optional Admin Light Mode */
+/* Optional Admin Light Mode (preserved) */
 [data-theme="admin-light"] {
   color-scheme: light;
 
@@ -111,37 +114,37 @@
   --accent-signal-text: #ea580c;
 }
 
-/* Storefront: Pure White Editorial Canvas + Electric Cobalt (#2E5BFF) */
+/* Storefront: High-Conversion Commerce Ecosystem (Charcoal #15171B + Ivory #F4F0E8 + Champagne #C9A96E + Orange #F97316) */
 [data-theme="storefront"] {
   color-scheme: light;
 
-  --surface-canvas: #ffffff;
-  --surface-ivory: #f7f6f6;
+  --surface-canvas: #faf9f6;
+  --surface-ivory: #f4f0e8;
   --surface-card: #ffffff;
-  --surface-elevated: #f7f6f6;
-  --surface-muted: #f7f6f6;
-  --surface-inverse: #141314;
+  --surface-elevated: #f4f0e8;
+  --surface-muted: #efeae0;
+  --surface-inverse: #15171b;
 
-  --text-primary: #201f20;
-  --text-secondary: #494949;
-  --text-muted: #606060;
-  --text-inverse: #fcfcfd;
+  --text-primary: #15171b;
+  --text-secondary: #3f4552;
+  --text-muted: #5c6370;
+  --text-inverse: #f4f0e8;
 
-  --border-subtle: #e0e0df;
-  --border-default: #e0e0df;
-  --border-strong: #201f20;
+  --border-subtle: #e6e0d5;
+  --border-default: #d8d0c2;
+  --border-strong: #c9a96e;
 
-  --accent-primary: #2e5bff;
-  --accent-primary-fg: #fcfcfd;
-  --accent-champagne: #201f20;
-  --accent-champagne-fg: #fcfcfd;
-  --accent-signal: #2e5bff;
-  --accent-signal-fg: #fcfcfd;
-  --accent-signal-text: #2e5bff;
+  --accent-primary: #15171b;
+  --accent-primary-fg: #f4f0e8;
+  --accent-champagne: #c9a96e;
+  --accent-champagne-fg: #15171b;
+  --accent-signal: #f97316;
+  --accent-signal-fg: #ffffff;
+  --accent-signal-text: #c2410c;
 
-  --status-success-bg: #f0fdf4;
-  --status-success-fg: #166534;
-  --status-success-border: #bbf7d0;
+  --status-success-bg: #ecfdf5;
+  --status-success-fg: #065f46;
+  --status-success-border: #a7f3d0;
   --status-warning-bg: #fffbeb;
   --status-warning-fg: #92400e;
   --status-warning-border: #fde68a;
@@ -149,43 +152,47 @@
   --status-danger-fg: #991b1b;
   --status-danger-border: #fecaca;
 
-  --logo-mark-border: transparent;
-  --radius-surface: 8px;
-  --radius-control: 9999px;
+  --logo-mark-border: rgba(201, 169, 110, 0.55);
 }
 
-[data-theme="storefront"] .atelier-backdrop {
-  background-color: #ffffff;
+[data-theme="storefront"] .zeno-hero-surface {
+  background-color: #15171b;
+  background-image:
+    radial-gradient(52rem 30rem at 88% 12%, rgba(249, 115, 22, 0.24), transparent 58%),
+    radial-gradient(38rem 26rem at 14% 92%, rgba(201, 169, 110, 0.16), transparent 62%),
+    linear-gradient(155deg, #1b1f27 0%, #15171b 55%, #0e1014 100%);
 }
 
-[data-theme="storefront"] .atelier-hero-glow {
-  background-color: #f7f6f6;
-  box-shadow: none;
+[data-theme="storefront"] .zeno-glass-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
 }
 
-[data-theme="storefront"] .atelier-surface,
-[data-theme="storefront"] [data-slot="card"] {
-  background-color: #ffffff;
-  background-image: none;
-  border-radius: 8px;
-  box-shadow: none;
+[data-theme="storefront"] .zeno-dark-cta-banner {
+  background-color: #15171b;
+  background-image:
+    radial-gradient(36rem 24rem at 92% 20%, rgba(249, 115, 22, 0.28), transparent 62%),
+    radial-gradient(30rem 20rem at 8% 85%, rgba(201, 169, 110, 0.18), transparent 64%),
+    linear-gradient(135deg, #1a1d24 0%, #15171b 60%, #101216 100%);
+}
+
+[data-theme="storefront"] .zeno-footer-warm {
+  background: linear-gradient(180deg, #faf5ee 0%, #f4ebe0 62%, #f8e2cf 100%);
 }
 
 [data-theme="storefront"] [data-slot="button"] {
   border-radius: 9999px;
-  box-shadow: none;
 }
 
-[data-theme="storefront"] [data-slot="button"][data-variant="signal"],
-[data-theme="storefront"] [data-slot="button"][data-variant="primary"] {
-  background-color: #2e5bff;
-  color: #fcfcfd;
+[data-theme="storefront"] [data-slot="button"][data-variant="signal"] {
+  background-image: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 22px -8px rgba(249, 115, 22, 0.55);
 }
 
-[data-theme="storefront"] [data-slot="button"][data-variant="signal"]:hover,
-[data-theme="storefront"] [data-slot="button"][data-variant="primary"]:hover {
-  background-color: #244be0;
-  opacity: 1;
+[data-theme="storefront"] [data-slot="button"][data-variant="signal"]:hover {
+  filter: brightness(1.06);
 }
 
 [data-theme="storefront"] [data-slot="button"]:focus-visible,
@@ -193,14 +200,8 @@
 [data-theme="storefront"] input:focus-visible,
 [data-theme="storefront"] select:focus-visible,
 [data-theme="storefront"] textarea:focus-visible {
-  outline: 2px solid #2e5bff;
+  outline: 2px solid #f97316;
   outline-offset: 2px;
-}
-
-[data-theme="storefront"] [data-slot="brand-mark"] {
-  border-color: transparent;
-  border-radius: 7px;
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 .tabular-nums {
@@ -214,4 +215,19 @@
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zeno-float {
+    animation: zenoFloat 6s ease-in-out infinite;
+  }
+}
+
+@keyframes zenoFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }

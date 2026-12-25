@@ -29,7 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${hostGrotesk.variable} ${GeistMono.variable}`}>
-      <body className="min-h-screen bg-[var(--surface-canvas)] font-sans text-[var(--text-primary)] antialiased selection:bg-[#2e5bff]/15 selection:text-[#201f20]">
+      <body className="min-h-screen bg-[var(--surface-canvas)] font-sans text-[var(--text-primary)] antialiased selection:bg-[#f97316]/20 selection:text-[#15171b]">
         {children}
       </body>
     </html>

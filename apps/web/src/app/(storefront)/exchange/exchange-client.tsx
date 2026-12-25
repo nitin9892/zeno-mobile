@@ -48,12 +48,16 @@ export function ExchangeClient({
   branches,
   deviceCatalog,
   initialCode,
+  initialBrand,
+  initialModel,
   defaultName,
   defaultEmail,
 }: {
   branches: ExchangeBranchOption[];
   deviceCatalog: BrandModelGroup[];
   initialCode: string;
+  initialBrand?: string;
+  initialModel?: string;
   defaultName?: string | null;
   defaultEmail?: string | null;
 }) {
@@ -61,13 +65,23 @@ export function ExchangeClient({
   const [isPending, startTransition] = useTransition();
   const [submitting, setSubmitting] = useState(false);
 
+  const matchedBrandGroup = deviceCatalog.find(
+    (g) => g.brandName.toLowerCase() === initialBrand?.trim().toLowerCase()
+  );
+  const resolvedBrand = matchedBrandGroup?.brandName ?? deviceCatalog[0]?.brandName ?? "Apple";
+  const resolvedModel =
+    initialModel?.trim() ||
+    matchedBrandGroup?.models[0] ||
+    deviceCatalog[0]?.models[0] ||
+    "";
+
   // Submission state
   const [branchId, setBranchId] = useState(branches[0]?.id ?? "");
   const [customerName, setCustomerName] = useState(defaultName ?? "");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState(defaultEmail ?? "");
-  const [deviceBrand, setDeviceBrand] = useState(deviceCatalog[0]?.brandName ?? "Apple");
-  const [deviceModel, setDeviceModel] = useState(deviceCatalog[0]?.models[0] ?? "");
+  const [deviceBrand, setDeviceBrand] = useState(resolvedBrand);
+  const [deviceModel, setDeviceModel] = useState(resolvedModel);
   const [storageLabel, setStorageLabel] = useState("128GB");
   const [deviceAgeMonths, setDeviceAgeMonths] = useState("12");
   const [declaredCondition, setDeclaredCondition] = useState<

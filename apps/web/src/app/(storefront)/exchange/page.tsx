@@ -1,3 +1,4 @@
+import { RefreshCw } from "lucide-react";
 import { getViewerContext } from "@/lib/auth/dal";
 import { getMergedDeviceCatalog } from "@/features/catalogue/device-catalog";
 import { getBuybackBranches } from "@/features/exchange/queries";
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function ExchangePage({
   searchParams,
 }: {
-  searchParams: Promise<{ code?: string }>;
+  searchParams: Promise<{ code?: string; brand?: string; model?: string }>;
 }) {
   const sp = await searchParams;
   const [branches, deviceCatalog, viewer] = await Promise.all([
@@ -18,30 +19,36 @@ export default async function ExchangePage({
   ]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="overflow-hidden rounded-[8px] bg-[#f7f6f6]">
+    <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <div className="zeno-dark-cta-banner overflow-hidden rounded-3xl text-[#f4f0e8]">
         <div className="grid items-center lg:grid-cols-12">
           <div className="p-6 sm:p-8 lg:col-span-7">
-            <h1 className="text-3xl font-semibold tracking-tight">Device Exchange &amp; Buyback</h1>
-            <p className="mt-2 text-sm text-[var(--text-secondary)]">
-              Submit your smartphone specifications and photographs for a verified branch inspection, review your custom valuation quote, or track an existing request.
+            <span className="zeno-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-[#f3dfb4]">
+              <RefreshCw className="h-3.5 w-3.5 text-[#f97316]" aria-hidden="true" />
+              Instant Trade-In &amp; Buyback
+            </span>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Sell or Exchange <span className="text-[#f97316]">Your Phone</span>
+            </h1>
+            <p className="mt-2 max-w-xl text-sm text-[#d7d2c8]">
+              Submit your smartphone specs and photos for a verified Borivali or Dahisar branch inspection, review your custom valuation quote, or track an existing request.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs text-[var(--text-secondary)]">
-              <span className="rounded-lg bg-[var(--surface-card)] px-2.5 py-1 font-medium">
+            <div className="mt-4 flex flex-wrap gap-2 text-xs text-[#f4f0e8]">
+              <span className="rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 font-medium">
                 1. Share Phone Details &amp; Photos
               </span>
-              <span className="rounded-lg bg-[var(--surface-card)] px-2.5 py-1 font-medium">
+              <span className="rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 font-medium">
                 2. Physical Branch Inspection
               </span>
-              <span className="rounded-lg bg-[var(--surface-card)] px-2.5 py-1 font-medium">
+              <span className="rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 font-medium">
                 3. Accept Offer or Upgrade
               </span>
             </div>
           </div>
-          <div className="relative h-48 overflow-hidden lg:col-span-5 lg:h-full">
+          <div className="relative h-52 overflow-hidden lg:col-span-5 lg:h-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/editorial-gallery-value.jpg"
+              src="/images/exchange-upgrade.jpg"
               alt="Smartphone upgrade and buyback showcase"
               className="h-full w-full object-cover"
             />
@@ -53,6 +60,8 @@ export default async function ExchangePage({
         branches={branches}
         deviceCatalog={deviceCatalog}
         initialCode={sp.code?.trim().toUpperCase() ?? ""}
+        initialBrand={sp.brand}
+        initialModel={sp.model}
         defaultName={viewer?.fullName}
         defaultEmail={viewer?.email}
       />
